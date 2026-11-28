@@ -129,7 +129,7 @@ export function CreativeRemix() {
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:48px_48px] opacity-40" data-oid="ac184c8fa7" />
 
       <div className="relative flex flex-col gap-ds-2xl" data-oid="1ead82ec07">
-        <div className="relative grid grid-cols-1 gap-ds-lg md:grid-cols-3" data-oid="22468c3b7b">
+        <div className="relative grid grid-cols-1 gap-ds-lg lg:grid-cols-3" data-oid="22468c3b7b">
           <IngredientCard
             ingredient="style"
             index="01 · Base"

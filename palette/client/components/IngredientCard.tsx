@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown, Search, Shuffle } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -22,6 +22,41 @@ const swap = {
   exit: { opacity: 0, y: -18, filter: "blur(6px)", transition: { duration: 0.2 } },
 }
 
+/**
+ * Font size for a card's big term: the usual 48px (56px from xl) unless its
+ * longest word wouldn't fit the card, then just small enough that it does.
+ * Words still wrap normally; this only stops one long word running off the edge.
+ */
+function useFitFontSize(text: string) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState<number | null>(null)
+
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    let canvas: HTMLCanvasElement | null = null
+    const fit = () => {
+      const max = window.matchMedia("(min-width: 1280px)").matches ? 56 : 48
+      const probe = box.querySelector<HTMLElement>("[data-fit-text]")
+      const ctx = (canvas ??= document.createElement("canvas")).getContext("2d")
+      if (!probe || !ctx) return setSize(max)
+      const cs = getComputedStyle(probe)
+      ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`
+      // -0.02em tracking, matching the class on the term
+      const widest = Math.max(...text.split(/\s+/).map((w) => ctx.measureText(w).width - w.length * 2))
+      const fitted = Math.floor((box.clientWidth / widest) * 100 * 0.97)
+      setSize(Math.max(16, Math.min(max, fitted)))
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(box)
+    document.fonts?.ready.then(fit)
+    return () => ro.disconnect()
+  }, [text])
+
+  return { boxRef, fontSize: size ?? undefined }
+}
+
 export function IngredientCard({
   ingredient,
   index,
@@ -37,6 +72,7 @@ export function IngredientCard({
   const [query, setQuery] = useState("")
   const rootRef = useRef<HTMLDivElement>(null)
   const term = findTerm(ingredient, value)
+  const { boxRef, fontSize } = useFitFontSize(term.name)
   const options = REMIX_VOCAB[ingredient].filter((o) =>
     `${o.name} ${o.note}`.toLowerCase().includes(query.trim().toLowerCase()),
   )
@@ -91,10 +127,10 @@ export function IngredientCard({
         aria-haspopup="listbox"
         className="relative mt-auto flex w-full flex-col items-start gap-ds-sm rounded-lg pt-ds-xl text-left" data-oid="ad1b3ac32b" data-oid-callsite-deletable="true" data-oid-callsite-editable="true"
       >
-        <div className="relative min-h-[130px] w-full overflow-hidden" data-oid="3c492e77e1" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+        <div ref={boxRef} className="relative min-h-[130px] w-full overflow-hidden" data-oid="3c492e77e1" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={value} variants={swap} initial="initial" animate="animate" exit="exit" className="flex flex-col gap-ds-sm" data-oid="c75e0faabb" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
-              <span className="font-display text-[48px] font-semibold leading-[0.95] tracking-[-0.02em] text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] underline-offset-8 group-hover:underline xl:text-[56px]" data-oid="4804da7469" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+              <span data-fit-text style={{ fontSize }} className="font-display text-[48px] font-semibold leading-[0.95] tracking-[-0.02em] text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] underline-offset-8 group-hover:underline xl:text-[56px]" data-oid="4804da7469" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
                 {term.name}
               </span>
               <span className="font-label text-label font-normal text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]" data-oid="89694feaa5" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{term.note}</span>
