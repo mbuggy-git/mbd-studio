@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { checkAccess } from "../lib/access";
+import { Lock } from "lucide-react";
+import { checkAccess, getTrial } from "../lib/access";
 
 export type AppView = "brand" | "remix" | "type" | "vocabulary";
 
@@ -14,23 +15,27 @@ type Props = {
 const pillBase =
   "whitespace-nowrap rounded-full border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] font-body font-medium text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] hover:border-foreground";
 
-/** Where the paid apps are sold, on the main site (outside this app's router). */
-const LANDING = "/get-the-goods/brand-palette-remix";
-
 /**
- * A pill to a paid app. Buyers go straight in; everyone else goes to the landing page.
- * Starts as the landing link, so a click before the purchase check returns never lands on a locked app.
+ * A pill to a paid app. It always opens the app, which handles the gate: buyers
+ * go in, first-timers start the free trial, and an ended trial shows the pitch.
+ * The lock marks apps this browser can't open right now (no purchase, no
+ * running trial); it stays hidden until the check returns so buyers never see it flash.
  */
 function PaidLink({ to, className, children }: { to: string; className: string; children: string }) {
-  const [hasAccess, setHasAccess] = useState(false);
+  const [locked, setLocked] = useState(false);
   useEffect(() => {
     let live = true;
-    checkAccess().then((ok) => live && setHasAccess(ok));
+    checkAccess().then((paid) => live && setLocked(!paid && getTrial().state !== "active"));
     return () => {
       live = false;
     };
   }, []);
-  return hasAccess ? <Link to={to} className={className}>{children}</Link> : <a href={LANDING} className={className}>{children}</a>;
+  return (
+    <Link to={to} className={`${className} inline-flex items-center gap-1.5`}>
+      {children}
+      {locked && <Lock aria-label="Paid app, free trial available" className="h-[0.85em] w-[0.85em] opacity-70" strokeWidth={2.25} />}
+    </Link>
+  );
 }
 
 /** Top menu on every tool: pills to the other tools. The app you're already in isn't listed. */

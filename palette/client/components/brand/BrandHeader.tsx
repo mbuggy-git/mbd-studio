@@ -31,7 +31,7 @@ export function BrandHeader({ onSurprise, onUndo, onClear, canUndo, onSave, isSa
         <p className="mt-ds-md w-0 min-w-full text-body text-[#cfcfe6]" data-oid="d34ccd0747">{"Start with what the business is and its personality, then name it and style it yourself, or hit \"Surprise Me\". Enter the Prompt Studio, and get a full prompt."}</p>
       </div>
       <div className="flex flex-col gap-ds-lg" data-oid="a67e6a17a2">
-        <AppSwitcher current="brand" className="flex flex-wrap items-center gap-ds-sm" />
+        <AppSwitcher current="brand" compact className="flex flex-wrap items-center gap-ds-xs" />
         <div className="flex flex-wrap items-center gap-ds-sm" data-oid="0e02f8f6bb">
           <button type="button" onClick={onShowLibrary} className="ds-button h-[42px] rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-md text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] hover:border-foreground" data-oid="632dabd27c">
             <FolderOpen className="h-4 w-4" data-oid="1ace29006d" />

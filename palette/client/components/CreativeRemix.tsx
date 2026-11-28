@@ -106,7 +106,7 @@ export function CreativeRemix() {
             </p>
           </div>
           <div className="flex flex-col gap-ds-lg lg:items-end" data-oid="24818ddbf8">
-          <AppSwitcher current="remix" className="flex flex-wrap items-center gap-ds-sm lg:justify-end" />
+          <AppSwitcher current="remix" compact className="flex flex-wrap items-center gap-ds-xs lg:justify-end" />
           <div className="flex flex-wrap items-center gap-ds-sm lg:justify-end" data-oid="9ff7f2ad66">
             <button
               type="button"

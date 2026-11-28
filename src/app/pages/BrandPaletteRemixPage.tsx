@@ -380,6 +380,9 @@ function PurchaseRail() {
         </ul>
 
         <BuyButton />
+        <a href="/palette/brand" className="bpr-try-btn">
+          Try both free for 3 days
+        </a>
         <p className="bpr-owned">
           Already bought them? <Link to="/kit">Open your apps</Link>
         </p>

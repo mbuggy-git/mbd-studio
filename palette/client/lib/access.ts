@@ -48,8 +48,11 @@ export function captureTokenFromUrl() {
 export async function checkAccess(): Promise<boolean> {
   // Local dev server only (import.meta.env.DEV is false in the built site):
   // skip the purchase check so the apps open without a buyer token.
-  // Add ?locked to the address to see the pitch page in dev.
-  if (import.meta.env.DEV && !new URLSearchParams(window.location.search).has("locked")) return true;
+  // Add ?locked, ?trial or ?trialEnded to the address to see those states in dev.
+  if (import.meta.env.DEV) {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has("locked") && !q.has("trial") && !q.has("trialEnded")) return true;
+  }
   const token = read(TOKEN_KEY);
   if (!token) return false;
   if (read(VALID_KEY, true) === token) return true;
@@ -67,6 +70,49 @@ export async function checkAccess(): Promise<boolean> {
     // Network failure with a stored token: don't lock a buyer out offline.
     return read(VALID_KEY, true) === token;
   }
+}
+
+// Free trial: 3 days from the first time this browser opens a paid app.
+// Kept in this browser only (no sign-up), so clearing site data resets it;
+// that's accepted at this price. Dev server: ?trialEnded shows the ended
+// state, ?trial shows an active trial (dev otherwise skips the gate).
+const TRIAL_KEY = "mbd-apps-trial-start";
+export const TRIAL_DAYS = 3;
+const TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
+
+export type Trial =
+  | { state: "none" }
+  | { state: "active"; endsAt: number }
+  | { state: "ended" };
+
+export function getTrial(): Trial {
+  const q = new URLSearchParams(window.location.search);
+  if (import.meta.env.DEV && q.has("trialEnded")) return { state: "ended" };
+  if (import.meta.env.DEV && q.has("trial")) return { state: "active", endsAt: Date.now() + TRIAL_MS - 60_000 };
+  const start = Number(read(TRIAL_KEY));
+  if (!start) return { state: "none" };
+  const endsAt = start + TRIAL_MS;
+  return Date.now() < endsAt ? { state: "active", endsAt } : { state: "ended" };
+}
+
+/** Starts the clock if it hasn't started. Returns the trial afterwards. */
+export function startTrial(): Trial {
+  if (getTrial().state === "none") store(TRIAL_KEY, String(Date.now()));
+  const t = getTrial();
+  // Storage blocked (some private windows): let them in for this visit.
+  return t.state === "none" ? { state: "active", endsAt: Date.now() + TRIAL_MS } : t;
+}
+
+/** "2 days left", "5 hours left", "less than an hour left". */
+export function trialLeftLabel(endsAt: number): string {
+  const ms = endsAt - Date.now();
+  const hours = Math.floor(ms / 3_600_000);
+  if (hours >= 24) {
+    const days = Math.ceil(ms / 86_400_000);
+    return `${days} day${days === 1 ? "" : "s"} left`;
+  }
+  if (hours >= 1) return `${hours} hour${hours === 1 ? "" : "s"} left`;
+  return "less than an hour left";
 }
 
 export async function startCheckout(): Promise<string | null> {
