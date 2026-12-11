@@ -1,3 +1,4 @@
+import { ACCENT } from "../lib/accents";
 import { Search, Shuffle, X } from "lucide-react";
 import { ConfirmClearButton } from "./ConfirmClearButton";
 import { AppSwitcher } from "./AppSwitcher";
@@ -50,7 +51,7 @@ export function AppHeader({ query, onQueryChange, onSurprise, onClearAll, select
               </button>
             }
           </div>
-          <button type="button" onClick={onSurprise} title="Creative Remix: replaces your picks with a fresh combination across categories" className="ds-button ds-button-primary h-[42px] rounded-lg px-ds-lg" data-oid="b2e1f6cd44">
+          <button type="button" onClick={onSurprise} title="Creative Remix: replaces your picks with a fresh combination across categories" className={`ds-button ds-button-primary h-[42px] rounded-lg px-ds-lg ${ACCENT.art}`} data-oid="b2e1f6cd44">
             <Shuffle className="h-4 w-4" data-oid="6d9b7d0325" />
             Remix All
           </button>

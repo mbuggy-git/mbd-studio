@@ -1,3 +1,4 @@
+import { ACCENT } from "../lib/accents";
 import { useState } from "react";
 import { Sparkles, Wand2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -92,7 +93,7 @@ export function DirectionPanel({
         type="button"
         onClick={onGenerate}
         disabled={!canGenerate}
-        className="ds-button bg-[#cb5cbe] font-semibold text-white hover:bg-[#b94aac] h-12 w-full rounded-lg text-body" data-oid="4fc0471290">
+        className={`ds-button ds-button-primary font-semibold h-12 w-full rounded-lg text-body ${ACCENT.art}`} data-oid="4fc0471290">
         
         <Wand2 className="h-4 w-4" data-oid="05d99a7840" />
         Get prompt

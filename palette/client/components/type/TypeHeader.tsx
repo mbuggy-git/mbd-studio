@@ -1,3 +1,4 @@
+import { ACCENT } from "../../lib/accents";
 import { FolderOpen, Plus, Save, Sparkles, Undo2 } from "lucide-react";
 import { AppSwitcher } from "../AppSwitcher";
 import { ConfirmClearButton } from "../ConfirmClearButton";
@@ -49,7 +50,7 @@ export function TypeHeader({ onSurprise, onShowLibrary, onNew, onSave, isSaved, 
             <Plus className="h-4 w-4" />
             New palette
           </button>
-          <button type="button" onClick={onSurprise} title="Remix the option you're editing. Locked pieces stay." className="ds-button h-[42px] rounded-lg bg-[#3f1a44] px-ds-lg text-[#f8f1f8] hover:bg-[#2a0f2e]">
+          <button type="button" onClick={onSurprise} title="Remix the option you're editing. Locked pieces stay." className={`ds-button ds-button-primary h-[42px] rounded-lg px-ds-lg ${ACCENT.type}`}>
             <Sparkles className="h-4 w-4" />
             Surprise Me
           </button>

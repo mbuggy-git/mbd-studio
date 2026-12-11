@@ -1,3 +1,4 @@
+import { ACCENT } from "../../lib/accents";
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { ChipPicker, CopyButton, LockButton, softButton } from "../brand/ui";
@@ -91,7 +92,7 @@ export function TypeColorPanel({ option, optionLabel, onChange }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-ds-sm">
-          <button type="button" className="ds-button rounded-lg bg-[#3f1a44] text-[#f8f1f8] hover:bg-[#2a0f2e] disabled:cursor-not-allowed disabled:opacity-50" onClick={() => regenerate()} disabled={lockedCount === 5}>
+          <button type="button" className={`ds-button ds-button-primary rounded-lg disabled:cursor-not-allowed disabled:opacity-50 ${ACCENT.type}`} onClick={() => regenerate()} disabled={lockedCount === 5}>
             <RefreshCw className="h-4 w-4" />
             Remix
           </button>

@@ -1,3 +1,4 @@
+import { ACCENT } from "../../../lib/accents";
 import { useEffect, useState } from "react";
 import { Eraser, RefreshCw, Sparkles } from "lucide-react";
 import { ChipPicker, CopyButton, LockButton, SectionShell, SubPanel, softButton } from "../ui";
@@ -66,11 +67,11 @@ export function ColorSection({ brand, set, commit }: SectionProps) {
       blurb="Five colors with roles. Pick by hand or choose a direction and regenerate."
       actions={
         <>
-          <button type="button" className="ds-button ds-button-primary rounded-lg" onClick={() => regenerate()} data-oid="bbdcc1c28e">
+          <button type="button" className={`ds-button ds-button-primary rounded-lg ${ACCENT.brand}`} onClick={() => regenerate()} data-oid="bbdcc1c28e">
             <RefreshCw className="h-4 w-4" data-oid="15a1b3ea54" />
             {brand.colorDirection ? "Regenerate colors" : "Generate colors"}
           </button>
-          <button type="button" className={softButton} style={{ backgroundColor: "#747E59", color: "#ffffff" }} title="A random direction and a fresh palette" onClick={() => regenerate(pickR(Math.random, COLOR_DIRECTIONS.map((d) => d.name).filter((n) => n !== brand.colorDirection)))}>
+          <button type="button" className={softButton} style={{ backgroundColor: "#A0B646", color: "#ffffff" }} title="A random direction and a fresh palette" onClick={() => regenerate(pickR(Math.random, COLOR_DIRECTIONS.map((d) => d.name).filter((n) => n !== brand.colorDirection)))}>
             <Sparkles className="h-4 w-4" />
             Surprise me
           </button>

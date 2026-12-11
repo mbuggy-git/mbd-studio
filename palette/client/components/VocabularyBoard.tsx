@@ -1,3 +1,4 @@
+import { ACCENT } from "../lib/accents";
 import { useState, type KeyboardEvent } from "react";
 import { Camera, Dices, SearchX, Wand2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -97,7 +98,7 @@ export function VocabularyBoard({
 
         })}
         </div>
-        <button type="button" onClick={onGetPrompt} disabled={!canGenerate} title={canGenerate ? "Build the image prompt from your picks" : "Pick a few words first"} className="ds-button bg-[#cb5cbe] font-semibold text-white hover:bg-[#b94aac] h-[42px] shrink-0 rounded-lg px-ds-lg">
+        <button type="button" onClick={onGetPrompt} disabled={!canGenerate} title={canGenerate ? "Build the image prompt from your picks" : "Pick a few words first"} className={`ds-button ds-button-primary font-semibold h-[42px] shrink-0 rounded-lg px-ds-lg ${ACCENT.art}`}>
           <Wand2 className="h-4 w-4" />
           Get prompt
         </button>

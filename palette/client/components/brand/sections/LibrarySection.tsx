@@ -1,3 +1,4 @@
+import { ACCENT } from "../../../lib/accents";
 import { useState } from "react";
 import { Cloud, CloudOff, Copy, FolderOpen, HardDrive, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { SectionShell, softButton } from "../ui";
@@ -38,7 +39,7 @@ export function LibrarySection({ brand, library, sync, savedId, onSave, onOpen, 
       blurb="Save fictional brands to return to for future design work and demos. Everything — words, colors, type, imagery and prompts — is stored."
       actions={
         <>
-          <button type="button" className="ds-button ds-button-primary rounded-lg" onClick={onSave} data-oid="94fba66d06" data-oid-text-editable="false">
+          <button type="button" className={`ds-button ds-button-primary rounded-lg ${ACCENT.brand}`} onClick={onSave} data-oid="94fba66d06" data-oid-text-editable="false">
             <Save className="h-4 w-4" data-oid="4c13b4b3e4" />
             {savedId ? "Update" : "Save current brand"}
           </button>

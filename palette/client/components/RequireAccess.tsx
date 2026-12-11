@@ -66,8 +66,8 @@ export function RequireAccess({ children, tone }: { children: ReactNode; tone?: 
   }
   if (state.kind === "checking") {
     return (
-      <main className={`min-h-screen ${tone === "olive" ? "bg-[#414B32]" : "bg-[#614a8a]"}`}>
-        <p className={`p-ds-2xl font-caption text-caption ${tone === "olive" ? "text-[#D3DAC3]" : "text-[#cfcfe6]"}`}>Opening…</p>
+      <main className={`min-h-screen ${tone === "olive" ? "bg-[#747E59]" : "bg-[#614a8a]"}`}>
+        <p className={`p-ds-2xl font-caption text-caption ${tone === "olive" ? "text-white" : "text-[#cfcfe6]"}`}>Opening…</p>
       </main>
     );
   }

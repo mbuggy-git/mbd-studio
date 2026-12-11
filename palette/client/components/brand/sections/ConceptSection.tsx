@@ -89,7 +89,7 @@ export function ConceptSection({ brand, set, commit }: SectionProps) {
                     <RefreshCw className="h-4 w-4" data-oid="fc1302bbb4" />
                     {hasGenerated ? "Regenerate names" : "Generate names"}
                   </button>
-                  <button type="button" className={softButton} onClick={surpriseNames} data-oid="f395bb5c05" data-oid-classname-dynamic="true" style={{ backgroundColor: "#747E59", color: "#ffffff" }}>
+                  <button type="button" className={softButton} onClick={surpriseNames} data-oid="f395bb5c05" data-oid-classname-dynamic="true" style={{ backgroundColor: "#A0B646", color: "#ffffff" }}>
                     <Sparkles className="h-4 w-4" data-oid="b7bbda055f" />
                     Surprise me
                   </button>

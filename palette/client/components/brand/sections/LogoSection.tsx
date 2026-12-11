@@ -1,3 +1,4 @@
+import { ACCENT } from "../../../lib/accents";
 import { useState } from "react";
 import { Check, Pencil, RefreshCw } from "lucide-react";
 import { CopyButton, LockButton, SectionShell, softButton } from "../ui";
@@ -38,7 +39,7 @@ export function LogoSection({ brand, set, commit }: SectionProps) {
       title="Explore the mark"
       blurb="Three exploratory concepts side by side. Set each card's direction and graphic language, re-roll until the words land, then select one. Previews are typographic sketches drawn in code — not finished or AI-rendered logos."
       actions={
-        <button type="button" className="ds-button ds-button-primary rounded-lg" onClick={() => commit((s) => followSelection({ ...s, logoConcepts: regenerateLogos(s, newSeed()), logoConceptsReady: true }))} data-oid="4ba756f9bb" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+        <button type="button" className={`ds-button ds-button-primary rounded-lg ${ACCENT.brand}`} onClick={() => commit((s) => followSelection({ ...s, logoConcepts: regenerateLogos(s, newSeed()), logoConceptsReady: true }))} data-oid="4ba756f9bb" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
           <RefreshCw className="h-4 w-4" data-oid="c75801596d" />
           {ready ? "Regenerate concepts" : "Generate concepts"}
         </button>

@@ -1,3 +1,4 @@
+import { ACCENT } from "../lib/accents";
 import { useState } from "react";
 import { Check, Copy, Eraser, RefreshCw, Sparkles } from "lucide-react";
 
@@ -49,7 +50,7 @@ export function PromptBox({ output, onOutputChange, onRegenerate, onClear, canGe
         className="ds-input w-full resize-y rounded-lg bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] p-ds-md font-display text-[22px] leading-[1.35] text-primary"
       />
       <div className="flex flex-wrap gap-ds-sm">
-        <button type="button" onClick={copy} disabled={!output} className="ds-button bg-[#cb5cbe] font-semibold text-white hover:bg-[#b94aac] rounded-lg px-ds-lg">
+        <button type="button" onClick={copy} disabled={!output} className={`ds-button ds-button-primary font-semibold rounded-lg px-ds-lg ${ACCENT.art}`}>
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? "Copied" : "Copy prompt"}
         </button>

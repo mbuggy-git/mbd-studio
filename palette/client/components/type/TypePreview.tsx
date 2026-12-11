@@ -1,3 +1,4 @@
+import { ACCENT } from "../../lib/accents";
 import { useState, type CSSProperties } from "react";
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Download, Eraser, Pencil, Plus, X } from "lucide-react";
 import { exportOptionsPng } from "../../lib/type/exportPng";
@@ -146,7 +147,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
                     e.stopPropagation();
                     savePng(o.id, i);
                   }}
-                  className="inline-flex items-center gap-ds-xs rounded-full bg-[#3f1a44] px-ds-md py-ds-xs font-label text-label text-[#f8f1f8] hover:bg-[#2a0f2e] disabled:cursor-wait disabled:opacity-60"
+                  className={`inline-flex items-center gap-ds-xs rounded-full px-ds-md py-ds-xs font-label text-label disabled:cursor-wait disabled:opacity-60 bg-primary text-white hover:bg-[color-mix(in_srgb,var(--primary)_88%,var(--foreground))] ${ACCENT.type}`}
                 >
                   <Download className="h-3.5 w-3.5" />
                   {saving === o.id ? "Saving…" : "Save PNG"}

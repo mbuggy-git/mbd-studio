@@ -1,3 +1,4 @@
+import { ACCENT } from "../../../lib/accents";
 import { Check, RefreshCw } from "lucide-react";
 import { CopyButton, LockButton, SectionShell, SubPanel, TextCard, softButton } from "../ui";
 import type { SectionProps } from "./types";
@@ -20,7 +21,7 @@ export function CopySection({ brand, set, commit }: SectionProps) {
       title="Give it words"
       blurb="Copy follows the personality you chose. Edit anything; regenerate when you want fresh options."
       actions={
-        <button type="button" className="ds-button ds-button-primary rounded-lg" onClick={() => commit((s) => refreshCopy(s, newSeed()))} data-oid="7ec9704e4b" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+        <button type="button" className={`ds-button ds-button-primary rounded-lg ${ACCENT.brand}`} onClick={() => commit((s) => refreshCopy(s, newSeed()))} data-oid="7ec9704e4b" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
           <RefreshCw className="h-4 w-4" data-oid="dc5080ebdf" />
           {brand.taglines.length ? "Regenerate all copy" : "Generate all copy"}
         </button>

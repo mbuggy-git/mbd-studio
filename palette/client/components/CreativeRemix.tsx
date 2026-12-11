@@ -1,3 +1,4 @@
+import { ACCENT } from "../lib/accents";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Beaker, Check, Copy, FlaskConical, Heart, Sparkles, Trash2, Wand2, Zap } from "lucide-react";
@@ -107,7 +108,7 @@ export function CreativeRemix() {
         <button
           type="button"
           onClick={() => mix(false)}
-          className="ds-button ds-button-primary h-14 rounded-lg px-ds-xl text-body" data-oid="38a019bcda">
+          className={`ds-button ds-button-primary h-14 rounded-lg px-ds-xl text-body ${ACCENT.remix}`} data-oid="38a019bcda">
           
           <Beaker className="h-5 w-5" data-oid="1f3c5447d5" />
           Mix It Up
@@ -196,7 +197,7 @@ export function CreativeRemix() {
               
             </div>
             <div className="flex flex-wrap gap-ds-sm" data-oid="b5aa6126a6">
-              <button type="button" onClick={generate} className="ds-button ds-button-primary h-12 flex-1 rounded-lg text-body" data-oid="e2cfec53d2">
+              <button type="button" onClick={generate} className={`ds-button ds-button-primary h-12 flex-1 rounded-lg text-body ${ACCENT.remix}`} data-oid="e2cfec53d2">
                 <Wand2 className="h-4 w-4" data-oid="10d8a71717" />
                 Generate Prompt
               </button>

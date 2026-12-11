@@ -1,3 +1,4 @@
+import { ACCENT } from "../../lib/accents";
 import { useState } from "react";
 import { Copy, FolderOpen, HardDrive, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { softButton } from "../brand/ui";
@@ -32,7 +33,7 @@ export function TypeLibrary({ library, savedId, onSave, onOpen, onDuplicate, onR
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-ds-sm">
-          <button type="button" className="ds-button rounded-lg bg-[#3f1a44] text-[#f8f1f8] hover:bg-[#2a0f2e]" onClick={onSave}>
+          <button type="button" className={`ds-button ds-button-primary rounded-lg ${ACCENT.type}`} onClick={onSave}>
             <Save className="h-4 w-4" />
             {savedId ? "Update" : "Save current palette"}
           </button>

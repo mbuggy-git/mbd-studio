@@ -77,7 +77,7 @@ export default function BrandPalette() {
   }, [brand.contentIndustry, brand.contentSync, brand.industry, set]);
 
   return (
-    <main style={BRAND_THEME} className="min-h-screen bg-[#414B32] text-foreground [&_::placeholder]:text-[#747E59]" data-oid="9b1692ae53" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <main style={BRAND_THEME} className="min-h-screen bg-[#747E59] text-foreground [&_::placeholder]:text-[#747E59]" data-oid="9b1692ae53" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <div className="mx-auto max-w-[1760px] px-ds-xl py-ds-2xl xl:px-ds-3xl" data-oid="6c75f80925">
         <BrandHeader
           onSurprise={() => commit(surpriseBrand)}
@@ -175,8 +175,8 @@ export default function BrandPalette() {
         </div>
 
         <footer className="mt-ds-3xl flex flex-wrap items-center justify-between gap-ds-md border-t border-[color-mix(in_srgb,var(--primary)_40%,var(--border))] pt-ds-lg" data-oid="2481959373">
-          <p className="font-caption text-caption text-[#D3DAC3]" data-oid="ce48ef3bc8">Brand Palette — a sister app to <Link to="/" className="underline underline-offset-4 hover:text-[#EFF1E8]">Art Direction Palette</Link>. Define, remix, reimagine.</p>
-          <p className="font-caption text-caption text-[#D3DAC3]" data-oid="4af3841b45">{store.sync === "local" ? "Saved brands live in this browser only" : "Saved brands follow your personal link"} · no AI service connected</p>
+          <p className="font-caption text-caption text-white" data-oid="ce48ef3bc8">Brand Palette — a sister app to <Link to="/" className="underline underline-offset-4 hover:text-[#EFF1E8]">Art Direction Palette</Link>. Define, remix, reimagine.</p>
+          <p className="font-caption text-caption text-white" data-oid="4af3841b45">{store.sync === "local" ? "Saved brands live in this browser only" : "Saved brands follow your personal link"} · no AI service connected</p>
         </footer>
       </div>
     </main>);

@@ -1,3 +1,4 @@
+import { ACCENT } from "../../lib/accents";
 import { Cpu, FolderOpen, Plus, Save, Sparkles, Undo2 } from "lucide-react";
 import type { SavedBrand } from "../../lib/brand/types";
 import { AppSwitcher } from "../AppSwitcher";
@@ -20,15 +21,15 @@ type Props = {
 export function BrandHeader({ onSurprise, onUndo, onClear, canUndo, onSave, isSaved, onShowLibrary, onNew, aiLabel }: Props) {
   return (
     // Columns match the page grid below (BrandPalette.tsx) so the right column lines up with the board panel.
-    <header className="[--ring:#A4AD89] grid grid-cols-1 items-start gap-ds-xl border-b border-[color-mix(in_srgb,var(--primary)_40%,var(--border))] pb-ds-2xl lg:grid-cols-[minmax(0,1fr)_460px] 2xl:grid-cols-[minmax(0,1fr)_560px]" data-oid="7ce93247cd" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <header className="[--ring:#fff] grid grid-cols-1 items-start gap-ds-xl border-b border-[color-mix(in_srgb,var(--primary)_40%,var(--border))] pb-ds-2xl lg:grid-cols-[minmax(0,1fr)_460px] 2xl:grid-cols-[minmax(0,1fr)_560px]" data-oid="7ce93247cd" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       {/* w-fit + the w-0/min-w-full children: the title sets the column width, caption and intro wrap to it */}
       <div className="flex w-fit max-w-full flex-col gap-ds-md" data-oid="a0c606ab66">
         {/* Trim the empty space above the capitals so the title's top edge sits level with the buttons (margin fallback for browsers without text-box) */}
-        <h1 className="font-display text-[64px] font-semibold leading-[0.9] [text-box:trim-start_cap_alphabetic] not-supports-[text-box:trim-start_cap_alphabetic]:-mt-[0.096em] tracking-[-0.02em] text-[#EFF1E8] xl:text-[112px]" data-oid="cfe99e1998">
-          Brand <em className="not-italic text-[#A4AD89]" data-oid="a754a3b135">Palette</em>
+        <h1 className="font-display text-[64px] font-semibold leading-[0.9] [text-box:trim-start_cap_alphabetic] not-supports-[text-box:trim-start_cap_alphabetic]:-mt-[0.096em] tracking-[-0.02em] text-[#414B32] xl:text-[112px]" data-oid="cfe99e1998">
+          Brand <em className="not-italic text-[#EFF1E8]" data-oid="a754a3b135">Palette</em>
         </h1>
-        <p className="w-0 min-w-full font-caption text-caption font-medium uppercase tracking-[0.24em] text-[#D3DAC3]" data-oid="70d7d56161">A brand identity playground · Brought to you by <a href="https://mbd.studio" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-[#EFF1E8]" data-oid="009016a46a">MBD.studio</a></p>
-        <p className="mt-ds-md w-0 min-w-full text-body text-[#D3DAC3]" data-oid="d34ccd0747">{"Start with what the business is and its personality, then name it and style it yourself, or hit \"Surprise Me\". Enter the Prompt Studio, and get a full prompt."}</p>
+        <p className="w-0 min-w-full font-caption text-caption font-medium uppercase tracking-[0.24em] text-white" data-oid="70d7d56161">A brand identity playground · Brought to you by <a href="https://mbd.studio" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-[#EFF1E8]" data-oid="009016a46a">MBD.studio</a></p>
+        <p className="mt-ds-md w-0 min-w-full text-body text-white" data-oid="d34ccd0747">{"Start with what the business is and its personality, then name it and style it yourself, or hit \"Surprise Me\". Enter the Prompt Studio, and get a full prompt."}</p>
       </div>
       <div className="flex flex-col gap-ds-lg" data-oid="a67e6a17a2">
         <AppSwitcher current="brand" compact className="flex flex-wrap items-center gap-ds-xs" />
@@ -41,7 +42,7 @@ export function BrandHeader({ onSurprise, onUndo, onClear, canUndo, onSave, isSa
             <Plus className="h-4 w-4" />
             New brand
           </button>
-          <button type="button" onClick={onSurprise} title="Invent a new brand direction" className="ds-button ds-button-primary h-[42px] rounded-lg px-ds-lg" data-oid="215e18e7a5">
+          <button type="button" onClick={onSurprise} title="Invent a new brand direction" className={`ds-button ds-button-primary h-[42px] rounded-lg px-ds-lg ${ACCENT.brand}`} data-oid="215e18e7a5">
             <Sparkles className="h-4 w-4" data-oid="77a182ef80" />
             Surprise Me
           </button>
@@ -60,7 +61,7 @@ export function BrandHeader({ onSurprise, onUndo, onClear, canUndo, onSave, isSa
             onConfirm={onClear}
             title="Start over from scratch?"
             message="This clears every section — concept, personality, color, type, logo, copy, imagery and prompts. Saved brands in your library stay safe, and Undo can bring this one back." />
-          <span className="inline-flex items-center gap-ds-xs font-caption text-caption text-[#D3DAC3]" title="No AI service is connected. Names, copy and prompts come from local generators." data-oid="1b36f677a5" data-oid-text-editable="false">
+          <span className="inline-flex items-center gap-ds-xs font-caption text-caption text-white" title="No AI service is connected. Names, copy and prompts come from local generators." data-oid="1b36f677a5" data-oid-text-editable="false">
             <Cpu className="h-3.5 w-3.5" data-oid="5acaae971e" />
             {aiLabel}
           </span>
