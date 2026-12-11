@@ -46,17 +46,17 @@ export function LogoSection({ brand, set, commit }: SectionProps) {
     >
       <div className="grid grid-cols-1 gap-ds-md xl:grid-cols-3" data-oid="d3b644e0cf">
         {!ready && [0, 1, 2].map((i) => (
-          <article key={`empty-${i}`} className="flex flex-col overflow-hidden rounded-xl border border-dashed border-[color-mix(in_srgb,var(--primary)_35%,var(--border))] bg-[#d9c9f2]">
+          <article key={`empty-${i}`} className="flex flex-col overflow-hidden rounded-xl border border-dashed border-[color-mix(in_srgb,var(--primary)_35%,var(--border))] bg-[#EFF1E8]">
             <div className="flex h-52 items-center justify-center bg-[color-mix(in_srgb,var(--primary)_10%,var(--background))]">
-              <span className="h-16 w-16 rounded-xl border-2 border-dashed border-[#9f8cc4]" aria-hidden="true" />
+              <span className="h-16 w-16 rounded-xl border-2 border-dashed border-[#A4AD89]" aria-hidden="true" />
             </div>
             <div className="flex flex-1 flex-col gap-ds-sm p-ds-md">
-              <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#5f5f7a]">Concept {i + 1}</p>
-              <h3 className="font-heading text-heading text-[#9f8cc4]">Concept title</h3>
-              <p className="font-label text-label text-[#9f8cc4]">Press Generate concepts and three sketches appear here, each with its own direction and graphic language.</p>
+              <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#414B32]">Concept {i + 1}</p>
+              <h3 className="font-heading text-heading text-[#A4AD89]">Concept title</h3>
+              <p className="font-label text-label text-[#A4AD89]">Press Generate concepts and three sketches appear here, each with its own direction and graphic language.</p>
             </div>
             <div className="flex flex-col gap-ds-xs border-t border-[color-mix(in_srgb,var(--primary)_22%,var(--border))] p-ds-md">
-              <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#5f5f7a]">Generation prompt</p>
+              <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#414B32]">Generation prompt</p>
               <textarea readOnly rows={4} placeholder="The prompt for this concept is written here once it exists." className="ds-input w-full resize-none rounded-md bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] font-caption text-caption" />
             </div>
           </article>
@@ -65,22 +65,22 @@ export function LogoSection({ brand, set, commit }: SectionProps) {
           const selected = brand.selectedLogo === i;
           const prompt = lc.promptOverride ?? logoPrompt(brand, lc);
           return (
-            <article key={lc.id} data-selected={selected} className="flex flex-col overflow-hidden rounded-xl border border-border bg-[#d9c9f2] data-[selected=true]:border-foreground data-[selected=true]:shadow-[0_0_0_2px_var(--foreground)]" data-oid="881e642a0b" data-oid-shared="true" data-oid-instance-targetable="true">
+            <article key={lc.id} data-selected={selected} className="flex flex-col overflow-hidden rounded-xl border border-border bg-[#EFF1E8] data-[selected=true]:border-foreground data-[selected=true]:shadow-[0_0_0_2px_var(--foreground)]" data-oid="881e642a0b" data-oid-shared="true" data-oid-instance-targetable="true">
               <div className="h-52" data-oid="14e80a3c79" data-oid-shared="true" data-oid-instance-targetable="true">
                 <LogoPreview direction={lc.direction} name={brand.name} colors={colors} fontStack={font.stack} variant={i} seed={lc.seed} />
               </div>
               <div className="flex flex-1 flex-col gap-ds-sm p-ds-md" data-oid="cfcd15dfff" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:p|expression:ec08feb84e85|element:div">
                 <div className="flex flex-col gap-ds-sm">
-                  <span className="font-caption text-caption uppercase tracking-[0.16em] text-[#5f5f7a]">Concept {i + 1}</span>
+                  <span className="font-caption text-caption uppercase tracking-[0.16em] text-[#414B32]">Concept {i + 1}</span>
                   <div className="grid grid-cols-2 gap-ds-sm">
                     <div className="ds-field flex flex-col gap-ds-xs">
-                      <label htmlFor={`dir-${lc.id}`} className="ds-field-label font-caption text-caption text-[#5f5f7a]">Logo direction</label>
+                      <label htmlFor={`dir-${lc.id}`} className="ds-field-label font-caption text-caption text-[#414B32]">Logo direction</label>
                       <select id={`dir-${lc.id}`} value={lc.direction} onChange={(e) => repin(i, { direction: e.target.value })} className="ds-input h-9 w-full rounded-md bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-sm font-caption text-caption">
                         {LOGO_DIRECTIONS.map((d) => <option key={d.name} value={d.name} title={d.meaning}>{d.name}</option>)}
                       </select>
                     </div>
                     <div className="ds-field flex flex-col gap-ds-xs">
-                      <label htmlFor={`gfx-${lc.id}`} className="ds-field-label font-caption text-caption text-[#5f5f7a]">Graphic language</label>
+                      <label htmlFor={`gfx-${lc.id}`} className="ds-field-label font-caption text-caption text-[#414B32]">Graphic language</label>
                       <select id={`gfx-${lc.id}`} value={lc.graphic} onChange={(e) => repin(i, { graphic: e.target.value })} className="ds-input h-9 w-full rounded-md bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-sm font-caption text-caption">
                         <option value="">None</option>
                         {GRAPHIC_LANGUAGE.map((g) => <option key={g.name} value={g.name} title={g.meaning}>{g.name}</option>)}
@@ -95,12 +95,12 @@ export function LogoSection({ brand, set, commit }: SectionProps) {
                   </>
                 ) : (
                   <>
-                    <h3 className="font-heading text-heading text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]" data-oid="37417bcd72" data-oid-shared="true">{lc.title}</h3>
-                    <p className="font-label text-label text-[#5f5f7a]" data-oid="4b3b84812d" data-oid-shared="true">{lc.description}</p>
+                    <h3 className="font-heading text-heading text-foreground" data-oid="37417bcd72" data-oid-shared="true">{lc.title}</h3>
+                    <p className="font-label text-label text-[#414B32]" data-oid="4b3b84812d" data-oid-shared="true">{lc.description}</p>
                   </>
                 )}
                 <div className="mt-auto flex flex-wrap gap-ds-xs pt-ds-sm" data-oid="219fd17585" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <button type="button" aria-pressed={selected} onClick={() => set((s) => ({ ...s, selectedLogo: i, logoDirections: [lc.direction], graphicLanguage: lc.graphic ? [lc.graphic] : [] }))} className="inline-flex items-center gap-ds-xs rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-md py-ds-sm font-label text-label text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] hover:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="7dee0ff61b" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:2ef296e6a963|expression:21b6694e3e0f">
+                  <button type="button" aria-pressed={selected} onClick={() => set((s) => ({ ...s, selectedLogo: i, logoDirections: [lc.direction], graphicLanguage: lc.graphic ? [lc.graphic] : [] }))} className="inline-flex items-center gap-ds-xs rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-md py-ds-sm font-label text-label text-foreground hover:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="7dee0ff61b" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:2ef296e6a963|expression:21b6694e3e0f">
                     {selected && <Check className="h-4 w-4" data-oid="76a2149b0c" data-oid-shared="true" />}
                     {selected ? "Selected" : "Select"}
                   </button>
@@ -116,14 +116,14 @@ export function LogoSection({ brand, set, commit }: SectionProps) {
               </div>
               <div className="flex flex-col gap-ds-xs border-t border-[color-mix(in_srgb,var(--primary)_22%,var(--border))] p-ds-md" data-oid="6516cf2719" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:textarea|expression:90f264b11799">
                 <div className="flex items-center justify-between gap-ds-sm" data-oid="387fba781e" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <label htmlFor={`logo-prompt-${lc.id}`} className="font-caption text-caption uppercase tracking-[0.16em] text-[#5f5f7a]" data-oid="4dff9546a3" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="text|expression:41d11d32c618">
+                  <label htmlFor={`logo-prompt-${lc.id}`} className="font-caption text-caption uppercase tracking-[0.16em] text-[#414B32]" data-oid="4dff9546a3" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="text|expression:41d11d32c618">
                     Generation prompt {lc.promptOverride !== null && "· edited"}
                   </label>
                   <CopyButton text={prompt} className="px-ds-sm" />
                 </div>
                 <textarea id={`logo-prompt-${lc.id}`} value={prompt} rows={6} onChange={(e) => patchConcept(lc.id, { promptOverride: e.target.value })} className="ds-input resize-y rounded-md bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] font-caption text-caption leading-relaxed" data-oid="8e84696bbe" data-oid-shared="true" data-oid-instance-targetable="true" />
                 {lc.promptOverride !== null && (
-                  <button type="button" className="w-fit font-caption text-caption text-[#5f5f7a] underline underline-offset-2" onClick={() => patchConcept(lc.id, { promptOverride: null })} data-oid="4766fef998" data-oid-shared="true">
+                  <button type="button" className="w-fit font-caption text-caption text-[#414B32] underline underline-offset-2" onClick={() => patchConcept(lc.id, { promptOverride: null })} data-oid="4766fef998" data-oid-shared="true">
                     Reset to live prompt
                   </button>
                 )}

@@ -39,12 +39,12 @@ export async function exportBoardPng(s: BrandState) {
   }
   const sans = "'Space Grotesk', system-ui, sans-serif";
   const mono = "'Space Mono', ui-monospace, monospace";
-  const ink = "#2a1d38";
+  const ink = "#414B32";
 
-  ctx.fillStyle = "#f4eefb";
+  ctx.fillStyle = "#EFF1E8";
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "#5f5f7a";
+  ctx.fillStyle = "#414B32";
   ctx.font = `16px ${mono}`;
   ctx.fillText(`BRAND BOARD · ${f.industry.toUpperCase()}`, 72, 92);
 
@@ -53,7 +53,7 @@ export async function exportBoardPng(s: BrandState) {
   wrap(ctx, f.name, 72, 200, 900, 104, 2);
 
   ctx.font = `italic 32px ${f.display.stack}`;
-  ctx.fillStyle = "#4a3a5c";
+  ctx.fillStyle = "#414B32";
   if (f.tagline) ctx.fillText(f.tagline, 72, 330);
 
   // Palette
@@ -77,12 +77,12 @@ export async function exportBoardPng(s: BrandState) {
   ctx.font = `20px ${sans}`;
   wrap(ctx, s.description.text, 72, 730, 900, 30, 4);
   ctx.font = `15px ${mono}`;
-  ctx.fillStyle = "#5f5f7a";
+  ctx.fillStyle = "#414B32";
   ctx.fillText(s.traits.join("  ·  ").toUpperCase(), 72, 900);
 
   // Right column: typography + logo
   const rx = 1080;
-  ctx.fillStyle = "#e6dbf6";
+  ctx.fillStyle = "#D3DAC3";
   ctx.fillRect(rx, 72, 448, 400);
   ctx.fillStyle = ink;
   ctx.font = `600 150px ${f.display.stack}`;
@@ -105,7 +105,7 @@ export async function exportBoardPng(s: BrandState) {
   ctx.textAlign = "left";
 
   ctx.font = `14px ${mono}`;
-  ctx.fillStyle = "#5f5f7a";
+  ctx.fillStyle = "#414B32";
   ctx.fillText(`VOICE · ${f.voice.join(" / ").toUpperCase()}`, rx, 860);
   ctx.fillText("Made with Brand Palette · exploratory board", rx, 900);
 

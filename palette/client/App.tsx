@@ -25,7 +25,7 @@ export default function App() {
           {/* Type Palette is free too: no purchase check. */}
           <Route path="/type" element={<Titled title="Type Palette"><TypePalette /></Titled>} />
           <Route path="/remix" element={<Titled title="Creative Remix"><RequireAccess><Index view="remix" /></RequireAccess></Titled>} />
-          <Route path="/brand" element={<Titled title="Brand Palette"><RequireAccess><BrandPalette /></RequireAccess></Titled>} />
+          <Route path="/brand" element={<Titled title="Brand Palette"><RequireAccess tone="olive"><BrandPalette /></RequireAccess></Titled>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

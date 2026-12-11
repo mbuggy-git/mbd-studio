@@ -85,13 +85,13 @@ export function PersonalitySection({ brand, set, commit }: SectionProps) {
 
       {influence.length > 0 && (
         <div className="rounded-xl border border-dashed border-[color-mix(in_srgb,var(--primary)_30%,var(--border))] p-ds-lg" data-oid="6d78cce9ee">
-          <h3 className="font-heading text-heading text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]" data-oid="8256bd8b1d">How your words shape the brand</h3>
+          <h3 className="font-heading text-heading text-foreground" data-oid="8256bd8b1d">How your words shape the brand</h3>
           <ul className="mt-ds-md grid grid-cols-1 gap-ds-sm md:grid-cols-2" data-oid="8839879755">
             {influence.map((t) => (
               <li key={t!.name} className="flex gap-ds-sm" data-oid="9b2ef17470" data-oid-shared="true" data-oid-instance-targetable="true">
                 <span className="mt-1 h-5 w-5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: t!.swatch }} aria-hidden="true" data-oid="b48f4e8be4" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="background" />
-                <p className="font-label text-label text-[#5f5f7a]" data-oid="db33fa2c41" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:strong|expression:049a6dca538c|text|expression:59d9fd85b64e|text">
-                  <strong className="font-semibold text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]" data-oid="0b57095804" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:a2b36022dc92|text">{t!.name}:</strong> {t!.influence} Voice leans {listJoin(t!.voice.slice(0, 2))}.
+                <p className="font-label text-label text-[#414B32]" data-oid="db33fa2c41" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:strong|expression:049a6dca538c|text|expression:59d9fd85b64e|text">
+                  <strong className="font-semibold text-foreground" data-oid="0b57095804" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:a2b36022dc92|text">{t!.name}:</strong> {t!.influence} Voice leans {listJoin(t!.voice.slice(0, 2))}.
                 </p>
               </li>
             ))}

@@ -25,7 +25,7 @@ type State =
  * gets a free trial that starts the first time they open either app; once it
  * runs out they see the pitch.
  */
-export function RequireAccess({ children }: { children: ReactNode }) {
+export function RequireAccess({ children, tone }: { children: ReactNode; tone?: "olive" }) {
   const [state, setState] = useState<State>({ kind: "checking" });
 
   useEffect(() => {
@@ -60,14 +60,14 @@ export function RequireAccess({ children }: { children: ReactNode }) {
     return (
       <>
         {children}
-        <TrialPill endsAt={state.endsAt} />
+        <TrialPill endsAt={state.endsAt} tone={tone} />
       </>
     );
   }
   if (state.kind === "checking") {
     return (
-      <main className="min-h-screen bg-[#614a8a]">
-        <p className="p-ds-2xl font-caption text-caption text-[#cfcfe6]">Opening…</p>
+      <main className={`min-h-screen ${tone === "olive" ? "bg-[#414B32]" : "bg-[#614a8a]"}`}>
+        <p className={`p-ds-2xl font-caption text-caption ${tone === "olive" ? "text-[#D3DAC3]" : "text-[#cfcfe6]"}`}>Opening…</p>
       </main>
     );
   }
@@ -91,7 +91,8 @@ function useCheckout() {
 }
 
 /** Floating reminder during the trial: time left and a way to buy. */
-function TrialPill({ endsAt }: { endsAt: number }) {
+function TrialPill({ endsAt, tone }: { endsAt: number; tone?: "olive" }) {
+  const olive = tone === "olive";
   const { busy, buy } = useCheckout();
   const [, tick] = useState(0);
   useEffect(() => {
@@ -102,11 +103,11 @@ function TrialPill({ endsAt }: { endsAt: number }) {
   return (
     <div
       role="status"
-      className="fixed bottom-ds-md left-1/2 z-50 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-ds-md rounded-full border border-[#2a1d38]/15 bg-[#f3eefa] py-1.5 pl-ds-lg pr-1.5 shadow-[0_12px_32px_-12px_rgba(42,29,56,0.45)]"
+      className={`fixed bottom-ds-md left-1/2 z-50 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-ds-md rounded-full border py-1.5 pl-ds-lg pr-1.5 ${olive ? "border-[#414B32]/15 bg-[#EFF1E8] shadow-[0_12px_32px_-12px_rgba(65,75,50,0.6)]" : "border-[#2a1d38]/15 bg-[#f3eefa] shadow-[0_12px_32px_-12px_rgba(42,29,56,0.45)]"}`}
     >
-      <p className="whitespace-nowrap font-label text-[14px] text-[#2a1d38]">
+      <p className={`whitespace-nowrap font-label text-[14px] ${olive ? "text-[#414B32]" : "text-[#2a1d38]"}`}>
         <span className="font-semibold">Free trial</span>
-        <span className="text-[#5f5f7a]"> · {trialLeftLabel(endsAt)}</span>
+        <span className={olive ? "" : "text-[#5f5f7a]"}> · {trialLeftLabel(endsAt)}</span>
       </p>
       <button
         type="button"

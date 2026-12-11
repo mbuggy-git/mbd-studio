@@ -53,7 +53,7 @@ export function ImagerySection({ brand, set, commit }: SectionProps) {
       </SubPanel>
 
       {cards.length === 0 && (
-        <p className="rounded-lg border border-dashed border-border p-ds-md font-label text-label text-[#5f5f7a]">Choose an imagery type above and its card appears here.</p>
+        <p className="rounded-lg border border-dashed border-border p-ds-md font-label text-label text-[#414B32]">Choose an imagery type above and its card appears here.</p>
       )}
 
       {cards.length > 0 && (
@@ -76,19 +76,19 @@ export function ImagerySection({ brand, set, commit }: SectionProps) {
                   <div className="flex flex-col gap-ds-lg">
                     <div className="grid grid-cols-1 gap-ds-md md:grid-cols-[1fr_2fr]">
                     <div className="ds-field flex flex-col gap-ds-xs">
-                      <label htmlFor={`ratio-${concept.id}`} className="ds-field-label font-caption text-caption text-[#5f5f7a]">Aspect ratio</label>
+                      <label htmlFor={`ratio-${concept.id}`} className="ds-field-label font-caption text-caption text-[#414B32]">Aspect ratio</label>
                       <select id={`ratio-${concept.id}`} value={concept.ratio} onChange={(e) => patch(concept.id, { ratio: e.target.value as Ratio })} className="ds-input rounded-lg bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))]">
                         {RATIOS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
                       </select>
                     </div>
                     <div className="ds-field flex flex-col gap-ds-xs">
-                      <label htmlFor={`subject-${concept.id}`} className="ds-field-label font-caption text-caption text-[#5f5f7a]">Subject (optional)</label>
+                      <label htmlFor={`subject-${concept.id}`} className="ds-field-label font-caption text-caption text-[#414B32]">Subject (optional)</label>
                       <input id={`subject-${concept.id}`} value={concept.subjectOverride ?? ""} onChange={(e) => patch(concept.id, { subjectOverride: e.target.value })} placeholder="Leave blank to let the image model decide, or e.g. the hero product on a seamless background" className="ds-input rounded-lg bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))]" />
                     </div>
                     </div>
                     {CHIP_GROUPS.map((g) => (
                       <div key={g.key} className="flex flex-col gap-ds-sm">
-                        <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#5f5f7a]">{g.label} · {concept[g.key]}</h4>
+                        <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#414B32]">{g.label} · {concept[g.key]}</h4>
                         <ChipPicker terms={g.terms} selected={[concept[g.key]]} onToggle={(n) => patch(concept.id, { [g.key]: n } as Partial<ImageConcept>)} idPrefix={`img-${concept.id}-${g.key}`} groupLabel={g.label} />
                       </div>
                     ))}

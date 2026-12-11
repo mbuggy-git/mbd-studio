@@ -29,7 +29,7 @@ export function IndustryPanel({ brand, set, commit }: SectionProps) {
                 type="button"
                 aria-pressed={brand.industry === idea}
                 onClick={() => commit((s) => applyIndustry(s, idea))}
-                className="rounded-full border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-md py-ds-xs font-caption text-caption text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
+                className="rounded-full border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-md py-ds-xs font-caption text-caption text-foreground hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">
                 {idea}
               </button>
             </li>

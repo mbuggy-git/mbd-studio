@@ -41,6 +41,8 @@ function PaidLink({ to, className, children }: { to: string; className: string; 
 /** Top menu on every tool: pills to the other tools. The app you're already in isn't listed. */
 export function AppSwitcher({ current, className = "mb-ds-xl flex flex-wrap items-center justify-end gap-ds-sm", compact = false }: Props) {
   const link = `${pillBase} ${compact ? "px-3.5 py-1.5 text-[14px]" : "px-5 py-2 text-[16px]"}`;
+  // Brand Palette is monochromatic, so its pills drop the per-tool text colors.
+  const tint = (color: string) => (current === "brand" ? "" : ` ${color}`);
   return (
     <nav aria-label="Switch tool" className={className}>
       {current !== "brand" && (
@@ -48,17 +50,17 @@ export function AppSwitcher({ current, className = "mb-ds-xl flex flex-wrap item
       )}
       {current !== "remix" && (
         // Text in the slate of "Remix" in the Creative Remix title (the accent token); ! beats the pill's default text colour.
-        <PaidLink to="/remix" className={`${link} text-accent!`}>Creative Remix</PaidLink>
+        <PaidLink to="/remix" className={`${link}${tint("text-accent!")}`}>Creative Remix</PaidLink>
       )}
       {current !== "type" && (
         // Free, like Art Direction Palette. Text in the purple of the Type Palette page.
-        <Link to="/type" className={`${link} text-[#954b9d]!`}>
+        <Link to="/type" className={`${link}${tint("text-[#954b9d]!")}`}>
           Type Palette
         </Link>
       )}
       {/* Text in the navy of the Art Direction Palette title (that page's primary, #06405e). */}
       {current !== "vocabulary" && (
-        <Link to="/" className={`${link} text-[#06405e]!`}>
+        <Link to="/" className={`${link}${tint("text-[#06405e]!")}`}>
           Art Direction Palette
         </Link>
       )}

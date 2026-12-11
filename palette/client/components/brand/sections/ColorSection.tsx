@@ -25,7 +25,7 @@ function HexField({ value, onCommit, label }: { value: string; onCommit: (hex: s
         aria-label={label}
         aria-invalid={!valid}
         spellCheck={false}
-        className="w-full rounded-md border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-sm py-ds-xs font-label text-label uppercase text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] outline-none focus:border-foreground aria-[invalid=true]:border-destructive" data-oid="f1a875d28c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true"
+        className="w-full rounded-md border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-sm py-ds-xs font-label text-label uppercase text-foreground outline-none focus:border-foreground aria-[invalid=true]:border-destructive" data-oid="f1a875d28c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true"
       />
       {!valid && <span className="font-caption text-caption text-destructive" data-oid="07316016c4" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Use #RGB or #RRGGBB</span>}
     </div>
@@ -70,7 +70,7 @@ export function ColorSection({ brand, set, commit }: SectionProps) {
             <RefreshCw className="h-4 w-4" data-oid="15a1b3ea54" />
             {brand.colorDirection ? "Regenerate colors" : "Generate colors"}
           </button>
-          <button type="button" className={softButton} style={{ backgroundColor: "#b267c7", color: "#ffffff" }} title="A random direction and a fresh palette" onClick={() => regenerate(pickR(Math.random, COLOR_DIRECTIONS.map((d) => d.name).filter((n) => n !== brand.colorDirection)))}>
+          <button type="button" className={softButton} style={{ backgroundColor: "#747E59", color: "#ffffff" }} title="A random direction and a fresh palette" onClick={() => regenerate(pickR(Math.random, COLOR_DIRECTIONS.map((d) => d.name).filter((n) => n !== brand.colorDirection)))}>
             <Sparkles className="h-4 w-4" />
             Surprise me
           </button>
@@ -100,7 +100,7 @@ export function ColorSection({ brand, set, commit }: SectionProps) {
 
       <div className="grid grid-cols-1 gap-ds-sm sm:grid-cols-5" data-oid="2b52087e8f">
         {brand.palette.map((sw, i) => (
-          <div key={i} className="flex flex-col overflow-hidden rounded-xl border border-border bg-[#d9c9f2]" data-oid="4b4a0aed8b" data-oid-shared="true" data-oid-instance-targetable="true">
+          <div key={i} className="flex flex-col overflow-hidden rounded-xl border border-border bg-[#EFF1E8]" data-oid="4b4a0aed8b" data-oid-shared="true" data-oid-instance-targetable="true">
             <label className="relative block h-44 cursor-pointer" style={{ background: sw.hex }} title="Click to open the color picker" data-oid="5326dcb1b2" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="background">
               <input type="color" value={sw.hex} onChange={(e) => updateSwatch(i, { hex: e.target.value })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label={`${PALETTE_ROLES[i]} color picker`} data-oid="cde57e91ed" data-oid-shared="true" data-oid-instance-targetable="true" />
               <span className="pointer-events-none absolute left-ds-sm top-ds-sm font-caption text-caption" style={{ color: inkOn(sw.hex) }} data-oid="218daa56e0" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="color">{PALETTE_ROLES[i]}</span>

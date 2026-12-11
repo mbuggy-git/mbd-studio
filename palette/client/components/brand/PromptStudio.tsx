@@ -54,29 +54,29 @@ export function PromptStudio({ brand, set, commit }: SectionProps) {
   const name = brand.name.trim() || "Untitled brand";
 
   return (
-    <section aria-label="Prompt Studio" className="flex flex-col gap-ds-lg rounded-xl border border-[color-mix(in_srgb,var(--primary)_30%,var(--border))] bg-[#ccb7ed] p-ds-lg shadow-[0_30px_60px_-30px_rgba(30,10,50,0.55)]" data-oid="2fcd3d724a" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <section aria-label="Prompt Studio" className="flex flex-col gap-ds-lg rounded-xl border border-[color-mix(in_srgb,var(--primary)_30%,var(--border))] bg-[#D3DAC3] p-ds-lg shadow-[0_30px_60px_-30px_rgba(65,75,50,0.55)]" data-oid="2fcd3d724a" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <div className="flex flex-wrap items-end justify-between gap-ds-md" data-oid="e2c14f1708">
         <div className="flex flex-col gap-ds-xs" data-oid="8b352617c2">
-          <p className="inline-flex items-center gap-ds-xs font-caption text-caption font-medium uppercase tracking-[0.2em] text-[#5f5f7a]" data-oid="437a492c59">
+          <p className="inline-flex items-center gap-ds-xs font-caption text-caption font-medium uppercase tracking-[0.2em] text-[#414B32]" data-oid="437a492c59">
             <Wand2 className="h-3.5 w-3.5" data-oid="2916dcfaa7" />
             Prompt Studio · updates live
           </p>
-          <h2 className="font-display text-[40px] font-semibold leading-none tracking-[-0.02em] text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]" data-oid="7f58520d7c" data-oid-text-editable="false" data-oid-text-source="text|expression:6ae999552a0d">Prompts for {name}</h2>
+          <h2 className="font-display text-[40px] font-semibold leading-none tracking-[-0.02em] text-foreground" data-oid="7f58520d7c" data-oid-text-editable="false" data-oid-text-source="text|expression:6ae999552a0d">Prompts for {name}</h2>
         </div>
         <div className="flex -space-x-2" aria-label="Current palette" data-oid="97566cbf1a">
           {brand.palette.map((sw, i) => (
-            <span key={i} title={sw.hex.toUpperCase()} className="h-8 w-8 rounded-full border-2 border-[#f4eefb]" style={{ backgroundColor: sw.hex }} data-oid="d6b529f9d3" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="backgroundColor" />
+            <span key={i} title={sw.hex.toUpperCase()} className="h-8 w-8 rounded-full border-2 border-[#EFF1E8]" style={{ backgroundColor: sw.hex }} data-oid="d6b529f9d3" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="backgroundColor" />
           ))}
         </div>
       </div>
 
       <div className="flex flex-col gap-ds-md">
-        <div role="tablist" aria-label="Brand board or asset prompt" data-mode={mode} className="group relative grid w-fit grid-cols-2 rounded-full border border-[#c4b0e6] bg-white p-1 shadow-[inset_0_1px_3px_rgba(60,40,100,0.18)]">
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-foreground shadow-[0_2px_6px_rgba(30,10,50,0.35)] transition-transform duration-300 ease-out group-data-[mode=asset]:translate-x-full" />
-          <button type="button" role="tab" aria-selected={mode === "brief"} onClick={() => setMode("brief")} className="relative z-10 rounded-full px-ds-lg py-ds-sm text-center font-label text-label text-[#5f5f7a] transition-colors duration-300 aria-selected:text-background">
+        <div role="tablist" aria-label="Brand board or asset prompt" data-mode={mode} className="group relative grid w-fit grid-cols-2 rounded-full border border-[#A4AD89] bg-white p-1 shadow-[inset_0_1px_3px_rgba(65,75,50,0.18)]">
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-foreground shadow-[0_2px_6px_rgba(65,75,50,0.35)] transition-transform duration-300 ease-out group-data-[mode=asset]:translate-x-full" />
+          <button type="button" role="tab" aria-selected={mode === "brief"} onClick={() => setMode("brief")} className="relative z-10 rounded-full px-ds-lg py-ds-sm text-center font-label text-label text-[#414B32] transition-colors duration-300 aria-selected:text-background">
             Brand Board Prompt
           </button>
-          <button type="button" role="tab" aria-selected={mode === "asset"} onClick={() => setMode("asset")} className="relative z-10 rounded-full px-ds-lg py-ds-sm text-center font-label text-label text-[#5f5f7a] transition-colors duration-300 aria-selected:text-background">
+          <button type="button" role="tab" aria-selected={mode === "asset"} onClick={() => setMode("asset")} className="relative z-10 rounded-full px-ds-lg py-ds-sm text-center font-label text-label text-[#414B32] transition-colors duration-300 aria-selected:text-background">
             Asset Prompt
           </button>
         </div>
@@ -98,14 +98,14 @@ export function PromptStudio({ brand, set, commit }: SectionProps) {
             before={
               <div className={`grid grid-cols-1 gap-ds-sm ${brand.deliverable === "custom" ? "md:grid-cols-[1fr_2fr]" : "md:max-w-sm"}`}>
                 <div className="ds-field flex flex-col gap-ds-xs">
-                  <label htmlFor="studio-deliverable" className="ds-field-label font-caption text-caption text-[#5f5f7a]">Asset</label>
+                  <label htmlFor="studio-deliverable" className="ds-field-label font-caption text-caption text-[#414B32]">Asset</label>
                   <select id="studio-deliverable" value={brand.deliverable} onChange={(e) => setDeliverable(e.target.value)} className="ds-input rounded-lg bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] text-body">
                     {ASSETS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
                   </select>
                 </div>
                 {brand.deliverable === "custom" && (
                 <div className="ds-field flex flex-col gap-ds-xs">
-                  <label htmlFor="asset-request" className="ds-field-label font-caption text-caption text-[#5f5f7a]">Describe the asset</label>
+                  <label htmlFor="asset-request" className="ds-field-label font-caption text-caption text-[#414B32]">Describe the asset</label>
                   <input
                     id="asset-request"
                     value={brand.assetRequest ?? ""}

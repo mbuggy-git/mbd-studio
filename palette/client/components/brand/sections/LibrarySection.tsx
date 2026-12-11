@@ -50,23 +50,23 @@ export function LibrarySection({ brand, library, sync, savedId, onSave, onOpen, 
       }
     >
       <div className="flex items-start gap-ds-md rounded-xl border border-dashed border-[color-mix(in_srgb,var(--primary)_30%,var(--border))] p-ds-md" data-oid="75f719274c">
-        <NoteIcon className="mt-1 h-5 w-5 shrink-0 text-[#5f5f7a]" data-oid="aae6ec3184" />
-        <p className="font-label text-label text-[#5f5f7a]" data-oid="3bf145d7b8" aria-live="polite">
-          <strong className="font-semibold text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]" data-oid="f504ce2fe8">{noteLead}</strong> {noteRest}
+        <NoteIcon className="mt-1 h-5 w-5 shrink-0 text-[#414B32]" data-oid="aae6ec3184" />
+        <p className="font-label text-label text-[#414B32]" data-oid="3bf145d7b8" aria-live="polite">
+          <strong className="font-semibold text-foreground" data-oid="f504ce2fe8">{noteLead}</strong> {noteRest}
         </p>
       </div>
 
       {library.length === 0 ? (
-        <div className="flex flex-col items-center gap-ds-sm rounded-xl bg-[#d9c9f2] px-ds-xl py-ds-3xl text-center" data-oid="85f80728e6">
-          <h3 className="font-display text-[32px] font-semibold leading-none text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]" data-oid="1a56241acf">No saved brands yet</h3>
-          <p className="max-w-md text-body text-[#5f5f7a]" data-oid="759cb6d4c6" data-oid-text-editable="false" data-oid-text-source="text|expression:dc2f25eab104|text">Save “{brand.name || "this brand"}” to start your library, then try Surprise Me to invent another.</p>
+        <div className="flex flex-col items-center gap-ds-sm rounded-xl bg-[#EFF1E8] px-ds-xl py-ds-3xl text-center" data-oid="85f80728e6">
+          <h3 className="font-display text-[32px] font-semibold leading-none text-foreground" data-oid="1a56241acf">No saved brands yet</h3>
+          <p className="max-w-md text-body text-[#414B32]" data-oid="759cb6d4c6" data-oid-text-editable="false" data-oid-text-source="text|expression:dc2f25eab104|text">Save “{brand.name || "this brand"}” to start your library, then try Surprise Me to invent another.</p>
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-ds-md xl:grid-cols-2" data-oid="c420e9b97a">
           {library.map((b, i) => {
             const isCurrent = b.id === brand.id;
             return (
-              <li key={b.id} data-current={isCurrent} data-index={i} className="flex flex-col overflow-hidden rounded-xl border border-border bg-[#d9c9f2] data-[current=true]:border-foreground" data-oid="60aac52b49" data-oid-shared="true" data-oid-instance-targetable="true">
+              <li key={b.id} data-current={isCurrent} data-index={i} className="flex flex-col overflow-hidden rounded-xl border border-border bg-[#EFF1E8] data-[current=true]:border-foreground" data-oid="60aac52b49" data-oid-shared="true" data-oid-instance-targetable="true">
                 <div className="flex h-16" aria-hidden="true" data-oid="6efc83ae47" data-oid-shared="true" data-oid-instance-targetable="true">
                   {b.state.palette.map((sw, k) => <span key={k} className="flex-1" style={{ background: sw.hex }} data-oid="8142a19340" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="background" />)}
                 </div>
@@ -85,9 +85,9 @@ export function LibrarySection({ brand, library, sync, savedId, onSave, onOpen, 
                       <button type="button" className={softButton} onClick={() => setRenaming(null)} data-oid="d89aa0f189" data-oid-shared="true" data-oid-classname-dynamic="true">Cancel</button>
                     </form>
                   ) : (
-                    <h3 className="font-heading text-heading text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]" data-oid="87f011d19c" data-oid-shared="true">{b.name}</h3>
+                    <h3 className="font-heading text-heading text-foreground" data-oid="87f011d19c" data-oid-shared="true">{b.name}</h3>
                   )}
-                  <p className="font-caption text-caption text-[#5f5f7a]" data-oid="b57114da41" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:64e411490e7f|text|expression:fe5e55f1b361|expression:38cd97c8b08d">
+                  <p className="font-caption text-caption text-[#414B32]" data-oid="b57114da41" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:64e411490e7f|text|expression:fe5e55f1b361|expression:38cd97c8b08d">
                     {b.state.industry || "No industry"} · saved {new Date(b.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}{isCurrent ? " · open now" : ""}
                   </p>
                   {confirming === b.id ? (

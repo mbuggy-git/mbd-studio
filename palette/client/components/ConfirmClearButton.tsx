@@ -1,15 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Eraser } from "lucide-react";
+
+/** Brand Palette's olive version; without it the button keeps the default purple tints. */
+const OLIVE = {
+  "--clear-edge": "#D3DAC3",
+  "--clear-light": "#EFF1E8",
+  "--clear-line": "#D3DAC3",
+  "--clear-panel": "#EFF1E8",
+  "--clear-ink": "#414B32",
+  "--clear-note": "#414B32",
+  "--clear-outline": "#A4AD89",
+  "--clear-hover": "#747E59",
+} as CSSProperties;
 
 type Props = {
   onConfirm: () => void;
   title: string;
   message: string;
   disabled?: boolean;
+  tone?: "olive";
 };
 
 /** "Clear all" pill that asks for confirmation in a small popover before wiping everything. */
-export function ConfirmClearButton({ onConfirm, title, message, disabled }: Props) {
+export function ConfirmClearButton({ onConfirm, title, message, disabled, tone }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -30,24 +43,24 @@ export function ConfirmClearButton({ onConfirm, title, message, disabled }: Prop
   }, [open]);
 
   return (
-    <div ref={ref} className="relative" data-oid="d55a68045a" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:button|expression:4136e6059980">
+    <div ref={ref} style={tone === "olive" ? OLIVE : undefined} className="relative" data-oid="d55a68045a" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:button|expression:4136e6059980">
       <button
         type="button"
         disabled={disabled}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-ds-xs rounded-full border border-[#cfcfe6]/40 px-ds-md py-ds-xs font-label text-label text-[#f3eefa] transition-colors hover:bg-[#f3eefa]/10 aria-expanded:bg-[#f3eefa]/10 disabled:cursor-not-allowed disabled:opacity-40" data-oid="4a3a848a16" data-oid-callsite-deletable="true" data-oid-callsite-editable="true"
+        className="inline-flex items-center gap-ds-xs rounded-full border border-[var(--clear-edge,#cfcfe6)]/40 px-ds-md py-ds-xs font-label text-label text-[var(--clear-light,#f3eefa)] transition-colors hover:bg-[var(--clear-light,#f3eefa)]/10 aria-expanded:bg-[var(--clear-light,#f3eefa)]/10 disabled:cursor-not-allowed disabled:opacity-40" data-oid="4a3a848a16" data-oid-callsite-deletable="true" data-oid-callsite-editable="true"
       >
         <Eraser className="h-4 w-4" data-oid="0c2a43d70e" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
         Clear all
       </button>
       {open && (
-        <div role="alertdialog" aria-label={title} className="absolute left-0 top-full z-50 mt-ds-sm flex w-[300px] flex-col gap-ds-sm rounded-xl border border-[#e0d4f1] bg-[#f4eefb] p-ds-md shadow-[0_18px_40px_-12px_rgba(20,10,40,0.5)]" data-oid="7d7c72bd1f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
-          <p className="font-label text-label font-semibold text-[#2a1d38]" data-oid="66f2d76792" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{title}</p>
-          <p className="font-caption text-caption leading-relaxed text-[#5f5f7a]" data-oid="55ba762921" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{message}</p>
+        <div role="alertdialog" aria-label={title} className="absolute left-0 top-full z-50 mt-ds-sm flex w-[300px] flex-col gap-ds-sm rounded-xl border border-[var(--clear-line,#e0d4f1)] bg-[var(--clear-panel,#f4eefb)] p-ds-md shadow-[0_18px_40px_-12px_rgba(20,10,40,0.5)]" data-oid="7d7c72bd1f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+          <p className="font-label text-label font-semibold text-[var(--clear-ink,#2a1d38)]" data-oid="66f2d76792" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{title}</p>
+          <p className="font-caption text-caption leading-relaxed text-[var(--clear-note,#5f5f7a)]" data-oid="55ba762921" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{message}</p>
           <div className="flex justify-end gap-ds-xs pt-ds-xs" data-oid="a0779c83f3" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
-            <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-[#d4c4ea] px-ds-md py-ds-xs font-label text-label text-[#2a1d38] hover:border-[#2a1d38]" data-oid="4ca941c621" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+            <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-[var(--clear-outline,#d4c4ea)] px-ds-md py-ds-xs font-label text-label text-[var(--clear-ink,#2a1d38)] hover:border-[var(--clear-ink,#2a1d38)]" data-oid="4ca941c621" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
               Cancel
             </button>
             <button
@@ -56,7 +69,7 @@ export function ConfirmClearButton({ onConfirm, title, message, disabled }: Prop
                 onConfirm();
                 setOpen(false);
               }}
-              className="rounded-lg bg-[#2a1d38] px-ds-md py-ds-xs font-label text-label text-[#f4eefb] hover:bg-[#3b2b4d]" data-oid="a3f2b52b05" data-oid-callsite-deletable="true" data-oid-callsite-editable="true"
+              className="rounded-lg bg-[var(--clear-ink,#2a1d38)] px-ds-md py-ds-xs font-label text-label text-[var(--clear-panel,#f4eefb)] hover:bg-[var(--clear-hover,#3b2b4d)]" data-oid="a3f2b52b05" data-oid-callsite-deletable="true" data-oid-callsite-editable="true"
             >
               Yes, clear all
             </button>

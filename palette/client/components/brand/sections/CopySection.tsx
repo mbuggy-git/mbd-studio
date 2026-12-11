@@ -45,9 +45,9 @@ export function CopySection({ brand, set, commit }: SectionProps) {
                   value={t.text}
                   onChange={(e) => set((s) => ({ ...s, taglines: s.taglines.map((x, k) => (k === i ? { text: e.target.value, locked: false } : x)) }))}
                   aria-label={`Tagline ${i + 1}`}
-                  className="min-w-0 flex-1 bg-transparent py-ds-sm font-heading text-[20px] italic text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] outline-none" data-oid="c43ac06d73" data-oid-shared="true" data-oid-instance-targetable="true"
+                  className="min-w-0 flex-1 bg-transparent py-ds-sm font-heading text-[20px] italic text-foreground outline-none" data-oid="c43ac06d73" data-oid-shared="true" data-oid-instance-targetable="true"
                 />
-                <button type="button" aria-pressed={inUse} onClick={() => set((s) => ({ ...s, selectedTagline: i }))} className="inline-flex items-center gap-ds-xs rounded-md border border-border px-ds-md py-ds-sm font-label text-label text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] hover:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="c73cee3746" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:16f06b75568f|expression:bf7c672cb153">
+                <button type="button" aria-pressed={inUse} onClick={() => set((s) => ({ ...s, selectedTagline: i }))} className="inline-flex items-center gap-ds-xs rounded-md border border-border px-ds-md py-ds-sm font-label text-label text-foreground hover:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="c73cee3746" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:16f06b75568f|expression:bf7c672cb153">
                   {inUse && <Check className="h-4 w-4" data-oid="9239dd8f73" data-oid-shared="true" />}
                   {inUse ? "On board" : "Use"}
                 </button>
@@ -101,7 +101,7 @@ export function CopySection({ brand, set, commit }: SectionProps) {
                 value={v.text}
                 onChange={(e) => set((s) => ({ ...s, voice: s.voice.map((x, k) => (k === i ? { text: e.target.value, locked: false } : x)) }))}
                 aria-label={`Voice keyword ${i + 1}`}
-                className="min-w-0 flex-1 bg-transparent py-ds-sm font-display text-[26px] font-semibold text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] outline-none" data-oid="2c631abc21" data-oid-shared="true" data-oid-instance-targetable="true"
+                className="min-w-0 flex-1 bg-transparent py-ds-sm font-display text-[26px] font-semibold text-foreground outline-none" data-oid="2c631abc21" data-oid-shared="true" data-oid-instance-targetable="true"
               />
               <LockButton compact locked={v.locked} onToggle={() => set((s) => ({ ...s, voice: s.voice.map((x, k) => (k === i ? { ...x, locked: !x.locked } : x)) }))} label={`voice keyword ${i + 1}`} />
             </div>

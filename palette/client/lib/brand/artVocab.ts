@@ -62,8 +62,8 @@ export const TYPE_SHAPE: ChipTerm[] = [
 // ——— Logo & graphic language ———
 export const LOGO_DIRECTIONS: ChipTerm[] = [
   c("Wordmark", "linear-gradient(#f3eee4,#f3eee4)", "The full name set as the logo.", "Best when the name is distinctive; relies on custom spacing and letter details."),
-  c("Monogram", "radial-gradient(circle,#2b2730 0 45%,#ccb7ed 46%)", "Initials interlocked into a compact mark.", "Feels heritage or luxury; scales down beautifully for stamps and favicons."),
-  c("Combination Mark", "linear-gradient(90deg,#614a8a 0 30%,#f3eee4 30%)", "A symbol paired with the wordmark.", "Flexible: the symbol can later stand alone once recognized."),
+  c("Monogram", "radial-gradient(circle,#2b2730 0 45%,#A4AD89 46%)", "Initials interlocked into a compact mark.", "Feels heritage or luxury; scales down beautifully for stamps and favicons."),
+  c("Combination Mark", "linear-gradient(90deg,#747E59 0 30%,#f3eee4 30%)", "A symbol paired with the wordmark.", "Flexible: the symbol can later stand alone once recognized."),
   c("Emblem", "radial-gradient(circle,#f3eee4 0 40%,#2b2730 41% 50%,#f3eee4 51%)", "Name enclosed in a badge, seal or crest.", "Traditional, crafted or collegiate; great on packaging and merch."),
   c("Symbol", "conic-gradient(from 45deg,#e8432e 0 25%,#111 25% 50%,#e8432e 50% 75%,#111 75%)", "An abstract or pictorial icon.", "Iconic and language-free — needs a strong idea behind it."),
   c("Typographic", "repeating-linear-gradient(180deg,#111 0 6px,#eee 6px 12px)", "Type arranged as a graphic composition.", "Stacked, cropped or split letters that become a pattern."),
@@ -85,7 +85,7 @@ export const IMAGE_KINDS: ChipTerm[] = [
   c("Portrait", "radial-gradient(circle at 50% 38%,#c9a085 0 20%,transparent 21%),radial-gradient(ellipse at 50% 92%,#7b5a8f 0 42%,transparent 43%),#e7dcef", "People as the face of the brand: founders, makers, customers, models. Expression, styling and gaze set the tone before any copy is read.", "Best for brands built on trust, craft or community. Use it for About pages, campaigns and social where a human face carries the personality.", "portrait photography"),
   c("Lifestyle", "linear-gradient(180deg,#f3e1c6 0 55%,#c98d5e 55% 78%,#6e4b36 78%)", "The brand inside a real moment — in use, in a room, in a hand, in daylight. The product is present but the scene is the subject.", "Best for showing who it's for and how it feels to live with. Use it for homepage heroes, social and editorial spreads.", "lifestyle photography"),
   c("Illustration", "radial-gradient(circle at 30% 40%,#ffb37a 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,#7ee0d4 0 22%,transparent 23%),#fff6d6", "Drawn rather than photographed: flat, textured, painterly or vector. Characters, scenes and symbols you fully own.", "Best when photography can't show the idea (services, software, abstract benefits) or when a distinct drawn world is the brand. Use it for onboarding, packaging and spot art.", "illustration"),
-  c("Mixed", "linear-gradient(135deg,#efe9df 0 50%,transparent 50%),radial-gradient(circle at 72% 30%,#ffb37a 0 14%,transparent 15%),linear-gradient(135deg,transparent 0 50%,#ccb7ed 50%)", "Photography combined with graphics, type or collage: cut-outs, drawn marks over photos, layered textures.", "Best for editorial, energetic brands that want range without losing a signature. Use it for campaigns, zines and social series.", "mixed-media imagery"),
+  c("Mixed", "linear-gradient(135deg,#efe9df 0 50%,transparent 50%),radial-gradient(circle at 72% 30%,#ffb37a 0 14%,transparent 15%),linear-gradient(135deg,transparent 0 50%,#A4AD89 50%)", "Photography combined with graphics, type or collage: cut-outs, drawn marks over photos, layered textures.", "Best for editorial, energetic brands that want range without losing a signature. Use it for campaigns, zines and social series.", "mixed-media imagery"),
 ];
 
 export const LIGHTING: ChipTerm[] = [
@@ -110,11 +110,11 @@ export const CAMERA: ChipTerm[] = [
 ];
 
 export const COMPOSITION: ChipTerm[] = [
-  c("Centered", "radial-gradient(circle,#614a8a 0 22%,#f3eefa 23%)", "Subject dead center.", "Iconic, calm and confrontational.", "a centered composition"),
-  c("Asymmetrical", "radial-gradient(circle at 72% 40%,#614a8a 0 20%,#f3eefa 21%)", "Weight placed off-center.", "Tension, movement and editorial energy.", "an asymmetrical, off-center composition"),
-  c("Negative space", "radial-gradient(circle at 85% 80%,#614a8a 0 8%,#f3eefa 9%)", "Lots of empty room around the subject.", "Premium calm — and space for copy.", "generous negative space"),
-  c("Dynamic perspective", "conic-gradient(from 200deg at 10% 90%,#614a8a 0 20deg,#f3eefa 20deg 40deg,#614a8a 40deg 60deg,#f3eefa 60deg)", "Strong diagonals and depth.", "Kinetic, immersive energy.", "a dynamic, diagonal perspective"),
-  c("Symmetrical", "linear-gradient(90deg,#614a8a 0 20%,#f3eefa 20% 80%,#614a8a 80%)", "Mirrored balance.", "Order, ritual and architectural poise.", "a perfectly symmetrical composition"),
+  c("Centered", "radial-gradient(circle,#747E59 0 22%,#EFF1E8 23%)", "Subject dead center.", "Iconic, calm and confrontational.", "a centered composition"),
+  c("Asymmetrical", "radial-gradient(circle at 72% 40%,#747E59 0 20%,#EFF1E8 21%)", "Weight placed off-center.", "Tension, movement and editorial energy.", "an asymmetrical, off-center composition"),
+  c("Negative space", "radial-gradient(circle at 85% 80%,#747E59 0 8%,#EFF1E8 9%)", "Lots of empty room around the subject.", "Premium calm — and space for copy.", "generous negative space"),
+  c("Dynamic perspective", "conic-gradient(from 200deg at 10% 90%,#747E59 0 20deg,#EFF1E8 20deg 40deg,#747E59 40deg 60deg,#EFF1E8 60deg)", "Strong diagonals and depth.", "Kinetic, immersive energy.", "a dynamic, diagonal perspective"),
+  c("Symmetrical", "linear-gradient(90deg,#747E59 0 20%,#EFF1E8 20% 80%,#747E59 80%)", "Mirrored balance.", "Order, ritual and architectural poise.", "a perfectly symmetrical composition"),
   c("Editorial", "repeating-linear-gradient(180deg,#f4efe6 0 6px,#d8d1c4 6px 7px)", "Magazine-style framing with room for type.", "Considered crops that anticipate headlines.", "an editorial layout-ready composition"),
 ];
 
