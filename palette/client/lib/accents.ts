@@ -8,4 +8,5 @@ export const ACCENT = {
   remix: "[--primary:#A868BF]",
   art: "[--primary:#36B4A3]",
   type: "[--primary:#D56B98]",
+  shader: "[--primary:#E5A615]",
 } as const;

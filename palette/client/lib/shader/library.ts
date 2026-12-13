@@ -1,0 +1,231 @@
+import { createWorkspace } from "./params";
+import { PRESETS, presetById } from "./presets";
+import { db } from "./db";
+import type { CategoryId, SavedShader, Workspace } from "./types";
+
+const LIB_KEY = "shader-palette:library:v1";
+const WS_KEY = "shader-palette:workspace:v1";
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Keep only values of the same kind as the defaults, so a bad file can never break the renderer. */
+function sameShape<T extends Record<string, unknown>>(base: T, raw: unknown): T {
+  if (!isObj(raw)) return base;
+  const out: Record<string, unknown> = { ...base };
+  for (const k of Object.keys(base)) {
+    const v = raw[k];
+    const d = base[k];
+    if (typeof d === "number") {
+      if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    } else if (typeof d === "string" || typeof d === "boolean") {
+      if (typeof v === typeof d) out[k] = v;
+    } else if (isObj(d)) {
+      out[k] = sameShape(d, v);
+    }
+  }
+  return out as T;
+}
+
+/**
+ * Turn anything (a stored workspace, an imported file, an old save) into a
+ * complete, valid workspace. Unknown presets fall back to the default.
+ */
+export function normalizeWorkspace(raw: unknown): Workspace {
+  const r = isObj(raw) ? raw : {};
+  const presetId = typeof r.presetId === "string" && PRESETS.some((p) => p.id === r.presetId) ? r.presetId : undefined;
+  const base = createWorkspace(presetId);
+  const rp = isObj(r.params) ? r.params : {};
+  const colors = Array.isArray(rp.colors) ? rp.colors.filter((c): c is string => typeof c === "string" && HEX.test(c)).slice(0, 6) : [];
+  const params = { ...sameShape(base.params as unknown as Record<string, unknown>, rp), colors: colors.length >= 2 ? colors : base.params.colors } as unknown as Workspace["params"];
+  if (isObj(rp.locks)) {
+    const l = rp.locks;
+    params.locks = {
+      colors: Array.isArray(l.colors) ? l.colors.map(Boolean).slice(0, 6) : [],
+      params: Array.isArray(l.params) ? l.params.filter((x): x is string => typeof x === "string") : [],
+    };
+  }
+  const blend = ["normal", "screen", "multiply", "overlay"];
+  if (!blend.includes(params.advanced.blendMode)) params.advanced.blendMode = "normal";
+  const rm = isObj(r.modeSettings) ? r.modeSettings : {};
+  const shape = (rm.shape as string) === "square" ? "rounded" : rm.shape;
+  const shapes = ["rectangle", "rounded", "circle", "ellipse", "triangle", "polygon", "star", "blob", "ring"];
+  const modes = ["background", "image", "typography", "shape"];
+  return {
+    ...base,
+    presetId: base.presetId,
+    mode: typeof r.mode === "string" && modes.includes(r.mode) ? (r.mode as Workspace["mode"]) : base.mode,
+    params,
+    animation: sameShape(base.animation as unknown as Record<string, unknown>, r.animation) as unknown as Workspace["animation"],
+    preview: sameShape(base.preview as unknown as Record<string, unknown>, r.preview) as unknown as Workspace["preview"],
+    modeSettings: {
+      ...sameShape(base.modeSettings as unknown as Record<string, unknown>, rm),
+      text: typeof rm.text === "string" ? rm.text.slice(0, 120) : base.modeSettings.text,
+      shape: typeof shape === "string" && shapes.includes(shape) ? (shape as Workspace["modeSettings"]["shape"]) : base.modeSettings.shape,
+    } as Workspace["modeSettings"],
+  };
+}
+
+/** Saved shaders, from IndexedDB. Moves any older localStorage Library across once. */
+export async function loadLibrary(): Promise<SavedShader[]> {
+  const items = await db.allShaders();
+  const legacy = localStorage.getItem(LIB_KEY);
+  if (legacy) {
+    try {
+      const old = JSON.parse(legacy);
+      if (Array.isArray(old)) {
+        const known = new Set(items.map((i) => i.id));
+        const moved = old.filter((o) => isObj(o) && typeof o.id === "string" && !known.has(o.id)).map((o) => toSaved(o));
+        if (moved.length) await db.putShaders(moved);
+        items.push(...moved);
+      }
+      localStorage.removeItem(LIB_KEY);
+    } catch {
+      /* keep the old copy if anything goes wrong */
+    }
+  }
+  return items.map(toSaved);
+}
+
+/** A stored or imported entry as a complete saved shader. */
+function toSaved(raw: Record<string, unknown>): SavedShader {
+  const ws = normalizeWorkspace(raw);
+  const now = Date.now();
+  const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+  return {
+    ...ws,
+    id: typeof raw.id === "string" ? raw.id : uid(),
+    name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim().slice(0, 80) : `${presetById(ws.presetId).name} variation`,
+    category: presetById(ws.presetId).category as CategoryId,
+    favorite: raw.favorite === true,
+    createdAt: num(raw.createdAt, now),
+    updatedAt: num(raw.updatedAt, now),
+    thumb: typeof raw.thumb === "string" && raw.thumb.startsWith("data:image/") ? raw.thumb : undefined,
+    image: isObj(raw.image) && typeof raw.image.id === "string" ? { id: raw.image.id, name: String(raw.image.name ?? "image") } : undefined,
+  };
+}
+
+export const loadWorkspace = (): Workspace => {
+  try {
+    const raw = localStorage.getItem(WS_KEY);
+    return raw ? normalizeWorkspace(JSON.parse(raw)) : createWorkspace();
+  } catch {
+    return createWorkspace();
+  }
+};
+
+export const saveWorkspace = (ws: Workspace) => {
+  try {
+    localStorage.setItem(WS_KEY, JSON.stringify(ws));
+  } catch {
+    /* ignore */
+  }
+};
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+export const workspaceOf = (s: SavedShader): Workspace => ({
+  presetId: s.presetId,
+  mode: s.mode,
+  params: s.params,
+  animation: s.animation,
+  preview: s.preview,
+  modeSettings: s.modeSettings,
+});
+
+export const createSaved = (ws: Workspace, name?: string, extra?: Pick<SavedShader, "thumb" | "image">): SavedShader => {
+  const preset = presetById(ws.presetId);
+  const now = Date.now();
+  return {
+    ...structuredClone(ws),
+    id: uid(),
+    name: name?.trim() || `${preset.name} variation`,
+    category: preset.category as CategoryId,
+    favorite: false,
+    createdAt: now,
+    updatedAt: now,
+    ...extra,
+  };
+};
+
+export const duplicateSaved = (s: SavedShader): SavedShader => {
+  const now = Date.now();
+  return { ...structuredClone(s), id: uid(), name: `${s.name} copy`, favorite: false, createdAt: now, updatedAt: now };
+};
+
+// ——— Files ———
+
+const FORMAT = "shader-palette";
+
+/** A .json file of one or more shaders. Images aren't included; thumbnails are. */
+export function libraryFile(items: SavedShader[]) {
+  return JSON.stringify({ format: FORMAT, version: 1, exportedAt: new Date().toISOString(), shaders: items.map(({ image: _image, ...rest }) => rest) }, null, 2);
+}
+
+/**
+ * Read a Shader Palette file, a single shader's settings, or a list of them.
+ * Every entry gets a fresh id so importing never overwrites what's there.
+ */
+export function parseShaderFile(text: string): SavedShader[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't valid JSON.");
+  }
+  const list = isObj(data) && Array.isArray(data.shaders) ? data.shaders : Array.isArray(data) ? data : [data];
+  const items = list.filter((x) => isObj(x) && (typeof x.presetId === "string" || isObj(x.params))) as Record<string, unknown>[];
+  if (!items.length) throw new Error("No Shader Palette settings found in that file.");
+  if (items.length > 500) throw new Error("That file has more than 500 shaders. Split it into smaller files.");
+  const now = Date.now();
+  return items.map((raw, i) => ({ ...toSaved(raw), id: uid(), updatedAt: now + i, favorite: raw.favorite === true }));
+}
+
+export function downloadText(filename: string, text: string, type = "application/json") {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export const fileSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "shader";
+
+/** A small JPEG of the live preview for Library cards. */
+export function captureThumb(width = 480): string | undefined {
+  const c = document.querySelector<HTMLCanvasElement & { drawNow?: () => void }>("canvas[data-shader-canvas]");
+  if (!c?.drawNow || !c.width) return undefined;
+  try {
+    // WebGL clears its buffer after each shown frame, so draw and copy in the same task.
+    c.drawNow();
+    const out = document.createElement("canvas");
+    out.width = width;
+    out.height = Math.round((width * c.height) / c.width);
+    const g = out.getContext("2d")!;
+    g.fillStyle = "#16110f";
+    g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(c, 0, 0, out.width, out.height);
+    return out.toDataURL("image/jpeg", 0.82);
+  } catch {
+    return undefined;
+  }
+}
+
+export type LibrarySort = "modified" | "created" | "name";
+
+export const filterLibrary = (
+  items: SavedShader[],
+  opts: { query: string; category: CategoryId | "all"; favoritesOnly: boolean; sort: LibrarySort },
+) => {
+  const q = opts.query.trim().toLowerCase();
+  return items
+    .filter((s) => (opts.category === "all" ? true : s.category === opts.category))
+    .filter((s) => (opts.favoritesOnly ? s.favorite : true))
+    .filter((s) => (q ? `${s.name} ${presetById(s.presetId).name} ${s.category}`.toLowerCase().includes(q) : true))
+    .sort((a, b) =>
+      opts.sort === "created" ? b.createdAt - a.createdAt : opts.sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt - a.updatedAt,
+    );
+};

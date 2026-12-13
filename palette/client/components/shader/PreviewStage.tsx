@@ -1,0 +1,433 @@
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent } from "react";
+import { Expand, Eye, Info, Keyboard, Minimize, MousePointer2, Pause, Play, RotateCcw, Upload } from "lucide-react";
+import { aspectRatio, defaultParams } from "../../lib/shader/params";
+import type { AspectId, PreviewSettings, ShaderPreset, Workspace } from "../../lib/shader/types";
+import { ShaderCanvas, type Surface } from "./ShaderCanvas";
+import type { LoadedImage } from "../../lib/shader/engine/mask";
+import { surfaceFor } from "../../lib/shader/engine/surface";
+import { loopDuration as loopLength } from "../../lib/shader/engine/uniforms";
+
+type Props = {
+  workspace: Workspace;
+  preset: ShaderPreset;
+  image: LoadedImage | null;
+  onPreviewChange: (p: PreviewSettings) => void;
+};
+
+type Surround = "studio" | "light" | "dark";
+type Guide = "none" | "thirds" | "safe" | "center";
+
+const ASPECTS: { id: AspectId; w: number; h: number }[] = [
+  { id: "1:1", w: 1, h: 1 },
+  { id: "16:9", w: 16, h: 9 },
+  { id: "9:16", w: 9, h: 16 },
+  { id: "4:5", w: 4, h: 5 },
+  { id: "3:2", w: 3, h: 2 },
+  { id: "custom", w: 5, h: 4 },
+];
+
+const MODE_LABEL: Record<Workspace["mode"], string> = { background: "Background", image: "Image", typography: "Typography", shape: "Shape" };
+
+
+const PAD = 40;
+
+const isTyping = (t: EventTarget | null) => {
+  const el = t as HTMLElement | null;
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+};
+
+export function PreviewStage({ workspace, preset, image, onPreviewChange }: Props) {
+  const { animation, preview, mode, modeSettings } = workspace;
+  const shellRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState({ w: 0, h: 0 });
+  const [fullscreen, setFullscreen] = useState(false);
+  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
+  const [surround, setSurround] = useState<Surround>("studio");
+  const [guide, setGuide] = useState<Guide>("none");
+  const [comparing, setComparing] = useState(false);
+  const [restartKey, setRestartKey] = useState(0);
+  const [seek, setSeek] = useState<{ phase: number; n: number } | null>(null);
+  const [scrub, setScrub] = useState(0);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const scrubRef = useRef<HTMLInputElement>(null);
+  const onProgress = (ph: number) => {
+    if (progressRef.current) progressRef.current.style.transform = `scaleX(${ph})`;
+    if (scrubRef.current && document.activeElement !== scrubRef.current) scrubRef.current.value = String(Math.round(ph * 1000));
+  };
+
+  const params = comparing ? defaultParams(preset) : workspace.params;
+  const ratio = aspectRatio(preview);
+  const animate = preview.animated && preset.animated;
+  const playing = animate && preview.playing;
+  const transparentOk = preset.transparent || mode !== "background";
+  const transparent = preview.transparent && transparentOk;
+  const mouseOk = preset.mouse && animation.followMouse;
+  const loopDuration = loopLength(animation);
+  const set = (patch: Partial<PreviewSettings>) => onPreviewChange({ ...preview, ...patch });
+
+  // Stage height follows the chosen ratio so wide formats don't float in empty space.
+  const availW = Math.max(0, stage.w - PAD * 2);
+  const stageH = fullscreen ? stage.h : Math.round(Math.min(880, Math.max(480, availW / ratio + PAD * 2)));
+  const availH = Math.max(0, stageH - PAD * 2);
+  let boxW = availW;
+  let boxH = boxW / ratio;
+  if (boxH > availH) {
+    boxH = availH;
+    boxW = boxH * ratio;
+  }
+  const box = { w: Math.floor(boxW), h: Math.floor(boxH) };
+
+  const outW = preview.aspect === "custom" ? preview.customW : ratio >= 1 ? 1920 : Math.round(1920 * ratio);
+  const outH = preview.aspect === "custom" ? preview.customH : ratio >= 1 ? Math.round(1920 / ratio) : 1920;
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setStage({ w: entry.contentRect.width, h: entry.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onChange = () => setFullscreen(document.fullscreenElement === shellRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void shellRef.current?.requestFullscreen?.();
+  };
+
+  // Shortcuts: Space = play/pause, F = full screen.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === " " && animate && (e.target as HTMLElement)?.tagName !== "BUTTON") {
+        e.preventDefault();
+        onPreviewChange({ ...preview, playing: !preview.playing });
+      } else if (e.key === "f" || e.key === "F") {
+        toggleFullscreen();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [animate, preview, onPreviewChange]);
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!mouseOk) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setPointer({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
+  };
+
+  const compareKey = (e: ReactKeyboardEvent<HTMLButtonElement>, on: boolean) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setComparing(on);
+    }
+  };
+
+  // What the shader is applied to in this mode.
+  const surface = useMemo<Surface>(() => surfaceFor({ mode, modeSettings }, image), [mode, modeSettings, image]);
+
+
+  return (
+    <div
+      ref={shellRef}
+      data-fs={fullscreen}
+      className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-md data-[fs=true]:h-screen data-[fs=true]:rounded-none data-[fs=true]:border-0 data-[fs=true]:p-ds-lg"
+    >
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-ds-md px-ds-xs">
+        <div className="flex min-w-0 items-center gap-ds-md">
+          <div className="flex -space-x-1.5" aria-hidden="true">
+            {params.colors.map((c, i) => (
+              <span key={i} data-index={i} className="h-6 w-6 rounded-full border-2 border-[#F6EBE5]" style={{ backgroundColor: c }} />
+            ))}
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <p className="font-caption text-caption uppercase tracking-[0.2em] text-[#A16C59]">Live preview</p>
+            <h2 className="truncate font-display text-[22px] font-semibold leading-tight tracking-[-0.015em] text-[#522E21]">{preset.name}</h2>
+          </div>
+          <span className="rounded-full border border-[#DFC3B6] bg-white px-ds-sm py-[2px] font-caption text-caption text-[#522E21]">{MODE_LABEL[mode]}</span>
+          <span className="font-caption text-caption tabular-nums text-[#A16C59]">
+            {outW} × {outH}px
+          </span>
+        </div>
+        <div className="flex items-center gap-ds-sm">
+          <button
+            type="button"
+            aria-pressed={comparing}
+            onPointerDown={() => setComparing(true)}
+            onPointerUp={() => setComparing(false)}
+            onPointerLeave={() => setComparing(false)}
+            onKeyDown={(e) => compareKey(e, true)}
+            onKeyUp={(e) => compareKey(e, false)}
+            onBlur={() => setComparing(false)}
+            title="Hold to see the original preset"
+            className="ds-button select-none rounded-lg border border-[#DFC3B6] bg-white px-ds-md text-[#522E21] hover:border-[#522E21] aria-pressed:border-[#522E21] aria-pressed:bg-[#522E21] aria-pressed:text-[#F6EBE5]"
+          >
+            <Eye className="h-4 w-4" />
+            Hold to compare
+          </button>
+          <button type="button" onClick={toggleFullscreen} className="ds-button rounded-lg border border-[#DFC3B6] bg-white px-ds-md text-[#522E21] hover:border-[#522E21]">
+            {fullscreen ? <Minimize className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+            {fullscreen ? "Exit full screen" : "Full screen"}
+          </button>
+        </div>
+      </div>
+
+      {/* Stage */}
+      <div
+        ref={stageRef}
+        data-surround={surround}
+        className="relative flex w-full items-center justify-center overflow-hidden rounded-lg bg-[#DFC3B6] transition-colors data-[surround=dark]:bg-[#1c1411] data-[surround=light]:bg-white data-[fs=true]:min-h-0 data-[fs=true]:flex-1"
+        data-fs={fullscreen}
+        style={fullscreen ? undefined : { height: stageH }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{ backgroundImage: "radial-gradient(circle, rgba(105,68,55,0.25) 1px, transparent 1px)", backgroundSize: "18px 18px" }}
+        />
+        <div
+          onPointerMove={onMove}
+          onPointerLeave={() => setPointer(null)}
+          className={`relative overflow-hidden rounded-md shadow-[0_30px_80px_-24px_rgba(60,30,20,0.6)] ring-1 ring-black/10 ${transparent ? "sp-checker" : ""}`}
+          style={{ width: box.w, height: box.h, backgroundColor: transparent ? undefined : mode === "background" ? "#000000" : "#16110f", cursor: mouseOk ? "crosshair" : undefined }}
+        >
+          {(mode !== "image" || image) && (
+            <ShaderCanvas
+              preset={preset}
+              params={params}
+              animation={animation}
+              animate={animate}
+              playing={playing}
+              transparent={transparent}
+              pointer={mouseOk ? pointer : null}
+              restartKey={restartKey}
+              onProgress={onProgress}
+              surface={surface}
+              seek={seek}
+              className="absolute inset-0"
+            />
+          )}
+
+          {mode === "image" && !image && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-ds-sm bg-[#2a1e19] text-center">
+              <Upload className="h-8 w-8 text-[#DFC3B6]" />
+              <p className="font-display text-[24px] font-semibold text-[#F6EBE5]">Upload an image to begin</p>
+              <p className="max-w-xs font-caption text-caption text-[#BD9281]">Use the Upload image button above the preview. The shader works on your picture.</p>
+            </div>
+          )}
+
+          {/* Guides */}
+          {guide === "thirds" && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div className="absolute inset-y-0 left-1/3 w-px bg-white/60" />
+              <div className="absolute inset-y-0 left-2/3 w-px bg-white/60" />
+              <div className="absolute inset-x-0 top-1/3 h-px bg-white/60" />
+              <div className="absolute inset-x-0 top-2/3 h-px bg-white/60" />
+            </div>
+          )}
+          {guide === "safe" && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-[8%] rounded-sm border border-dashed border-white/70">
+              <span className="absolute left-ds-xs top-ds-xs font-caption text-[10px] uppercase tracking-[0.16em] text-white/80">Safe area</span>
+            </div>
+          )}
+          {guide === "center" && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div className="absolute inset-y-0 left-1/2 w-px bg-white/60" />
+              <div className="absolute inset-x-0 top-1/2 h-px bg-white/60" />
+              <div className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70" />
+            </div>
+          )}
+
+          {/* Status chips */}
+          <div className="pointer-events-none absolute right-ds-sm top-ds-sm flex items-center gap-ds-xs">
+            {comparing && <span className="rounded-full bg-[#F6EBE5] px-ds-sm py-[3px] font-caption text-[11px] text-[#522E21]">Original preset</span>}
+            <span className="inline-flex items-center gap-ds-xs rounded-full bg-black/45 px-ds-sm py-[3px] font-caption text-[11px] text-white backdrop-blur">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-white/50 data-[live=true]:bg-[#7dffb0]"
+                data-live={playing}
+              />
+              {!animate ? "Still" : playing ? `Playing · ${loopDuration.toFixed(1)}s loop` : "Paused"}
+            </span>
+          </div>
+
+          {mouseOk && !pointer && (
+            <span className="pointer-events-none absolute bottom-ds-xl left-1/2 inline-flex -translate-x-1/2 items-center gap-ds-xs rounded-full bg-black/45 px-ds-sm py-[3px] font-caption text-[11px] text-white backdrop-blur">
+              <MousePointer2 className="h-3 w-3" />
+              Move your cursor over the preview
+            </span>
+          )}
+
+          <span className="pointer-events-none absolute bottom-ds-sm left-ds-sm inline-flex items-center gap-ds-xs rounded-full bg-black/35 px-ds-sm py-[2px] font-caption text-[10px] text-white/90 backdrop-blur">
+            <Info className="h-3 w-3" />
+            Live GPU render
+          </span>
+
+          {/* Loop progress */}
+          {animate && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-black/20">
+              <div ref={progressRef} className="h-full origin-left bg-white/80" style={{ transform: "scaleX(0)" }} />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="grid grid-cols-1 gap-ds-md 2xl:grid-cols-[auto_1fr_auto]">
+        <div className="flex flex-col gap-ds-xs">
+          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#A16C59]">Playback</p>
+          <div className="flex items-center gap-ds-sm">
+            <div role="radiogroup" aria-label="Preview mode" className="inline-flex gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
+              <button type="button" role="radio" aria-checked={!preview.animated} onClick={() => set({ animated: false })} className="rounded-md px-ds-md py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+                Static
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={preview.animated}
+                disabled={!preset.animated}
+                title={preset.animated ? undefined : "This preset is still-only"}
+                onClick={() => set({ animated: true })}
+                className="rounded-md px-ds-md py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Animated
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => set({ playing: !preview.playing })}
+              disabled={!animate}
+              aria-label={preview.playing ? "Pause" : "Play"}
+              title="Space"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#522E21] text-[#F6EBE5] hover:bg-[#3D2118] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {preview.playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-[1px]" />}
+            </button>
+            <label htmlFor="sp-scrub" className="sr-only">
+              Timeline
+            </label>
+            <input
+              ref={scrubRef}
+              id="sp-scrub"
+              type="range"
+              min={0}
+              max={1000}
+              defaultValue={0}
+              disabled={!animate}
+              title="Drag to scrub through the loop"
+              onChange={(e) => {
+                const ph = Number(e.target.value) / 1000;
+                if (preview.playing) set({ playing: false });
+                setScrub((n) => n + 1);
+                setSeek({ phase: ph, n: scrub + 1 });
+              }}
+              className="h-2 w-28 cursor-pointer accent-[#522E21] disabled:opacity-40"
+            />
+            <button
+              type="button"
+              onClick={() => setRestartKey((k) => k + 1)}
+              disabled={!animate}
+              aria-label="Restart animation"
+              title="Restart"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#DFC3B6] bg-white text-[#522E21] hover:border-[#522E21] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-ds-xs">
+          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#A16C59]">Format</p>
+          <div className="flex flex-wrap items-center gap-ds-sm">
+            <div role="radiogroup" aria-label="Aspect ratio" className="inline-flex flex-wrap gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
+              {ASPECTS.map((a, index) => (
+                <button
+                  key={a.id}
+                  data-index={index}
+                  type="button"
+                  role="radio"
+                  aria-checked={preview.aspect === a.id}
+                  onClick={() => set({ aspect: a.id })}
+                  className="group inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label capitalize text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]"
+                >
+                  <span className="flex h-4 w-4 items-center justify-center" aria-hidden="true">
+                    <span
+                      className="block rounded-[2px] border-[1.5px] border-current data-[custom=true]:border-dashed"
+                      data-custom={a.id === "custom"}
+                      style={a.w >= a.h ? { width: 16, height: Math.round((16 * a.h) / a.w) } : { height: 16, width: Math.round((16 * a.w) / a.h) }}
+                    />
+                  </span>
+                  {a.id}
+                </button>
+              ))}
+            </div>
+
+            {preview.aspect === "custom" && (
+              <div className="flex items-center gap-ds-xs">
+                <label htmlFor="sp-cw" className="sr-only">
+                  Custom width
+                </label>
+                <input id="sp-cw" type="number" min={64} max={8000} value={preview.customW} onChange={(e) => set({ customW: Number(e.target.value) || 1 })} className="ds-input h-[38px] min-h-0 w-20 rounded-lg border-[#DFC3B6] bg-white px-ds-sm py-0 text-[#522E21]" />
+                <span className="font-caption text-caption text-[#A16C59]">×</span>
+                <label htmlFor="sp-ch" className="sr-only">
+                  Custom height
+                </label>
+                <input id="sp-ch" type="number" min={64} max={8000} value={preview.customH} onChange={(e) => set({ customH: Number(e.target.value) || 1 })} className="ds-input h-[38px] min-h-0 w-20 rounded-lg border-[#DFC3B6] bg-white px-ds-sm py-0 text-[#522E21]" />
+              </div>
+            )}
+
+            <label
+              className="inline-flex cursor-pointer items-center gap-ds-xs rounded-lg border border-[#DFC3B6] bg-white px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
+              aria-disabled={!transparentOk}
+              title={transparentOk ? undefined : "Not available for this preset in Background mode"}
+            >
+              <input type="checkbox" checked={transparent} disabled={!transparentOk} onChange={(e) => set({ transparent: e.target.checked })} className="h-4 w-4 accent-[#522E21]" />
+              Transparent
+            </label>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-ds-xs">
+          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#A16C59]">View</p>
+          <div className="flex flex-wrap items-center gap-ds-sm">
+            <div role="radiogroup" aria-label="Surround" className="inline-flex gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
+              <button type="button" role="radio" aria-checked={surround === "studio"} onClick={() => setSurround("studio")} title="Studio surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+                <span className="h-3 w-3 rounded-full border border-current bg-[#DFC3B6]" aria-hidden="true" />
+                Studio
+              </button>
+              <button type="button" role="radio" aria-checked={surround === "light"} onClick={() => setSurround("light")} title="Light surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+                <span className="h-3 w-3 rounded-full border border-current bg-white" aria-hidden="true" />
+                Light
+              </button>
+              <button type="button" role="radio" aria-checked={surround === "dark"} onClick={() => setSurround("dark")} title="Dark surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+                <span className="h-3 w-3 rounded-full border border-current bg-[#1c1411]" aria-hidden="true" />
+                Dark
+              </button>
+            </div>
+            <label htmlFor="sp-guides" className="sr-only">
+              Guides
+            </label>
+            <select id="sp-guides" value={guide} onChange={(e) => setGuide(e.target.value as Guide)} className="ds-input h-[38px] min-h-0 rounded-lg border-[#DFC3B6] bg-white py-0 text-[14px] text-[#522E21]">
+              <option value="none">No guides</option>
+              <option value="thirds">Rule of thirds</option>
+              <option value="safe">Safe area</option>
+              <option value="center">Center</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p className="inline-flex items-center gap-ds-xs px-ds-xs font-caption text-caption text-[#A16C59]">
+        <Keyboard className="h-3.5 w-3.5" />
+        Space to play or pause · F for full screen · hold Compare to see the original preset
+      </p>
+    </div>
+  );
+}

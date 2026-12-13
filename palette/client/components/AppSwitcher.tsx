@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { checkAccess, getTrial } from "../lib/access";
 
-export type AppView = "brand" | "remix" | "type" | "vocabulary";
+export type AppView = "brand" | "remix" | "type" | "vocabulary" | "shader";
 
 type App = { id: AppView; to: string; name: string; color: string; tip: string; paid?: boolean };
 
@@ -13,6 +13,7 @@ const APPS: App[] = [
   { id: "type", to: "/type", name: "Type Palette", color: "#954b9d", tip: "A typography playground for graphic designers" },
   { id: "vocabulary", to: "/", name: "Art Palette", color: "#4a7587", tip: "A visual thesaurus for art directors" },
   { id: "remix", to: "/remix", name: "Creative Remix", color: "#614a8a", tip: "The mixing lab", paid: true },
+  { id: "shader", to: "/shader", name: "Shader Palette", color: "#A16C59", tip: "A shader playground for visual designers" },
 ];
 
 /**
