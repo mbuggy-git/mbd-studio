@@ -8,7 +8,7 @@ import { PromptBox } from "../components/PromptBox";
 import { buildPrompt } from "../lib/prompt";
 import { CATEGORIES, SURPRISE_PRESETS, type CategoryId } from "../lib/vocabulary";
 
-/** Teal scheme for the free Art Direction Palette only — the paid apps stay purple. */
+/** Teal scheme for the free Art Palette only — the paid apps stay purple. */
 const ART_THEME = {
   backgroundColor: "#4a7587",
   "--primary": "#06405e",
@@ -150,7 +150,7 @@ export default function Index({ view }: { view: "vocabulary" | "remix" }) {
         </>}
         {view === "remix" && <CreativeRemix />}
         <footer className="mt-ds-3xl flex items-center justify-between border-t border-border pt-ds-lg" data-oid="5aac26680b">
-          <p className={footerText} data-oid="5005f86da7">Art Direction Palette — find the words for what you already see.</p>
+          <p className={footerText} data-oid="5005f86da7">Art Palette — find the words for what you already see.</p>
           <p className={footerText} data-oid="7b11a4a4a5" data-oid-text-editable="false" data-oid-text-source="expression:5c6505ae3c86|text|expression:69aa634b62af|text">{TOTAL} terms across {CATEGORIES.length} categories · hover any word for its meaning</p>
         </footer>
       </div>

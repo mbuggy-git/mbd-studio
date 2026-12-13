@@ -133,7 +133,7 @@ export function KitAccessPage() {
             Open Creative Remix
           </a>
           <Link to="/palette" className="text-white/80 underline underline-offset-4 hover:text-white">
-            Art Direction Palette (free)
+            Art Palette (free)
           </Link>
         </div>
       </Shell>

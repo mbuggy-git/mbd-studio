@@ -115,7 +115,7 @@ export function Navigation({ variant = 'default', currentPage }: NavigationProps
             </Link>
           </li>
           <li>
-            {/* Art Direction Palette is a separate app build served at /palette, so a plain link */}
+            {/* Art Palette is a separate app build served at /palette, so a plain link */}
             <a href="/palette" className={getLinkClasses('palette')}>
               Palette
             </a>

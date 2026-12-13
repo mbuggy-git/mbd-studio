@@ -20,8 +20,8 @@ export default function App() {
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <Routes>
-          {/* Art Direction Palette is the free tool and the front door. */}
-          <Route path="/" element={<Titled title="Art Direction Palette"><Index view="vocabulary" /></Titled>} />
+          {/* Art Palette is the free tool and the front door. */}
+          <Route path="/" element={<Titled title="Art Palette"><Index view="vocabulary" /></Titled>} />
           {/* Type Palette is free too: no purchase check. */}
           <Route path="/type" element={<Titled title="Type Palette"><TypePalette /></Titled>} />
           <Route path="/remix" element={<Titled title="Creative Remix"><RequireAccess><Index view="remix" /></RequireAccess></Titled>} />

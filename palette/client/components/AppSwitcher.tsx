@@ -5,65 +5,67 @@ import { checkAccess, getTrial } from "../lib/access";
 
 export type AppView = "brand" | "remix" | "type" | "vocabulary";
 
-type Props = {
-  current: AppView;
-  className?: string;
-  /** Smaller pills, for headers where all three have to fit on one line. */
-  compact?: boolean;
-};
+type App = { id: AppView; to: string; name: string; color: string; tip: string; paid?: boolean };
 
-const pillBase =
-  "whitespace-nowrap rounded-full border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] font-body font-medium text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))] hover:border-foreground";
+/** Each pill is set in its destination's page color; hover or focus says what the tool is for. */
+const APPS: App[] = [
+  { id: "brand", to: "/brand", name: "Brand Palette", color: "#747E59", tip: "An interactive brand identity playground", paid: true },
+  { id: "type", to: "/type", name: "Type Palette", color: "#954b9d", tip: "A typography playground for graphic designers" },
+  { id: "vocabulary", to: "/", name: "Art Palette", color: "#4a7587", tip: "A visual thesaurus for art directors" },
+  { id: "remix", to: "/remix", name: "Creative Remix", color: "#614a8a", tip: "The mixing lab", paid: true },
+];
 
 /**
- * A pill to a paid app. It always opens the app, which handles the gate: buyers
- * go in, first-timers start the free trial, and an ended trial shows the pitch.
- * The lock marks apps this browser can't open right now (no purchase, no
- * running trial); it stays hidden until the check returns so buyers never see it flash.
+ * The lock marks a paid app this browser can't open right now (no purchase, no
+ * running trial). It stays hidden until the check returns so buyers never see it flash.
+ * The link always opens the app, which handles the gate.
  */
-function PaidLink({ to, className, children }: { to: string; className: string; children: string }) {
+function useLocked(paid?: boolean) {
   const [locked, setLocked] = useState(false);
   useEffect(() => {
+    if (!paid) return;
     let live = true;
-    checkAccess().then((paid) => live && setLocked(!paid && getTrial().state !== "active"));
+    checkAccess().then((ok) => live && setLocked(!ok && getTrial().state !== "active"));
     return () => {
       live = false;
     };
-  }, []);
+  }, [paid]);
+  return locked;
+}
+
+function AppPill({ app }: { app: App }) {
+  const locked = useLocked(app.paid);
+  const tip = `nav-tip-${app.id}`;
   return (
-    <Link to={to} className={`${className} inline-flex items-center gap-1.5`}>
-      {children}
-      {locked && <Lock aria-label="Paid app, free trial available" className="h-[0.85em] w-[0.85em] opacity-70" strokeWidth={2.25} />}
-    </Link>
+    <div className="group relative">
+      <Link
+        to={app.to}
+        aria-describedby={tip}
+        style={{ color: app.color, ["--pill" as string]: app.color }}
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/60 bg-white px-4 py-2.5 font-label text-[14px] leading-none sm:px-6 sm:py-3 sm:text-[16px] transition-colors hover:border-[var(--pill)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        {app.name}
+        {locked && <Lock aria-label="Paid app, free trial available" className="h-[0.85em] w-[0.85em] opacity-70" strokeWidth={2.25} />}
+      </Link>
+      <span
+        id={tip}
+        role="tooltip"
+        style={{ color: app.color }}
+        className="pointer-events-none invisible absolute left-0 top-full z-30 mt-ds-sm w-max max-w-[280px] rounded-md bg-white px-ds-sm py-ds-xs font-caption text-caption uppercase tracking-[0.16em] opacity-0 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+      >
+        {app.tip}
+      </span>
+    </div>
   );
 }
 
-/** Top menu on every tool: pills to the other tools. The app you're already in isn't listed. */
-export function AppSwitcher({ current, className = "mb-ds-xl flex flex-wrap items-center justify-end gap-ds-sm", compact = false }: Props) {
-  const link = `${pillBase} ${compact ? "px-3.5 py-1.5 text-[14px]" : "px-5 py-2 text-[16px]"}`;
-  // Brand Palette is monochromatic, so its pills drop the per-tool text colors.
-  const tint = (color: string) => (current === "brand" ? "" : ` ${color}`);
+/** Menu at the top left of every tool: pills to the other tools. The app you're in isn't listed. */
+export function AppSwitcher({ current }: { current: AppView }) {
   return (
-    <nav aria-label="Switch tool" className={className}>
-      {current !== "brand" && (
-        <PaidLink to="/brand" className={link}>Brand Palette</PaidLink>
-      )}
-      {current !== "remix" && (
-        // Text in the slate of "Remix" in the Creative Remix title (the accent token); ! beats the pill's default text colour.
-        <PaidLink to="/remix" className={`${link}${tint("text-accent!")}`}>Creative Remix</PaidLink>
-      )}
-      {current !== "type" && (
-        // Free, like Art Direction Palette. Text in the purple of the Type Palette page.
-        <Link to="/type" className={`${link}${tint("text-[#954b9d]!")}`}>
-          Type Palette
-        </Link>
-      )}
-      {/* Text in the navy of the Art Direction Palette title (that page's primary, #06405e). */}
-      {current !== "vocabulary" && (
-        <Link to="/" className={`${link}${tint("text-[#06405e]!")}`}>
-          Art Direction Palette
-        </Link>
-      )}
+    <nav aria-label="Switch tool" className="flex flex-wrap items-center gap-ds-sm">
+      {APPS.filter((a) => a.id !== current).map((a) => (
+        <AppPill key={a.id} app={a} />
+      ))}
     </nav>
   );
 }

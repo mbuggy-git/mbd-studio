@@ -187,7 +187,7 @@ function Locked({ trialEnded }: { trialEnded: boolean }) {
             {busy ? "Opening checkout…" : `Get both apps — ${APPS_PRODUCT.price}`}
           </button>
           <Link to="/" className="font-label text-[16px] text-[#cfcfe6] underline underline-offset-4 hover:text-[#f3eefa]">
-            Back to the free Art Direction Palette
+            Back to the free Art Palette
           </Link>
         </div>
 

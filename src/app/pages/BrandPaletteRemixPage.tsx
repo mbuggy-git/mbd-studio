@@ -394,14 +394,14 @@ function PurchaseRail() {
           Free companion
         </p>
         <h3 className="bpr-display">
-          Art Direction <span>Palette</span>
+          Art <span>Palette</span>
         </h3>
         <p>
           The visual thesaurus for the words you can see but can't name. Art-directed prompt
           styles, completely free.
         </p>
         <a href="/palette" className="bpr-free-btn">
-          Free: Art Direction Palette <ArrowRight />
+          Free: Art Palette <ArrowRight />
         </a>
       </div>
     </aside>

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Beaker, Check, Copy, FlaskConical, Heart, Sparkles, Trash2, Wand2, Zap } from "lucide-react";
 import { IngredientCard } from "./IngredientCard";
-import { AppSwitcher } from "./AppSwitcher";
+import { PaletteHeader } from "./PaletteHeader";
 import {
   buildConcept,
   buildRemixPrompt,
@@ -88,42 +88,33 @@ export function CreativeRemix() {
 
   return (
     <>
-    <header className="grid grid-cols-1 items-start gap-ds-xl lg:grid-cols-[1.3fr_1fr]" data-oid="656a65da23">
-      <div className="flex flex-col gap-ds-md" data-oid="8a8e08429c">
-        <p className="inline-flex items-center gap-ds-sm font-caption text-caption font-medium uppercase tracking-[0.24em] text-[#cfcfe6]" data-oid="149cc91171">
-          <FlaskConical className="h-4 w-4 text-[#f3eefa]" data-oid="22e2b1d500" />
-          The mixing lab · Brought to you by <a href="https://mbd.studio" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-[#f3eefa]" data-oid="f6105815c9">MBD.studio</a>
-        </p>
-        <h2 className="font-display text-[56px] font-semibold leading-[0.9] tracking-[-0.02em] text-[#2a1d38] xl:text-[88px]" data-oid="74373510d2">
-          Creative <em className="text-[#d9cade]" data-oid="edbc23e766">Remix</em>
-        </h2>
-        <p className="max-w-xl text-body text-[#cfcfe6]" data-oid="5e9db15555">
-          Three ingredients, one unexpected direction. Shuffle one card or all three, and let a
-          style collide with an influence and a mood you’d never have paired yourself.
-        </p>
-      </div>
-      <div className="flex flex-col gap-ds-lg" data-oid="24818ddbf8">
-      <AppSwitcher current="remix" compact className="flex flex-wrap items-center gap-ds-xs" />
-      <div className="flex flex-wrap items-center gap-ds-sm" data-oid="9ff7f2ad66">
+    <PaletteHeader
+      current="remix"
+      eyebrow={<span className="inline-flex items-center gap-ds-sm align-middle"><FlaskConical className="h-4 w-4 text-[#f3eefa]" />The mixing lab</span>}
+      title={<>Creative <em className="text-[#d9cade]">Remix</em></>}
+      tagline="Shuffle. Collide. Prompt."
+      intro="Three ingredients, one unexpected direction. Shuffle one card or all three, and let a style collide with an influence and a mood you’d never have paired yourself."
+      colors={{ rule: "border-[#7d67a3]", eyebrow: "text-[#cfcfe6]", title: "text-[#2a1d38]", tagline: "text-[#d9cade]", intro: "text-[#cfcfe6]" }}
+    >
+      <div className="flex flex-wrap items-center gap-ds-sm">
         <button
           type="button"
           onClick={() => mix(false)}
-          className={`ds-button ds-button-primary h-14 rounded-lg px-ds-xl text-body ${ACCENT.remix}`} data-oid="38a019bcda">
+          className={`ds-button ds-button-primary h-14 rounded-lg px-ds-xl text-body ${ACCENT.remix}`}>
           
-          <Beaker className="h-5 w-5" data-oid="1f3c5447d5" />
+          <Beaker className="h-5 w-5" />
           Mix It Up
         </button>
         <button
           type="button"
           onClick={() => mix(true)}
-          className="ds-button h-14 rounded-lg border border-foreground bg-foreground px-ds-xl text-body text-background hover:opacity-90" data-oid="0adbb091cc">
+          className="ds-button h-14 rounded-lg border border-foreground bg-foreground px-ds-xl text-body text-background hover:opacity-90">
           
-          <Zap className="h-5 w-5" data-oid="7ff6d93112" />
+          <Zap className="h-5 w-5" />
           Surprise Me
         </button>
       </div>
-      </div>
-    </header>
+    </PaletteHeader>
 
     <section id="creative-remix" className="relative mt-ds-2xl scroll-mt-ds-xl overflow-hidden rounded-xl border border-border bg-[#d6c7ee] p-ds-xl xl:p-ds-3xl" data-oid="4753c05ae0" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" style={{ borderColor: "#c0c0cf" }}>
       <div className="pointer-events-none absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_12%_0%,color-mix(in_srgb,var(--secondary)_14%,transparent),transparent_40%),radial-gradient(circle_at_90%_10%,color-mix(in_srgb,var(--accent)_18%,transparent),transparent_40%),radial-gradient(circle_at_50%_100%,color-mix(in_srgb,var(--warning)_12%,transparent),transparent_45%)]" data-oid="ed8208e7ba" />
