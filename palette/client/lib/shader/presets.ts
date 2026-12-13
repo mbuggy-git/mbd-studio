@@ -81,6 +81,7 @@ export const PRESETS: ShaderPreset[] = [
   p("lilac-haze", "Lilac Haze", "gradients", "folds", ["#b46fe6", "#c785e8", "#dc9fe3", "#f0b6dc"], "Pale silk sheets with fine light streaks.", { variant: 1, tune: { complexity: 3, intensity: 40, distortion: 50, grain: 4 } }),
   p("gradient-shift", "Gradient Shift", "gradients", "shift", ["#221d3d", "#3f86d6", "#3c3a8c", "#7a2bc2"], "Blue and violet light drifting across a dusky field.", { tune: { intensity: 45, distortion: 25, grain: 4 } }),
   p("galaxy-gradient", "Galaxy Gradient", "gradients", "glitter", ["#7a1fe0", "#c68af2", "#ecb8ee", "#fdeef0"], "A glowing violet haze full of twinkling glitter.", { tune: { complexity: 5, intensity: 55, distortion: 50, grain: 0 } }),
+  p("corner-glow", "Corner Glow", "gradients", "cornerglow", ["#000000", "#05054f", "#a020f0", "#efb4f6"], "A soft sweep of light from one corner, leaving dark space for your copy.", { tune: { intensity: 50, distortion: 30, grain: 2 } }),
   p("sunset-sweep", "Sunset Sweep", "gradients", "sweep", ["#ff4e50", "#fc913a", "#f9d423", "#6a3093"], "A looping gradient that drifts across the frame.", { tune: { distortion: 20, complexity: 3 } }),
   // Metallic
   p("liquid-chrome", "Liquid Chrome", "metallic", "chrome", ["#c9d6ff", "#ff9a8b", "#8fd3f4", "#ffffff"], "Molten mirror with colored reflections.", { mouse: true, tune: { complexity: 5, distortion: 45 } }),

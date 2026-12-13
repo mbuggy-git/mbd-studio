@@ -60,7 +60,8 @@ export type Look =
   | "starfield"
   | "bars"
   | "glitter"
-  | "neonrings";
+  | "neonrings"
+  | "cornerglow";
 
 export type ControlId =
   | "palette"

@@ -1150,6 +1150,34 @@ vec4 look(vec2 p){
   if(u_transparent>.5){float al=clamp(max(acc.r,max(acc.g,acc.b)),0.,1.);return vec4(acc/max(al,.001),al);}
   return vec4(acc,1.);
 }`,
+
+  cornerglow: `
+// A soft diagonal sweep of light from one corner; the far side stays dark for copy.
+// variant: 0 bottom right, 1 bottom left, 2 top right, 3 top left.
+vec4 look(vec2 p){
+  float v=floor(u_variant+.5);
+  vec2 q=p*vec2(mod(v,2.)<.5?1.:-1.,v<1.5?1.:-1.);
+  vec2 lp=vec2(cos(A),sin(A))*.6*u_motion;
+  // Distance across the diagonal, bowed into a gentle curve.
+  vec2 n=normalize(vec2(1.,-1.35));
+  float along=dot(q,vec2(-n.y,n.x));
+  float s=dot(q,n)+.06*along*along;
+  // Slow swells travel along the edge.
+  s+=(noise(vec3(along*.32+S.x,lp*.7+S.y))-.5)*(.1+.4*u_distortion);
+  s+=.07*u_motion*sin(along*.6+A);
+  float edge=-.85-1.2*(u_intensity-.5);
+  // Each loop the light eases back into the corner, then flows out again.
+  edge+=(.5-.5*cos(A))*1.9*u_motion;
+  float t=clamp((s-edge)/2.5,0.,1.);
+  t=smoothstep(0.,1.,pow(t,.85));
+  vec3 col=t<.66?pal(t):mix(pal(.66),u_c[3],smoothstep(.66,1.,t));
+  col=mix(col,mix(u_c[2],vec3(.93,.38,.95),.7),.55*exp(-pow((t-.7)/.09,2.)));
+  // Triangular dither of about one 8-bit step, so the long dark blends never show bands.
+  vec2 fc=gl_FragCoord.xy+fract(u_phase*7.)*91.;
+  col+=(h21(fc)+h21(fc+17.3)-1.)*(1.5/255.);
+  if(u_transparent>.5)return vec4(col,smoothstep(0.,.3,t));
+  return vec4(col,1.);
+}`,
 };
 
 export const fragmentSource = (look: Look, precision: Precision) =>
