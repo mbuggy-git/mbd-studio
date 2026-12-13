@@ -77,6 +77,10 @@ export const PRESETS: ShaderPreset[] = [
   p("aurora-veil", "Aurora Veil", "gradients", "aurora", ["#0b1d3a", "#29f0b4", "#8a5cff", "#00b3ff"], "Curtains of northern light over a night sky.", { mouse: true }),
   p("fluid-sorbet", "Fluid Sorbet", "gradients", "mesh", ["#ffd6e0", "#ff5d8f", "#ffb347", "#a0e7e5"], "Creamy, slow-moving pastel blend.", { variant: 1, tune: { intensity: 35, distortion: 55, scale: 0.8 } }),
   p("color-wheel", "Color Wheel", "gradients", "conic", ["#ff5f6d", "#ffc371", "#47cacc", "#6a4cff"], "A conic gradient turning around its center.", { mouse: true, tune: { intensity: 40, distortion: 20, complexity: 4 } }),
+  p("satin-folds", "Satin Folds", "gradients", "folds", ["#b0156f", "#c8238a", "#d9389f", "#e553b4"], "Soft fabric folds with crisp creases.", { tune: { complexity: 4, intensity: 45, distortion: 30, grain: 6 } }),
+  p("lilac-haze", "Lilac Haze", "gradients", "folds", ["#b46fe6", "#c785e8", "#dc9fe3", "#f0b6dc"], "Pale silk sheets with fine light streaks.", { variant: 1, tune: { complexity: 3, intensity: 40, distortion: 50, grain: 4 } }),
+  p("gradient-shift", "Gradient Shift", "gradients", "shift", ["#221d3d", "#3f86d6", "#3c3a8c", "#7a2bc2"], "Blue and violet light drifting across a dusky field.", { tune: { intensity: 45, distortion: 25, grain: 4 } }),
+  p("galaxy-gradient", "Galaxy Gradient", "gradients", "glitter", ["#7a1fe0", "#c68af2", "#ecb8ee", "#fdeef0"], "A glowing violet haze full of twinkling glitter.", { tune: { complexity: 5, intensity: 55, distortion: 50, grain: 0 } }),
   p("sunset-sweep", "Sunset Sweep", "gradients", "sweep", ["#ff4e50", "#fc913a", "#f9d423", "#6a3093"], "A looping gradient that drifts across the frame.", { tune: { distortion: 20, complexity: 3 } }),
   // Metallic
   p("liquid-chrome", "Liquid Chrome", "metallic", "chrome", ["#c9d6ff", "#ff9a8b", "#8fd3f4", "#ffffff"], "Molten mirror with colored reflections.", { mouse: true, tune: { complexity: 5, distortion: 45 } }),
@@ -95,6 +99,7 @@ export const PRESETS: ShaderPreset[] = [
   p("soft-smoke", "Soft Smoke", "organic", "smoke", ["#1b1b1f", "#6b6b78", "#d8d8e0", "#a28cff"], "Drifting wisps of grey haze.", { variant: 1, tune: { intensity: 45, distortion: 30, scale: 1.3 } }),
   p("rose-marble", "Rose Marble", "organic", "marble", ["#fbeee6", "#d9a5a0", "#8c5a5a", "#ffffff"], "Veined stone with a polished finish.", { animated: false, tune: { intensity: 60, distortion: 50 } }),
   p("topographic", "Topographic", "organic", "contour", ["#14211d", "#7fb069", "#e6aa68", "#f4f1de"], "Contour lines rising over shifting terrain.", { transparent: true, tune: { complexity: 5, intensity: 30, distortion: 30, grain: 0 } }),
+  p("silk-ribbons", "Silk Ribbons", "organic", "ribbons", ["#1d2a9e", "#5a2bbd", "#ff3fc6", "#b48cff"], "Translucent ribbons twisting through light.", { tune: { complexity: 5, intensity: 50, distortion: 35, grain: 5 } }),
   p("tidal-waves", "Tidal Waves", "organic", "ripple", ["#003049", "#00a6a6", "#f2e8cf", "#e76f51"], "Layered waves rolling in rhythm.", { variant: 1, tune: { complexity: 8, distortion: 40 } }),
   // Textures
   p("fine-grain", "Fine Grain", "textures", "noise", ["#f4e9dc", "#d6b89c", "#8a6a50", "#2b2018"], "Subtle tooth, like matte print stock.", { animated: false, transparent: true, tune: { intensity: 40, grain: 20 } }),
@@ -113,6 +118,8 @@ export const PRESETS: ShaderPreset[] = [
   p("op-pattern", "Op Pattern", "geometric", "kaleido", ["#111111", "#f5f5f5", "#ff5a36", "#ffd23f"], "Bold repeating op-art geometry.", { variant: 1, tune: { complexity: 5, distortion: 30, grain: 0 } }),
   p("moire-drift", "Moiré Drift", "geometric", "moire", ["#ffffff", "#141414", "#ff3d7f", "#3df5ff"], "Interference rings that shimmer as they move.", { mouse: true, tune: { complexity: 4, intensity: 80, grain: 0 } }),
   p("truchet-maze", "Truchet Maze", "geometric", "truchet", ["#101820", "#f2aa4c", "#ff6f61", "#6bd5c9"], "Quarter-circle tiles joined into flowing paths.", { tune: { complexity: 4, intensity: 45, distortion: 20, grain: 0 } }),
+  p("bubble-overlap", "Bubble Overlap", "geometric", "bubbles", ["#3442a6", "#3d82cf", "#5ab7dd", "#7fdbe6"], "Large translucent circles drifting over each other.", { mouse: true, tune: { complexity: 4, intensity: 55, distortion: 40, grain: 0 } }),
+  p("geometric-wave", "Geometric Wave", "geometric", "trimesh", ["#16245e", "#2c4ea6", "#5a8fd2", "#b0cdee"], "A triangle mesh rolling like fabric in the wind.", { tune: { complexity: 4, intensity: 35, distortion: 55, grain: 0 } }),
   p("kaleido-bloom", "Kaleido Bloom", "geometric", "kaleido", ["#ff006e", "#fb5607", "#ffbe0b", "#3a86ff"], "Mirrored segments spinning from the center.", { tune: { complexity: 5, scale: 1.1 } }),
   // Distortion
   p("signal-glitch", "Signal Glitch", "distortion", "glitch", ["#0d0d0d", "#ff0055", "#00f0ff", "#f5f5f5"], "Torn digital bands and color shifts.", { tune: { intensity: 65, distortion: 45 } }),
@@ -125,6 +132,9 @@ export const PRESETS: ShaderPreset[] = [
   p("pool-caustics", "Pool Caustics", "light", "caustics", ["#013a63", "#2a9df4", "#d0efff", "#ffffff"], "Dancing light on the bottom of a pool.", { tune: { intensity: 60, complexity: 4 } }),
   p("glass-reflect", "Glass Reflections", "light", "chrome", ["#1a1a2e", "#e0e1dd", "#778da9", "#ffffff"], "Sharp highlights sliding over a surface.", { mouse: true, tune: { complexity: 2, intensity: 30, reflectivity: 95, distortion: 15, scale: 1.6 } }),
   p("bokeh-lights", "Bokeh Lights", "light", "bokeh", ["#0d0a1a", "#ffb4a2", "#ffd166", "#8ecae6"], "Out-of-focus lights drifting at night.", { transparent: true, mouse: true, tune: { complexity: 5, intensity: 55, distortion: 40, grain: 10 } }),
+  p("deep-space", "Deep Space", "light", "starfield", ["#04030c", "#2a0fa6", "#8b3dff", "#ff4fd8"], "Stars drifting slowly out from the center.", { transparent: true, mouse: true, tune: { complexity: 5, intensity: 50, distortion: 30, grain: 0 } }),
+  p("shimmering-bars", "Shimmering Bars", "light", "bars", ["#102a48", "#2f6688", "#40709a", "#4f4f9c"], "Slanted bars of light glinting over deep blue.", { tune: { complexity: 5, intensity: 50, grain: 4 } }),
+  p("neon-circles", "Neon Circles", "light", "neonrings", ["#4fb3ff", "#a6f03c", "#ff3fb4", "#b45cff"], "Glowing neon arcs circling around an open center.", { transparent: true, mouse: true, tune: { complexity: 5, intensity: 50, distortion: 0, grain: 0 } }),
   p("god-rays", "God Rays", "light", "rays", ["#120a02", "#ffb347", "#fff1c1", "#ff7b00"], "Beams of light breaking through haze.", { transparent: true, tune: { intensity: 60, distortion: 50 } }),
   // Retro
   p("crt-phosphor", "CRT Phosphor", "retro", "scanlines", ["#001b0b", "#00ff88", "#00994d", "#c6ffdd"], "Glowing green tube with curved scanlines.", { tune: { intensity: 55, distortion: 30, grain: 15 } }),

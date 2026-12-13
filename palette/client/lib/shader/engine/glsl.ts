@@ -922,6 +922,234 @@ vec4 look(vec2 p){
   }
   return vec4(col,1.);
 }`,
+
+  ribbons: `
+// Motion intensity sets how far the ribbons sway each loop: low is a slow drift.
+float M;
+float rwave(float x,float fi){
+  return .42*sin(x*(.75+.08*fi)+fi*1.3+S.x+M*sin(A+fi))*(1.+.35*u_distortion)+.12*u_distortion*sin(x*1.7-M*cos(A)+fi*2.3)+.3*x*.4;
+}
+vec4 look(vec2 p){
+  M=u_motion*u_motion*2.6;
+  vec3 col=mix(u_c[1],u_c[0],smoothstep(-1.3,1.1,p.x*.5-p.y*.75));
+  col=mix(col,u_c[2],.55*exp(-dot(p-vec2(-1.5,.35),p-vec2(-1.5,.35))*.7));
+  float n=clamp(floor(1.+u_complexity*.45),2.,6.);
+  for(int i=0;i<6;i++){
+    float fi=float(i);if(fi>=n)break;
+    float x=p.x+fi*.45;
+    float y0=-.75+fi*(1.2/n)+rwave(x,fi);
+    float tw=sin(x*.55+fi*1.7+M*cos(A+fi*.7));
+    // Smooth twist: abs() would put a sharp corner in the edge where the twist flips.
+    float w=(.3+.7*u_intensity)*(.35+.65*sqrt(tw*tw+.08));
+    float dy=p.y-y0;
+    float t=dy/w;
+    float aa=fwidth(t)*1.5;
+    float inside=smoothstep(0.,aa,t)*(1.-smoothstep(1.-aa,1.,t));
+    float px=fwidth(p.y);
+    float e1=exp(-abs(dy)/(px*2.5)),e2=exp(-abs(dy-w)/(px*2.5));
+    vec3 rc=pal(clamp(.4+.6*(.5+.5*sin(x*.6+fi*1.1+M*sin(A))),0.,1.));
+    float body=inside*(.3+.35*u_intensity)*(.5+.5*smoothstep(1.,0.,t));
+    col=mix(col,rc,body);
+    col+=rc*inside*exp(-t*2.5)*.3*(.5+u_intensity);
+    col+=mix(rc,vec3(1),.4)*(e1*.35+e2*.2)*(.5+.5*u_intensity);
+    col+=rc*inside*pow(abs(sin(t*PI*3.)),40.)*.12*u_distortion;
+  }
+  col*=1.-.04*dot(p,p);
+  return vec4(col,1.);
+}`,
+
+  folds: `
+vec4 look(vec2 p){
+  vec3 m=mo(.3);
+  float n=clamp(floor(1.+u_complexity*.5),2.,6.);
+  float sh=0.;float hi=0.;
+  float soft=.025+.12*(1.-u_intensity);
+  for(int i=0;i<6;i++){
+    float fi=float(i);if(fi>=n)break;
+    float side=u_variant>.5?1.:(mod(fi,2.)<.5?1.:-1.);
+    float ang=side*(.5+.12*sin(fi*2.1+S.x))+.06*u_distortion*sin(A+fi);
+    vec2 dir=vec2(cos(ang),sin(ang));
+    float d=dot(p,dir)*(.32+.1*fi)+fi*1.37+S.y+.2*u_motion*sin(A+fi*1.9);
+    float f=fract(d);
+    // a slow rise, then a soft crease back down
+    float s=smoothstep(0.,1.,f)*(1.-smoothstep(1.-soft,1.,f));
+    sh+=(s-.45)/sqrt(n);
+    hi+=exp(-(1.-f)*10.)*(1.-smoothstep(1.-soft*.5,1.,f));
+  }
+  float blot=fbm(vec3(p*.4+S,0.)+m);
+  float shade=.5+sh*(.35+.4*u_intensity)+blot*.45;
+  vec3 col=pal(clamp(shade,0.,1.));
+  if(u_variant>.5){
+    vec2 q=rot2(p,1.07);
+    float fib=noise(vec3(q*vec2(1.,22.)+S,m.z))*.5+noise(vec3(q*vec2(.7,50.)+S+4.,m.z))*.3;
+    col+=fib*.04*(.5+u_distortion)+hi*.16;
+  }
+  return vec4(col,1.);
+}`,
+
+  bubbles: `
+vec4 look(vec2 p){
+  vec3 col=mix(u_c[1],u_c[2],smoothstep(-1.2,1.,-p.y*.8+p.x*.2));
+  float n=clamp(floor(3.+u_complexity*.5),3.,8.);
+  for(int i=0;i<8;i++){
+    float fi=float(i);if(fi>=n)break;
+    vec2 c=(h22(vec2(fi,S.x))-.5)*vec2(3.4,2.2)+.22*u_motion*vec2(cos(A+fi*2.1),sin(A+fi*1.3));
+    if(i==0&&u_mouseOn>.5)c=MOUSE;
+    float R=.75+.6*h21(vec2(fi,S.y))*(.6+u_intensity*.8);
+    float d=length(p-c);
+    float aa=fwidth(d)*1.2;
+    float inside=1.-smoothstep(R-aa,R+aa,d);
+    float rim=smoothstep(.0,1.,d/R);
+    vec3 tint=mix(u_c[3],u_c[0],pow(rim,1.6)*(.7+.3*u_distortion));
+    col=mix(col*(1.-.07*inside),tint,inside*(.3+.15*u_intensity));
+  }
+  return vec4(col,1.);
+}`,
+
+  shift: `
+vec4 look(vec2 p){
+  vec3 m=mo(.25);
+  vec2 w=u_distortion*.5*vec2(noise(vec3(p*.4+S,m.z)),noise(vec3(p*.4+S+5.,m.z)));
+  vec3 L=mix(u_L[2],u_L[0],smoothstep(-.4,1.4,-p.x*.45-p.y*.8+w.x));
+  float spread=.25+.45*(1.-u_intensity);
+  vec2 l1=vec2(-1.8,1.1)+.45*u_motion*vec2(cos(A),sin(A))+w;
+  vec2 l2=vec2(1.8,-1.1)+.45*u_motion*vec2(sin(A),-cos(A))-w;
+  L=mix(L,u_L[1],exp(-dot(p-l1,p-l1)*spread));
+  L=mix(L,u_L[3],exp(-dot(p-l2,p-l2)*spread));
+  return vec4(fromLab(L),1.);
+}`,
+
+  trimesh: `
+float tline(float d,float w){float f=abs(fract(d+.5)-.5);float aa=fwidth(d)*1.2;return 1.-smoothstep(w-aa,w+aa,f);}
+vec4 look(vec2 p){
+  vec3 m=mo(.3);
+  float sw=u_motion*1.6;
+  float wv=sin(p.x*1.2+S.x+sw*sin(A))+.6*sin(p.x*2.3-p.y*.6+S.y+sw*cos(A));
+  vec2 q=p;
+  q.x+=.22*u_distortion*wv*(1.+.35*p.y);
+  q.y*=1.+.12*p.x*u_distortion;
+  vec2 g=q*(1.2+u_complexity*.35);
+  float d1=g.x,d2=dot(g,vec2(.5,.8660254)),d3=dot(g,vec2(.5,-.8660254));
+  float lw=.012+.02*u_intensity;
+  float ln=max(tline(d1,lw),max(tline(d2,lw),tline(d3,lw)));
+  float face=h21(vec2(floor(d1),floor(d2)+floor(d3)*7.)+S);
+  float shade=clamp(.5+.32*wv+.25*fbm(vec3(p*.5+S,0.)+m)+(face-.5)*.06,0.,1.);
+  vec3 col=pal(shade);
+  col=mix(col,pal(max(shade-.25,0.))*.9,ln*.45);
+  col*=1.-.4*smoothstep(.7,2.,length(p*vec2(.62,1.)));
+  return vec4(col,1.);
+}`,
+
+  starfield: `
+vec4 look(vec2 p){
+  vec2 q=p-(u_mouseOn>.5?MOUSE*.3:vec2(0));
+  float r=length(q*vec2(.85,1.));
+  vec3 col=mix(u_c[1],u_c[0],smoothstep(.05,1.5+.4*u_intensity,r));
+  float Lc=clamp(floor(3.+u_complexity*.5),3.,8.);
+  float spd=step(.001,u_motion)*(u_motion>.7?2.:1.);
+  vec3 acc=vec3(0);
+  for(int i=0;i<8;i++){
+    float fi=float(i);if(fi>=Lc)break;
+    float z=fract(fi/Lc-u_phase*spd);
+    vec2 g=q*mix(.6,7.,z)*(2.2+u_distortion)+vec2(fi*17.3,fi*9.1)+S;
+    vec2 id=floor(g);vec2 f=fract(g)-.5;
+    float h=h21(id+fi*3.7);
+    vec2 sp=(h22(id+fi)-.5)*.7;
+    float d=length(f-sp);
+    float sz=.02+.035*pow(h21(id+11.),3.)*3.;
+    float star=exp(-d*d/(sz*sz))+.25*exp(-d*d/(sz*sz*9.));
+    float fade=smoothstep(1.,.7,z)*smoothstep(0.,.12,z);
+    acc+=pal(.4+.6*h21(id+5.))*star*step(.84,h)*fade*(.7+.9*u_intensity);
+  }
+  col+=acc;
+  if(u_transparent>.5){float a=clamp(max(acc.r,max(acc.g,acc.b)),0.,1.);return vec4(acc/max(a,.001),a);}
+  return vec4(col,1.);
+}`,
+
+  bars: `
+vec4 look(vec2 p){
+  vec3 m=mo(.2);
+  float b=.3;
+  float across=p.x*cos(b)-p.y*sin(b);
+  vec3 col=fromLab(mix(u_L[0],u_L[1],smoothstep(-1.6,1.2,p.x*.35+p.y*.6+.3*noise(vec3(p*.5+S,m.z)))));
+  col=mix(col,u_c[3],.6*smoothstep(.4,2.,p.x*.7-p.y*.6));
+  col=mix(col,u_c[2],.35*exp(-dot(p-vec2(-.3,.1),p-vec2(-.3,.1))*.8));
+  float n=clamp(floor(2.+u_complexity*.4),2.,6.);
+  for(int j=0;j<6;j++){
+    float fj=float(j);if(fj>=n)break;
+    float k=1.1+fj*.9;
+    float xx=across*k+fj*3.1+S.x+u_motion*.7*sin(A+fj*1.3);
+    float id=floor(xx);float f=fract(xx);
+    float h=h21(vec2(id,fj+S.y));
+    float w=.15+.6*h21(vec2(id,fj+5.));
+    float aa=fwidth(xx)*1.2;
+    float on=step(.5,h)*smoothstep(0.,aa,f)*(1.-smoothstep(w-aa,w,f));
+    float lift=h21(vec2(id,fj+9.));
+    float sh=.6+.4*sin(A*2.+lift*TAU);
+    float a=on*(.12+.22*u_intensity)*sh;
+    col=lift>.5?mix(col,col*1.35+.02,a):mix(col,col*.62,a);
+  }
+  return vec4(col,1.);
+}`,
+
+  glitter: `
+vec4 look(vec2 p){
+  vec2 c=vec2(0.,.12);
+  float r=length((p-c)*vec2(.75,1.));
+  vec3 col=fromLab(mix(mix(u_L[3],u_L[2],smoothstep(0.,.7,r)),u_L[1],smoothstep(.5,1.5,r)));
+  col=mix(col,u_c[0],smoothstep(-.1,.95,-p.y)*.85);
+  vec2 q=rot2(p-c,u_motion*.12*sin(A))+c;
+  float sp=0.;
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    float k=(90.-fi*28.)*(.7+u_complexity*.06);
+    vec2 g=q*k+fi*13.7+S;
+    vec2 id=floor(g);vec2 f=fract(g)-.5;
+    float h=h21(id+fi);
+    float dens=(.35+.5*u_intensity)*(1.-.5*smoothstep(.3,1.4,r));
+    vec2 o=(h22(id+3.)-.5)*.6;
+    float d=length(f-o);
+    float sz=.06+.1*fi*.5;
+    float tw=.55+.45*sin(A*floor(1.+h*3.)+h*TAU);
+    sp+=step(1.-dens,h)*exp(-d*d/(sz*sz))*tw*(1.-fi*.2);
+  }
+  vec2 gb=q*3.2+S;vec2 ib=floor(gb);vec2 fb=fract(gb)-.5;
+  vec2 ob=(h22(ib+7.)-.5)*.5+.08*u_motion*vec2(cos(A+ib.x),sin(A+ib.y));
+  float br=.08+.16*h21(ib+4.);
+  float bk=(1.-smoothstep(br*.5,br,length(fb-ob)))*step(.7,h21(ib+2.))*.14*(.4+u_distortion);
+  col+=vec3(1.)*(sp*.9+bk);
+  return vec4(min(col,vec3(1.)),1.);
+}`,
+
+  neonrings: `
+vec4 look(vec2 p){
+  vec2 q=p-(u_mouseOn>.5?MOUSE*.2:vec2(0));
+  float r=length(q);
+  float a=atan(q.y,q.x);
+  vec3 acc=vec3(0);
+  float n=clamp(floor(4.+u_complexity*.6),4.,10.);
+  float px=fwidth(r);
+  for(int i=0;i<10;i++){
+    float fi=float(i);if(fi>=n)break;
+    float R=.55+.47*fi/max(n-1.,1.);
+    float dir=mod(fi,2.)<.5?1.:-1.;
+    float turns=floor(1.+h21(vec2(fi,S.x))*1.99);
+    float rot=dir*turns*A*step(.001,u_motion)+u_distortion*.4*sin(A+fi);
+    float a0=h21(vec2(fi,S.y))*TAU;
+    float len=(.4+.55*h21(vec2(fi,7.)))*TAU;
+    // Distance to the arc itself, with round caps at both ends.
+    float half_=len*.5;
+    float dd=abs(mod(a-a0-rot-half_+PI,TAU)-PI);
+    float along=max(dd-half_,0.)*R;
+    float d=length(vec2(along,r-R));
+    float core=1.-smoothstep(px*.7,px*2.,d);
+    float glow=exp(-d*(18.-10.*u_intensity))*.5+exp(-d*70.)*.5;
+    vec3 lc=palc(fi/4.+.01);
+    acc+=lc*glow+mix(lc,vec3(1.),.75)*core;
+  }
+  if(u_transparent>.5){float al=clamp(max(acc.r,max(acc.g,acc.b)),0.,1.);return vec4(acc/max(al,.001),al);}
+  return vec4(acc,1.);
+}`,
 };
 
 export const fragmentSource = (look: Look, precision: Precision) =>

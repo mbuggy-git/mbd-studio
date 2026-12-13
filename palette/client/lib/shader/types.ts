@@ -51,7 +51,16 @@ export type Look =
   | "truchet"
   | "twirl"
   | "bokeh"
-  | "synthgrid";
+  | "synthgrid"
+  | "ribbons"
+  | "folds"
+  | "bubbles"
+  | "shift"
+  | "trimesh"
+  | "starfield"
+  | "bars"
+  | "glitter"
+  | "neonrings";
 
 export type ControlId =
   | "palette"

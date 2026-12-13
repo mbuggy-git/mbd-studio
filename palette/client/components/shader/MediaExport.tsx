@@ -62,7 +62,7 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
   const [videoFormat, setVideoFormat] = useState<VideoFormat>("mp4");
   const [fps, setFps] = useState(30);
   const [length, setLength] = useState<"loop" | "60" | "600" | "custom">("loop");
-  const [minutes, setMinutes] = useState(20);
+  const [customSec, setCustomSec] = useState(30);
   const [gifLong, setGifLong] = useState(480);
   const [gifFps, setGifFps] = useState(15);
   const [frameLong, setFrameLong] = useState(1920);
@@ -79,7 +79,7 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
     return exportSize(ws, long);
   }, [kind, ws, long, gifLong, frameLong]);
 
-  const seconds = length === "loop" ? loopSec : length === "custom" ? Math.min(180, Math.max(1, minutes)) * 60 : Number(length);
+  const seconds = length === "loop" ? loopSec : length === "custom" ? Math.min(10800, Math.max(1, customSec)) : Number(length);
 
   const videoBytes = (Math.min(80e6, Math.max(6e6, dims.w * dims.h * fps * 0.2)) / 8) * seconds * 0.6;
   const bigVideo = seconds > 90 || videoBytes > 8e8;
@@ -165,16 +165,16 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
                 { id: "loop", label: `One loop · ${clock(loopSec)}` },
                 { id: "60", label: "1 min" },
                 { id: "600", label: "10 min", disabled: !seamless },
-                { id: "custom", label: "Custom", disabled: !seamless },
+                { id: "custom", label: "Custom" },
               ]}
             />
             {length === "custom" && (
               <div className="flex items-center gap-ds-sm">
-                <label htmlFor="sp-minutes" className={LABEL}>
-                  Minutes
+                <label htmlFor="sp-seconds" className={LABEL}>
+                  Seconds
                 </label>
-                <input id="sp-minutes" type="number" min={1} max={180} value={minutes} onChange={(e) => setMinutes(Math.min(180, Math.max(1, Math.round(Number(e.target.value) || 1))))} className="ds-input h-[32px] w-[88px] rounded-lg border-[#DFC3B6] bg-white text-[#522E21]" />
-                <span className={NOTE}>up to 180</span>
+                <input id="sp-seconds" type="number" min={1} max={10800} value={customSec} onChange={(e) => setCustomSec(Math.min(10800, Math.max(1, Math.round(Number(e.target.value) || 1))))} className="ds-input h-[32px] w-[88px] rounded-lg border-[#DFC3B6] bg-white text-[#522E21]" />
+                <span className={NOTE}>{customSec >= 60 ? `${clock(customSec)} · ` : ""}up to 10800 (3 hours)</span>
               </div>
             )}
           </>
@@ -205,7 +205,7 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
             ? length === "loop"
               ? "One seamless loop. Lay it end to end on any timeline with no seam."
               : `Draws the loop once, then repeats it to ${clock(seconds)}, so long files take about as long as one loop.${bigVideo && canStreamToDisk() ? " You'll pick where to save it first; it writes straight to disk." : ""}`
-            : "Seamless loop is off, so every frame is drawn. Turn it on for 10-minute and custom lengths."}
+            : "Seamless loop is off, so every frame is drawn. Turn it on for 10-minute lengths and custom lengths over 2 minutes."}
           {ws.preview.transparent ? " Video has no transparency; use PNG frames to keep it." : ""}
           {tooBig && " That's more than this browser can hold at once: choose a shorter length or smaller size, or use Chrome or Edge, which save long videos straight to disk."}
         </p>
