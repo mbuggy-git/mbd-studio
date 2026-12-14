@@ -118,7 +118,7 @@ export function useStacked() {
   return stacked;
 }
 
-const OPEN_KEY = "shader-palette:open-boxes";
+export const OPEN_KEY = "shader-palette:open-boxes";
 const readOpen = (): Record<string, boolean> => {
   try {
     return JSON.parse(localStorage.getItem(OPEN_KEY) || "{}");

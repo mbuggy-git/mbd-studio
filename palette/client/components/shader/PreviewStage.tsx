@@ -146,7 +146,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
     <div
       ref={shellRef}
       data-fs={fullscreen}
-      className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-md max-xl:sticky max-xl:top-ds-sm max-xl:z-30 max-xl:gap-ds-sm max-xl:p-ds-sm max-xl:shadow-[0_12px_32px_-12px_rgba(60,30,20,0.45)] data-[fs=true]:static data-[fs=true]:h-screen data-[fs=true]:rounded-none data-[fs=true]:border-0 data-[fs=true]:p-ds-lg"
+      className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-md max-xl:order-1 max-xl:sticky max-xl:top-ds-sm max-xl:z-30 max-xl:gap-ds-sm max-xl:p-ds-sm max-xl:shadow-[0_12px_32px_-12px_rgba(60,30,20,0.45)] data-[fs=true]:static data-[fs=true]:h-screen data-[fs=true]:rounded-none data-[fs=true]:border-0 data-[fs=true]:p-ds-lg"
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-ds-md px-ds-xs max-xl:justify-end">

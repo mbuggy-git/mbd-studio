@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
-import { AlignCenter, AlignLeft, AlignRight, ImageIcon, Shapes, Square, Type, Upload, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { AlignCenter, AlignLeft, AlignRight, ChevronDown, ImageIcon, Shapes, Square, Type, Upload, X } from "lucide-react";
 import type { AdvancedParams, CreativeMode, ModeSettings, ShapeKind, ShapeSettings, TypeSettings, ImageSettings } from "../../lib/shader/types";
 import { FONTS } from "../../lib/brand/fonts";
 import { SOFTNESS_SUPPORTED } from "../../lib/shader/engine/mask";
-import { SliderRow } from "./ui";
+import { OPEN_KEY, SliderRow } from "./ui";
 
 type Props = {
   mode: CreativeMode;
@@ -39,7 +39,7 @@ const WEIGHTS = [
 const TAB = "inline-flex items-center gap-ds-sm rounded-lg px-ds-lg py-ds-sm font-label text-[16px] text-[#522E21] transition-colors hover:bg-[#F6EBE5] aria-selected:bg-[#522E21] aria-selected:text-[#F6EBE5]";
 const CHIP = "rounded-full border border-[#DFC3B6] bg-white px-ds-md py-ds-xs font-label text-label text-[#522E21] hover:border-[#522E21] aria-checked:border-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]";
 const FIELD = "ds-input h-[38px] min-h-0 rounded-lg border-[#DFC3B6] bg-white py-0 text-[14px] text-[#522E21]";
-const PANEL = "flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-md";
+const PANEL = "flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-white p-ds-md";
 
 function Label({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
   return (
@@ -246,9 +246,29 @@ function ImagePanel({ name, error, s, onImage, onImg, blend, onBlend }: { name: 
 
 export function ModeSwitch({ mode, onModeChange, settings, onSettingsChange, imageName, imageError, onImage, blendMode, onBlendChange }: Props) {
   const patch = (p: Partial<ModeSettings>) => onSettingsChange({ ...settings, ...p });
+  const [open, setOpen] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(OPEN_KEY) || "{}").mode ?? true;
+    } catch {
+      return true;
+    }
+  });
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    try {
+      localStorage.setItem(OPEN_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(OPEN_KEY) || "{}"), mode: next }));
+    } catch {
+      /* private mode */
+    }
+  };
   return (
     <div className="flex flex-col gap-ds-sm">
-      <div className="flex min-w-0 items-center gap-ds-md max-md:overflow-x-auto max-md:pb-[2px]">
+      <div className="flex min-w-0 items-center gap-ds-md">
+        <button type="button" aria-expanded={open} aria-controls="sp-mode-body" aria-label={open ? "Hide mode settings" : "Show mode settings"} onClick={toggle} className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DFC3B6] bg-white text-[#522E21] hover:border-[#522E21]">
+          <ChevronDown className="h-4 w-4 transition-transform group-aria-[expanded=false]:-rotate-90" />
+        </button>
+        <div className="min-w-0 max-md:overflow-x-auto max-md:pb-[2px]">
         <div role="tablist" aria-label="Creative mode" className="inline-flex shrink-0 gap-ds-xs rounded-xl border border-[#BD9281] bg-[#DFC3B6] p-ds-xs">
           <button type="button" role="tab" aria-selected={mode === "background"} onClick={() => onModeChange("background")} className={TAB}>
             <Square className="h-4 w-4" />
@@ -267,12 +287,17 @@ export function ModeSwitch({ mode, onModeChange, settings, onSettingsChange, ima
             Shape
           </button>
         </div>
-        {mode === "background" && <p className="min-w-0 flex-1 line-clamp-2 px-ds-xs font-caption text-caption text-[#F6EBE5]">A standalone background or texture — great for heroes, wallpapers and brand fields.</p>}
+        </div>
+        {open && mode === "background" && <p className="min-w-0 flex-1 line-clamp-2 px-ds-xs font-caption text-caption text-[#A16C59]">A standalone background or texture — great for heroes, wallpapers and brand fields.</p>}
       </div>
 
+      {open && (
+      <div id="sp-mode-body" className="flex flex-col gap-ds-sm empty:hidden">
       {mode === "image" && <ImagePanel name={imageName} error={imageError} s={settings.image} onImage={onImage} onImg={(image) => patch({ image })} blend={blendMode} onBlend={onBlendChange} />}
       {mode === "typography" && <TypePanel text={settings.text} t={settings.type} onText={(text) => patch({ text })} onType={(type) => patch({ type })} />}
       {mode === "shape" && <ShapePanel shape={settings.shape} o={settings.shapeOpts} onShape={(shape) => patch({ shape })} onOpts={(shapeOpts) => patch({ shapeOpts })} />}
+      </div>
+      )}
     </div>
   );
 }
