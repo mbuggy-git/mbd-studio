@@ -216,22 +216,22 @@ export default function ShaderPalette() {
   };
 
   return (
-    <main className="min-h-screen bg-[#A16C59]">
+    <main className="min-h-screen bg-[var(--sp-mid)]">
       <div className="mx-auto max-w-[1840px] px-ds-xl py-ds-2xl xl:px-ds-3xl">
         <ShaderHeader onSurprise={surprise} onSave={() => saveNew()} onClearAll={clearAll} />
 
         <div className="mt-ds-2xl flex flex-wrap items-center justify-between gap-ds-md">
           <ShaderNav view={view} onChange={setView} libraryCount={library.length} />
           {view === "studio" && editing && (
-            <div className="flex items-center gap-ds-sm rounded-xl border border-[#BD9281] bg-[#F6EBE5] py-ds-xs pl-ds-md pr-ds-xs">
-              <p className="font-label text-label text-[#522E21]">
+            <div className="flex items-center gap-ds-sm rounded-xl border border-[var(--sp-soft)] bg-[var(--sp-paper)] py-ds-xs pl-ds-md pr-ds-xs">
+              <p className="font-label text-label text-[var(--sp-dark)]">
                 Editing “{editing.name}” from your Library
               </p>
-              <button type="button" onClick={updateEditing} className="ds-button rounded-lg bg-[#522E21] px-ds-md text-[#F6EBE5] hover:bg-[#3D2118]">
+              <button type="button" onClick={updateEditing} className="ds-button rounded-lg bg-[var(--sp-dark)] px-ds-md text-[var(--sp-paper)] hover:bg-[var(--sp-ink)]">
                 {updated && <Check className="h-4 w-4" />}
                 {updated ? "Saved" : "Save changes"}
               </button>
-              <button type="button" onClick={() => setEditingId(null)} aria-label="Stop editing saved shader" className="rounded-full p-ds-xs text-[#522E21] hover:bg-[#DFC3B6]">
+              <button type="button" onClick={() => setEditingId(null)} aria-label="Stop editing saved shader" className="rounded-full p-ds-xs text-[var(--sp-dark)] hover:bg-[var(--sp-line)]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -242,7 +242,7 @@ export default function ShaderPalette() {
           <div className="mt-ds-lg grid grid-cols-1 items-start gap-ds-lg [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
             <div className="flex min-w-0 flex-col gap-ds-lg max-xl:contents">
               <PresetBrowser category={category} onCategoryChange={setCategory} selectedId={workspace.presetId} onSelect={selectPreset} />
-              <div className="flex min-w-0 flex-col gap-ds-sm rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-md max-xl:order-2">
+              <div className="flex min-w-0 flex-col gap-ds-sm rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)] p-ds-md max-xl:order-2">
                 <ModeSwitch
                   mode={workspace.mode}
                   onModeChange={(mode) => patch({ mode })}
@@ -259,16 +259,16 @@ export default function ShaderPalette() {
             </div>
 
             <aside aria-label="Shader settings" className="flex flex-col gap-ds-md max-xl:order-3 xl:sticky xl:top-ds-lg xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto xl:pr-ds-xs">
-              <div role="tablist" aria-label="Settings panels" className="grid grid-cols-3 gap-ds-xs rounded-xl border border-[#BD9281] bg-[#DFC3B6] p-ds-xs">
-                <button type="button" role="tab" aria-selected={sideTab === "customize"} onClick={() => setSideTab("customize")} className="flex items-center justify-center gap-ds-xs rounded-lg bg-white px-ds-sm py-ds-sm font-label text-label text-[#522E21] transition-colors hover:bg-[#F6EBE5] aria-selected:bg-[#522E21] aria-selected:text-[#F6EBE5]">
+              <div role="tablist" aria-label="Settings panels" className="grid grid-cols-3 gap-ds-xs rounded-xl border border-[var(--sp-soft)] bg-[var(--sp-line)] p-ds-xs">
+                <button type="button" role="tab" aria-selected={sideTab === "customize"} onClick={() => setSideTab("customize")} className="flex items-center justify-center gap-ds-xs rounded-lg bg-white px-ds-sm py-ds-sm font-label text-label text-[var(--sp-dark)] transition-colors hover:bg-[var(--sp-paper)] aria-selected:bg-[var(--sp-dark)] aria-selected:text-[var(--sp-paper)]">
                   <SlidersHorizontal className="h-4 w-4" />
                   Customize
                 </button>
-                <button type="button" role="tab" aria-selected={sideTab === "motion"} onClick={() => setSideTab("motion")} className="flex items-center justify-center gap-ds-xs rounded-lg bg-white px-ds-sm py-ds-sm font-label text-label text-[#522E21] transition-colors hover:bg-[#F6EBE5] aria-selected:bg-[#522E21] aria-selected:text-[#F6EBE5]">
+                <button type="button" role="tab" aria-selected={sideTab === "motion"} onClick={() => setSideTab("motion")} className="flex items-center justify-center gap-ds-xs rounded-lg bg-white px-ds-sm py-ds-sm font-label text-label text-[var(--sp-dark)] transition-colors hover:bg-[var(--sp-paper)] aria-selected:bg-[var(--sp-dark)] aria-selected:text-[var(--sp-paper)]">
                   <Waves className="h-4 w-4" />
                   Motion
                 </button>
-                <button type="button" role="tab" aria-selected={sideTab === "export"} onClick={() => setSideTab("export")} className="flex items-center justify-center gap-ds-xs rounded-lg bg-white px-ds-sm py-ds-sm font-label text-label text-[#522E21] transition-colors hover:bg-[#F6EBE5] aria-selected:bg-[#522E21] aria-selected:text-[#F6EBE5]">
+                <button type="button" role="tab" aria-selected={sideTab === "export"} onClick={() => setSideTab("export")} className="flex items-center justify-center gap-ds-xs rounded-lg bg-white px-ds-sm py-ds-sm font-label text-label text-[var(--sp-dark)] transition-colors hover:bg-[var(--sp-paper)] aria-selected:bg-[var(--sp-dark)] aria-selected:text-[var(--sp-paper)]">
                   <Share2 className="h-4 w-4" />
                   Export
                 </button>

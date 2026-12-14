@@ -146,22 +146,22 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
     <div
       ref={shellRef}
       data-fs={fullscreen}
-      className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-md max-xl:order-1 max-xl:sticky max-xl:top-ds-sm max-xl:z-30 max-xl:gap-ds-sm max-xl:p-ds-sm max-xl:shadow-[0_12px_32px_-12px_rgba(60,30,20,0.45)] data-[fs=true]:static data-[fs=true]:h-screen data-[fs=true]:rounded-none data-[fs=true]:border-0 data-[fs=true]:p-ds-lg"
+      className="flex flex-col gap-ds-md rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)] p-ds-md max-xl:order-1 max-xl:sticky max-xl:top-ds-sm max-xl:z-30 max-xl:gap-ds-sm max-xl:p-ds-sm max-xl:shadow-[0_12px_32px_-12px_rgba(60,30,20,0.45)] data-[fs=true]:static data-[fs=true]:h-screen data-[fs=true]:rounded-none data-[fs=true]:border-0 data-[fs=true]:p-ds-lg"
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-ds-md px-ds-xs max-xl:justify-end">
         <div className="flex min-w-0 items-center gap-ds-md max-xl:hidden">
           <div className="flex -space-x-1.5" aria-hidden="true">
             {params.colors.map((c, i) => (
-              <span key={i} data-index={i} className="h-6 w-6 rounded-full border-2 border-[#F6EBE5]" style={{ backgroundColor: c }} />
+              <span key={i} data-index={i} className="h-6 w-6 rounded-full border-2 border-[var(--sp-paper)]" style={{ backgroundColor: c }} />
             ))}
           </div>
           <div className="flex min-w-0 flex-col">
-            <p className="font-caption text-caption uppercase tracking-[0.2em] text-[#A16C59]">Live preview</p>
-            <h2 className="truncate font-display text-[22px] font-semibold leading-tight tracking-[-0.015em] text-[#522E21]">{preset.name}</h2>
+            <p className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--sp-mid)]">Live preview</p>
+            <h2 className="truncate font-display text-[22px] font-semibold leading-tight tracking-[-0.015em] text-[var(--sp-dark)]">{preset.name}</h2>
           </div>
-          <span className="rounded-full border border-[#DFC3B6] bg-white px-ds-sm py-[2px] font-caption text-caption text-[#522E21]">{MODE_LABEL[mode]}</span>
-          <span className="font-caption text-caption tabular-nums text-[#A16C59]">
+          <span className="rounded-full border border-[var(--sp-line)] bg-white px-ds-sm py-[2px] font-caption text-caption text-[var(--sp-dark)]">{MODE_LABEL[mode]}</span>
+          <span className="font-caption text-caption tabular-nums text-[var(--sp-mid)]">
             {outW} × {outH}px
           </span>
         </div>
@@ -176,13 +176,13 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
             onKeyUp={(e) => compareKey(e, false)}
             onBlur={() => setComparing(false)}
             title="Hold to see the original preset"
-            className="ds-button select-none rounded-lg border border-[#DFC3B6] bg-white px-ds-md text-[#522E21] hover:border-[#522E21] aria-pressed:border-[#522E21] aria-pressed:bg-[#522E21] aria-pressed:text-[#F6EBE5]"
+            className="ds-button select-none rounded-lg border border-[var(--sp-line)] bg-white px-ds-md text-[var(--sp-dark)] hover:border-[var(--sp-dark)] aria-pressed:border-[var(--sp-dark)] aria-pressed:bg-[var(--sp-dark)] aria-pressed:text-[var(--sp-paper)]"
           >
             <Eye className="h-4 w-4" />
             <span className="max-sm:hidden">Hold to compare</span>
             <span className="sm:hidden">Compare</span>
           </button>
-          <button type="button" onClick={toggleFullscreen} className="ds-button rounded-lg border border-[#DFC3B6] bg-white px-ds-md text-[#522E21] hover:border-[#522E21]">
+          <button type="button" onClick={toggleFullscreen} className="ds-button rounded-lg border border-[var(--sp-line)] bg-white px-ds-md text-[var(--sp-dark)] hover:border-[var(--sp-dark)]">
             {fullscreen ? <Minimize className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
             {fullscreen ? "Exit full screen" : "Full screen"}
           </button>
@@ -193,7 +193,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
       <div
         ref={stageRef}
         data-surround={surround}
-        className="relative flex w-full items-center justify-center overflow-hidden rounded-lg bg-[#DFC3B6] transition-colors data-[surround=dark]:bg-[#1c1411] data-[surround=light]:bg-white data-[fs=true]:min-h-0 data-[fs=true]:flex-1"
+        className="relative flex w-full items-center justify-center overflow-hidden rounded-lg bg-[var(--sp-line)] transition-colors data-[surround=dark]:bg-[var(--sp-black)] data-[surround=light]:bg-white data-[fs=true]:min-h-0 data-[fs=true]:flex-1"
         data-fs={fullscreen}
         style={fullscreen ? undefined : { height: stageH }}
       >
@@ -206,7 +206,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
           onPointerMove={onMove}
           onPointerLeave={() => setPointer(null)}
           className={`relative overflow-hidden rounded-md shadow-[0_30px_80px_-24px_rgba(60,30,20,0.6)] ring-1 ring-black/10 ${transparent ? "sp-checker" : ""}`}
-          style={{ width: box.w, height: box.h, backgroundColor: transparent ? undefined : mode === "background" ? "#000000" : "#16110f", cursor: mouseOk ? "crosshair" : undefined }}
+          style={{ width: box.w, height: box.h, backgroundColor: transparent ? undefined : mode === "background" ? "#000000" : "var(--sp-black)", cursor: mouseOk ? "crosshair" : undefined }}
         >
           {(mode !== "image" || image) && (
             <ShaderCanvas
@@ -226,10 +226,10 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
           )}
 
           {mode === "image" && !image && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-ds-sm bg-[#2a1e19] text-center">
-              <Upload className="h-8 w-8 text-[#DFC3B6]" />
-              <p className="font-display text-[24px] font-semibold text-[#F6EBE5]">Upload an image to begin</p>
-              <p className="max-w-xs font-caption text-caption text-[#BD9281]">Use the Upload image button above the preview. The shader works on your picture.</p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-ds-sm bg-[var(--sp-night)] text-center">
+              <Upload className="h-8 w-8 text-[var(--sp-line)]" />
+              <p className="font-display text-[24px] font-semibold text-[var(--sp-paper)]">Upload an image to begin</p>
+              <p className="max-w-xs font-caption text-caption text-[var(--sp-soft)]">Use the Upload image button above the preview. The shader works on your picture.</p>
             </div>
           )}
 
@@ -257,7 +257,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
 
           {/* Status chips */}
           <div className="pointer-events-none absolute right-ds-sm top-ds-sm flex items-center gap-ds-xs">
-            {comparing && <span className="rounded-full bg-[#F6EBE5] px-ds-sm py-[3px] font-caption text-[11px] text-[#522E21]">Original preset</span>}
+            {comparing && <span className="rounded-full bg-[var(--sp-paper)] px-ds-sm py-[3px] font-caption text-[11px] text-[var(--sp-dark)]">Original preset</span>}
             <span className="inline-flex items-center gap-ds-xs rounded-full bg-black/45 px-ds-sm py-[3px] font-caption text-[11px] text-white backdrop-blur">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-white/50 data-[live=true]:bg-[#7dffb0]"
@@ -291,10 +291,10 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
       {/* Toolbar */}
       <Collapsible id="preview-options" title="Preview options" defaultOpen={false} desktopTitle={false} className="max-xl:px-ds-xs" bodyClassName="grid grid-cols-1 gap-ds-md 2xl:grid-cols-[auto_1fr_auto] max-xl:mt-ds-sm">
         <div className="flex flex-col gap-ds-xs">
-          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#A16C59]">Playback</p>
+          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[var(--sp-mid)]">Playback</p>
           <div className="flex items-center gap-ds-sm">
-            <div role="radiogroup" aria-label="Preview mode" className="inline-flex gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
-              <button type="button" role="radio" aria-checked={!preview.animated} onClick={() => set({ animated: false })} className="rounded-md px-ds-md py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+            <div role="radiogroup" aria-label="Preview mode" className="inline-flex gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
+              <button type="button" role="radio" aria-checked={!preview.animated} onClick={() => set({ animated: false })} className="rounded-md px-ds-md py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
                 Static
               </button>
               <button
@@ -304,7 +304,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
                 disabled={!preset.animated}
                 title={preset.animated ? undefined : "This preset is still-only"}
                 onClick={() => set({ animated: true })}
-                className="rounded-md px-ds-md py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5] disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md px-ds-md py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Animated
               </button>
@@ -315,7 +315,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
               disabled={!animate}
               aria-label={preview.playing ? "Pause" : "Play"}
               title="Space"
-              className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[#522E21] text-[#F6EBE5] hover:bg-[#3D2118] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[var(--sp-dark)] text-[var(--sp-paper)] hover:bg-[var(--sp-ink)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {preview.playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-[1px]" />}
             </button>
@@ -337,7 +337,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
                 setScrub((n) => n + 1);
                 setSeek({ phase: ph, n: scrub + 1 });
               }}
-              className="h-2 w-28 cursor-pointer accent-[#522E21] disabled:opacity-40"
+              className="h-2 w-28 cursor-pointer accent-[var(--sp-dark)] disabled:opacity-40"
             />
             <button
               type="button"
@@ -345,7 +345,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
               disabled={!animate}
               aria-label="Restart animation"
               title="Restart"
-              className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#DFC3B6] bg-white text-[#522E21] hover:border-[#522E21] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[var(--sp-line)] bg-white text-[var(--sp-dark)] hover:border-[var(--sp-dark)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -353,9 +353,9 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
         </div>
 
         <div className="flex flex-col gap-ds-xs">
-          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#A16C59]">Format</p>
+          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[var(--sp-mid)]">Format</p>
           <div className="flex flex-wrap items-center gap-ds-sm">
-            <div role="radiogroup" aria-label="Aspect ratio" className="inline-flex flex-wrap gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
+            <div role="radiogroup" aria-label="Aspect ratio" className="inline-flex flex-wrap gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
               {ASPECTS.map((a, index) => (
                 <button
                   key={a.id}
@@ -364,7 +364,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
                   role="radio"
                   aria-checked={preview.aspect === a.id}
                   onClick={() => set({ aspect: a.id })}
-                  className="group inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label capitalize text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]"
+                  className="group inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label capitalize text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]"
                 >
                   <span className="flex h-4 w-4 items-center justify-center" aria-hidden="true">
                     <span
@@ -383,47 +383,47 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
                 <label htmlFor="sp-cw" className="sr-only">
                   Custom width
                 </label>
-                <input id="sp-cw" type="number" min={64} max={8000} value={preview.customW} onChange={(e) => set({ customW: Number(e.target.value) || 1 })} className="ds-input h-[38px] min-h-0 w-20 rounded-lg border-[#DFC3B6] bg-white px-ds-sm py-0 text-[#522E21]" />
-                <span className="font-caption text-caption text-[#A16C59]">×</span>
+                <input id="sp-cw" type="number" min={64} max={8000} value={preview.customW} onChange={(e) => set({ customW: Number(e.target.value) || 1 })} className="ds-input h-[38px] min-h-0 w-20 rounded-lg border-[var(--sp-line)] bg-white px-ds-sm py-0 text-[var(--sp-dark)]" />
+                <span className="font-caption text-caption text-[var(--sp-mid)]">×</span>
                 <label htmlFor="sp-ch" className="sr-only">
                   Custom height
                 </label>
-                <input id="sp-ch" type="number" min={64} max={8000} value={preview.customH} onChange={(e) => set({ customH: Number(e.target.value) || 1 })} className="ds-input h-[38px] min-h-0 w-20 rounded-lg border-[#DFC3B6] bg-white px-ds-sm py-0 text-[#522E21]" />
+                <input id="sp-ch" type="number" min={64} max={8000} value={preview.customH} onChange={(e) => set({ customH: Number(e.target.value) || 1 })} className="ds-input h-[38px] min-h-0 w-20 rounded-lg border-[var(--sp-line)] bg-white px-ds-sm py-0 text-[var(--sp-dark)]" />
               </div>
             )}
 
             <label
-              className="inline-flex cursor-pointer items-center gap-ds-xs rounded-lg border border-[#DFC3B6] bg-white px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
+              className="inline-flex cursor-pointer items-center gap-ds-xs rounded-lg border border-[var(--sp-line)] bg-white px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
               aria-disabled={!transparentOk}
               title={transparentOk ? undefined : "Not available for this preset in Background mode"}
             >
-              <input type="checkbox" checked={transparent} disabled={!transparentOk} onChange={(e) => set({ transparent: e.target.checked })} className="h-4 w-4 accent-[#522E21]" />
+              <input type="checkbox" checked={transparent} disabled={!transparentOk} onChange={(e) => set({ transparent: e.target.checked })} className="h-4 w-4 accent-[var(--sp-dark)]" />
               Transparent
             </label>
           </div>
         </div>
 
         <div className="flex flex-col gap-ds-xs">
-          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#A16C59]">View</p>
+          <p className="font-caption text-caption uppercase tracking-[0.16em] text-[var(--sp-mid)]">View</p>
           <div className="flex flex-wrap items-center gap-ds-sm">
-            <div role="radiogroup" aria-label="Surround" className="inline-flex gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
-              <button type="button" role="radio" aria-checked={surround === "studio"} onClick={() => setSurround("studio")} title="Studio surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
-                <span className="h-3 w-3 rounded-full border border-current bg-[#DFC3B6]" aria-hidden="true" />
+            <div role="radiogroup" aria-label="Surround" className="inline-flex gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
+              <button type="button" role="radio" aria-checked={surround === "studio"} onClick={() => setSurround("studio")} title="Studio surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
+                <span className="h-3 w-3 rounded-full border border-current bg-[var(--sp-line)]" aria-hidden="true" />
                 Studio
               </button>
-              <button type="button" role="radio" aria-checked={surround === "light"} onClick={() => setSurround("light")} title="Light surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+              <button type="button" role="radio" aria-checked={surround === "light"} onClick={() => setSurround("light")} title="Light surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
                 <span className="h-3 w-3 rounded-full border border-current bg-white" aria-hidden="true" />
                 Light
               </button>
-              <button type="button" role="radio" aria-checked={surround === "dark"} onClick={() => setSurround("dark")} title="Dark surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
-                <span className="h-3 w-3 rounded-full border border-current bg-[#1c1411]" aria-hidden="true" />
+              <button type="button" role="radio" aria-checked={surround === "dark"} onClick={() => setSurround("dark")} title="Dark surround" className="inline-flex items-center gap-ds-xs rounded-md px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
+                <span className="h-3 w-3 rounded-full border border-current bg-[var(--sp-black)]" aria-hidden="true" />
                 Dark
               </button>
             </div>
             <label htmlFor="sp-guides" className="sr-only">
               Guides
             </label>
-            <select id="sp-guides" value={guide} onChange={(e) => setGuide(e.target.value as Guide)} className="ds-input h-[38px] min-h-0 rounded-lg border-[#DFC3B6] bg-white py-0 text-[14px] text-[#522E21]">
+            <select id="sp-guides" value={guide} onChange={(e) => setGuide(e.target.value as Guide)} className="ds-input h-[38px] min-h-0 rounded-lg border-[var(--sp-line)] bg-white py-0 text-[14px] text-[var(--sp-dark)]">
               <option value="none">No guides</option>
               <option value="thirds">Rule of thirds</option>
               <option value="safe">Safe area</option>
@@ -433,7 +433,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
         </div>
       </Collapsible>
 
-      <p className="inline-flex items-center gap-ds-xs px-ds-xs font-caption text-caption text-[#A16C59] max-xl:hidden">
+      <p className="inline-flex items-center gap-ds-xs px-ds-xs font-caption text-caption text-[var(--sp-mid)] max-xl:hidden">
         <Keyboard className="h-3.5 w-3.5" />
         Space to play or pause · F for full screen · hold Compare to see the original preset
       </p>

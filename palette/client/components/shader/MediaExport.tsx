@@ -11,11 +11,11 @@ import type { StillFormat, VideoFormat } from "../../lib/shader/render/exporters
 const exporters = () => import("../../lib/shader/render/exporters");
 import type { Workspace } from "../../lib/shader/types";
 
-const CHIP = "rounded-full border border-[#DFC3B6] bg-white px-ds-sm py-[3px] font-label text-[13px] text-[#522E21] hover:border-[#522E21] aria-checked:border-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#DFC3B6]";
-const PRIMARY = "ds-button h-[36px] min-h-0 rounded-lg bg-[#522E21] px-ds-md text-[14px] text-[#F6EBE5] hover:bg-[#3D2118] disabled:opacity-50";
-const SECONDARY = "ds-button h-[36px] min-h-0 rounded-lg border border-[#DFC3B6] bg-white px-ds-md text-[14px] text-[#522E21] hover:border-[#522E21]";
-const LABEL = "w-[64px] shrink-0 font-caption text-caption text-[#A16C59]";
-const NOTE = "font-caption text-caption text-[#A16C59]";
+const CHIP = "rounded-full border border-[var(--sp-line)] bg-white px-ds-sm py-[3px] font-label text-[13px] text-[var(--sp-dark)] hover:border-[var(--sp-dark)] aria-checked:border-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[var(--sp-line)]";
+const PRIMARY = "ds-button h-[36px] min-h-0 rounded-lg bg-[var(--sp-dark)] px-ds-md text-[14px] text-[var(--sp-paper)] hover:bg-[var(--sp-ink)] disabled:opacity-50";
+const SECONDARY = "ds-button h-[36px] min-h-0 rounded-lg border border-[var(--sp-line)] bg-white px-ds-md text-[14px] text-[var(--sp-dark)] hover:border-[var(--sp-dark)]";
+const LABEL = "w-[64px] shrink-0 font-caption text-caption text-[var(--sp-mid)]";
+const NOTE = "font-caption text-caption text-[var(--sp-mid)]";
 
 type Kind = "still" | "video" | "gif" | "frames";
 const KINDS: { id: Kind; label: string }[] = [
@@ -145,7 +145,7 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
       </div>
       {!moving && <p className={NOTE}>This preset is a still, so it exports as an image.</p>}
 
-      <div className="flex flex-col gap-[10px] rounded-md bg-[#FBF6F3] p-ds-sm">
+      <div className="flex flex-col gap-[10px] rounded-md bg-[var(--sp-cream)] p-ds-sm">
         {kind === "still" && (
           <>
             <Chips label="Format" value={stillFormat} onChange={setStillFormat} options={[{ id: "png", label: "PNG" }, { id: "jpeg", label: "JPEG" }, { id: "webp", label: "WebP" }]} />
@@ -173,7 +173,7 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
                 <label htmlFor="sp-seconds" className={LABEL}>
                   Seconds
                 </label>
-                <input id="sp-seconds" type="number" min={1} max={10800} value={customSec} onChange={(e) => setCustomSec(Math.min(10800, Math.max(1, Math.round(Number(e.target.value) || 1))))} className="ds-input h-[32px] w-[88px] rounded-lg border-[#DFC3B6] bg-white text-[#522E21]" />
+                <input id="sp-seconds" type="number" min={1} max={10800} value={customSec} onChange={(e) => setCustomSec(Math.min(10800, Math.max(1, Math.round(Number(e.target.value) || 1))))} className="ds-input h-[32px] w-[88px] rounded-lg border-[var(--sp-line)] bg-white text-[var(--sp-dark)]" />
                 <span className={NOTE}>{customSec >= 60 ? `${clock(customSec)} · ` : ""}up to 10800 (3 hours)</span>
               </div>
             )}
@@ -191,7 +191,7 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
             <Chips label="Frames" value={fps} onChange={setFps} options={[24, 30, 60].map((f) => ({ id: f, label: `${f} fps` }))} />
           </>
         )}
-        <p className="font-caption text-caption text-[#522E21]">
+        <p className="font-caption text-caption text-[var(--sp-dark)]">
           {dims.w} × {dims.h}
           {kind === "video" && ` · about ${mb(videoBytes)}`}
           {(kind === "gif" || kind === "frames") && ` · ${frameCount} frames, one seamless loop`}
@@ -216,8 +216,8 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
       {busy ? (
         <div className="flex flex-col gap-ds-xs" role="status" aria-live="polite">
           <div className="flex items-center gap-ds-sm">
-            <div role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(busy.p * 100)} className="h-[6px] flex-1 overflow-hidden rounded-full bg-[#F1E2DA]">
-              <div className="h-full rounded-full bg-[#522E21] transition-[width] duration-150" style={{ width: `${Math.max(2, busy.p * 100)}%` }} />
+            <div role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(busy.p * 100)} className="h-[6px] flex-1 overflow-hidden rounded-full bg-[var(--sp-blush)]">
+              <div className="h-full rounded-full bg-[var(--sp-dark)] transition-[width] duration-150" style={{ width: `${Math.max(2, busy.p * 100)}%` }} />
             </div>
             <button type="button" onClick={() => abort.current?.abort()} className={SECONDARY}>
               <X className="h-4 w-4" /> Cancel
@@ -233,7 +233,7 @@ export function MediaExport({ workspace: ws, name, image }: Props) {
         </button>
       )}
       {message && (
-        <p role={message.tone === "error" ? "alert" : "status"} className={`inline-flex items-center gap-ds-xs font-caption text-caption ${message.tone === "error" ? "text-[#A3341F]" : "text-[#522E21]"}`}>
+        <p role={message.tone === "error" ? "alert" : "status"} className={`inline-flex items-center gap-ds-xs font-caption text-caption ${message.tone === "error" ? "text-[#A3341F]" : "text-[var(--sp-dark)]"}`}>
           {message.tone === "ok" && <Check className="h-4 w-4" />}
           {message.text}
         </p>

@@ -5,7 +5,7 @@ import { ChevronDown, GripVertical, Lock, RotateCcw, Unlock } from "lucide-react
 
 export function PendingBadge({ label = "Engine pending" }: { label?: string }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-[#BD9281] bg-[#F6EBE5] px-ds-sm py-[2px] font-caption text-[10px] uppercase tracking-[0.16em] text-[#A16C59]">
+    <span className="inline-flex items-center rounded-full border border-[var(--sp-soft)] bg-[var(--sp-paper)] px-ds-sm py-[2px] font-caption text-[10px] uppercase tracking-[0.16em] text-[var(--sp-mid)]">
       {label}
     </span>
   );
@@ -35,7 +35,7 @@ export function SliderRow({ id, label, hint, value, min, max, step, unit = "", o
     <div className="flex flex-col gap-ds-xs">
       <div className="flex items-baseline justify-between gap-ds-sm">
         <span className="flex items-center gap-[2px]">
-          <label htmlFor={id} className="font-label text-label text-[#522E21]">
+          <label htmlFor={id} className="font-label text-label text-[var(--sp-dark)]">
             {label}
           </label>
           {onLock && (
@@ -45,18 +45,18 @@ export function SliderRow({ id, label, hint, value, min, max, step, unit = "", o
               aria-pressed={!!locked}
               aria-label={locked ? `Unlock ${label}` : `Lock ${label} so Surprise Me keeps it`}
               title={locked ? "Locked: Surprise Me keeps this" : "Lock"}
-              className="ml-[2px] rounded p-[3px] text-[#BD9281] hover:text-[#522E21] aria-pressed:text-[#522E21]"
+              className="ml-[2px] rounded p-[3px] text-[var(--sp-soft)] hover:text-[var(--sp-dark)] aria-pressed:text-[var(--sp-dark)]"
             >
               {locked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
             </button>
           )}
           {changed && (
-            <button type="button" onClick={() => onChange(defaultValue!)} aria-label={`Reset ${label}`} title="Reset to the preset's value" className="rounded p-[3px] text-[#BD9281] hover:text-[#522E21]">
+            <button type="button" onClick={() => onChange(defaultValue!)} aria-label={`Reset ${label}`} title="Reset to the preset's value" className="rounded p-[3px] text-[var(--sp-soft)] hover:text-[var(--sp-dark)]">
               <RotateCcw className="h-3 w-3" />
             </button>
           )}
         </span>
-        <output htmlFor={id} className="font-caption text-caption tabular-nums text-[#A16C59]">
+        <output htmlFor={id} className="font-caption text-caption tabular-nums text-[var(--sp-mid)]">
           {shown}
           {unit}
         </output>
@@ -69,9 +69,9 @@ export function SliderRow({ id, label, hint, value, min, max, step, unit = "", o
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-2 w-full cursor-pointer accent-[#522E21]"
+        className="h-2 w-full cursor-pointer accent-[var(--sp-dark)]"
       />
-      {hint && <p className="font-caption text-caption text-[#A16C59] max-xl:hidden">{hint}</p>}
+      {hint && <p className="font-caption text-caption text-[var(--sp-mid)] max-xl:hidden">{hint}</p>}
     </div>
   );
 }
@@ -80,10 +80,10 @@ export function ToggleRow({ id, label, hint, checked, disabled, onChange, extra 
   return (
     <div className="flex items-start justify-between gap-ds-md">
       <div className="flex flex-col gap-[2px]">
-        <label htmlFor={id} className="font-label text-label text-[#522E21] aria-disabled:opacity-50" aria-disabled={disabled}>
+        <label htmlFor={id} className="font-label text-label text-[var(--sp-dark)] aria-disabled:opacity-50" aria-disabled={disabled}>
           {label}
         </label>
-        {hint && <p className="font-caption text-caption text-[#A16C59]">{hint}</p>}
+        {hint && <p className="font-caption text-caption text-[var(--sp-mid)]">{hint}</p>}
         {extra}
       </div>
       <button
@@ -93,11 +93,11 @@ export function ToggleRow({ id, label, hint, checked, disabled, onChange, extra 
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className="relative mt-[2px] h-6 w-11 shrink-0 rounded-full bg-[#DFC3B6] transition-colors aria-checked:bg-[#522E21] disabled:cursor-not-allowed disabled:opacity-40"
+        className="relative mt-[2px] h-6 w-11 shrink-0 rounded-full bg-[var(--sp-line)] transition-colors aria-checked:bg-[var(--sp-dark)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <span
           aria-hidden="true"
-          className="absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full bg-[#F6EBE5] shadow transition-transform"
+          className="absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full bg-[var(--sp-paper)] shadow transition-transform"
           style={{ transform: checked ? "translateX(20px)" : "translateX(0)" }}
         />
       </button>
@@ -147,20 +147,20 @@ export function Collapsible({ id, title, meta, defaultOpen = true, desktopTitle 
   const shown = !stacked || open;
   const movable = stacked && order;
   return (
-    <div className={`${className} ${movable && order.dragging === id ? "opacity-60 ring-2 ring-[#522E21]" : ""}`} data-box={movable ? id : undefined} data-box-group={movable ? order.group : undefined} style={movable ? { order: order.position(id) } : undefined}>
+    <div className={`${className} ${movable && order.dragging === id ? "opacity-60 ring-2 ring-[var(--sp-dark)]" : ""}`} data-box={movable ? id : undefined} data-box-group={movable ? order.group : undefined} style={movable ? { order: order.position(id) } : undefined}>
       {stacked ? (
         <div className="flex items-center gap-ds-xs">
         {movable && <MoveHandle id={id} order={order} label={typeof title === "string" ? title : id} />}
-        <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={toggle} className="-mx-ds-xs -my-[2px] flex flex-1 items-center justify-between gap-ds-sm rounded-md px-ds-xs py-[2px] text-left hover:bg-[#F6EBE5]">
-          <span className="flex items-baseline gap-ds-sm font-label text-label text-[#522E21]">
+        <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={toggle} className="-mx-ds-xs -my-[2px] flex flex-1 items-center justify-between gap-ds-sm rounded-md px-ds-xs py-[2px] text-left hover:bg-[var(--sp-paper)]">
+          <span className="flex items-baseline gap-ds-sm font-label text-label text-[var(--sp-dark)]">
             {title}
-            {meta && <span className="font-caption text-caption text-[#A16C59]">{meta}</span>}
+            {meta && <span className="font-caption text-caption text-[var(--sp-mid)]">{meta}</span>}
           </span>
-          <ChevronDown aria-hidden="true" strokeWidth={2.25} className={`h-5 w-5 shrink-0 text-[#A16C59] transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown aria-hidden="true" strokeWidth={2.25} className={`h-5 w-5 shrink-0 text-[var(--sp-mid)] transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         </div>
       ) : (
-        desktopTitle && <p className="font-label text-label text-[#522E21]">{title}</p>
+        desktopTitle && <p className="font-label text-label text-[var(--sp-dark)]">{title}</p>
       )}
       <div id={`${id}-body`} hidden={!shown} className={bodyClassName}>
         {children}
@@ -250,7 +250,7 @@ function MoveHandle({ id, order, label }: { id: string; order: BoxOrder; label: 
           order.step(id, e.key === "ArrowUp" ? -1 : 1);
         }
       }}
-      className="-ml-ds-xs flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-[#BD9281] hover:bg-[#F6EBE5] hover:text-[#522E21] active:cursor-grabbing"
+      className="-ml-ds-xs flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-[var(--sp-soft)] hover:bg-[var(--sp-paper)] hover:text-[var(--sp-dark)] active:cursor-grabbing"
     >
       <GripVertical className="h-4 w-4" />
     </button>

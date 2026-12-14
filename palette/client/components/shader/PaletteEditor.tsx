@@ -12,8 +12,8 @@ type Props = {
 const MIN = 2;
 const MAX = 6;
 const ROLES = ["Base", "Highlight", "Accent", "Depth", "Fifth", "Sixth"];
-const ICON_BTN = "flex h-7 w-7 items-center justify-center rounded-md text-[#522E21] hover:bg-[#DFC3B6] disabled:cursor-not-allowed disabled:opacity-30 aria-pressed:bg-[#522E21] aria-pressed:text-[#F6EBE5]";
-const TOOL = "ds-button h-[34px] min-h-0 rounded-lg border border-[#DFC3B6] bg-white px-ds-sm text-[13px] text-[#522E21] hover:border-[#522E21] disabled:cursor-not-allowed disabled:opacity-40";
+const ICON_BTN = "flex h-7 w-7 items-center justify-center rounded-md text-[var(--sp-dark)] hover:bg-[var(--sp-line)] disabled:cursor-not-allowed disabled:opacity-30 aria-pressed:bg-[var(--sp-dark)] aria-pressed:text-[var(--sp-paper)]";
+const TOOL = "ds-button h-[34px] min-h-0 rounded-lg border border-[var(--sp-line)] bg-white px-ds-sm text-[13px] text-[var(--sp-dark)] hover:border-[var(--sp-dark)] disabled:cursor-not-allowed disabled:opacity-40";
 
 /**
  * The output palette: 2–6 colors to add, remove, reorder, lock, randomize,
@@ -58,19 +58,19 @@ export function PaletteEditor({ colors, locks, onChange }: Props) {
 
   return (
     <fieldset className="flex flex-col gap-ds-sm">
-      <legend className="mb-ds-sm flex w-full items-baseline justify-between font-label text-label text-[#522E21] max-xl:sr-only">
+      <legend className="mb-ds-sm flex w-full items-baseline justify-between font-label text-label text-[var(--sp-dark)] max-xl:sr-only">
         Color palette
-        <span className="font-caption text-caption text-[#A16C59]">
+        <span className="font-caption text-caption text-[var(--sp-mid)]">
           {colors.length} of {MAX}
         </span>
       </legend>
 
-      <div aria-hidden="true" className="h-3 rounded-full border border-[#DFC3B6]" style={{ background: `linear-gradient(90deg, ${colors.join(", ")})` }} />
+      <div aria-hidden="true" className="h-3 rounded-full border border-[var(--sp-line)]" style={{ background: `linear-gradient(90deg, ${colors.join(", ")})` }} />
 
       <ul className="flex flex-col gap-[6px]">
         {colors.map((c, i) => (
           <li key={i} className="flex items-center gap-ds-xs">
-            <span className="relative block h-8 w-10 shrink-0 overflow-hidden rounded-md border border-[#DFC3B6]" style={{ backgroundColor: c }}>
+            <span className="relative block h-8 w-10 shrink-0 overflow-hidden rounded-md border border-[var(--sp-line)]" style={{ backgroundColor: c }}>
               <input type="color" value={c.toLowerCase()} onChange={(e) => setAt(i, e.target.value)} aria-label={`${ROLES[i]} color, pick`} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
             </span>
             <input
@@ -82,9 +82,9 @@ export function PaletteEditor({ colors, locks, onChange }: Props) {
                 if (hex && v.replace("#", "").length >= 6) setAt(i, hex);
               }}
               spellCheck={false}
-              className="h-8 w-[88px] min-w-0 rounded-md border border-[#DFC3B6] bg-white px-ds-xs font-caption text-[12px] uppercase text-[#522E21]"
+              className="h-8 w-[88px] min-w-0 rounded-md border border-[var(--sp-line)] bg-white px-ds-xs font-caption text-[12px] uppercase text-[var(--sp-dark)]"
             />
-            <span className="min-w-0 flex-1 truncate font-caption text-caption text-[#A16C59]">{ROLES[i]}</span>
+            <span className="min-w-0 flex-1 truncate font-caption text-caption text-[var(--sp-mid)]">{ROLES[i]}</span>
             <button
               type="button"
               className={ICON_BTN}
@@ -144,7 +144,7 @@ export function PaletteEditor({ colors, locks, onChange }: Props) {
           }}
           onKeyDown={(e) => e.key === "Enter" && applyPaste(paste)}
           placeholder="Paste hex codes: #FF8A5B, #7B5CFF…"
-          className="h-[34px] min-w-0 flex-1 rounded-lg border border-[#DFC3B6] bg-white px-ds-sm font-caption text-[12px] text-[#522E21]"
+          className="h-[34px] min-w-0 flex-1 rounded-lg border border-[var(--sp-line)] bg-white px-ds-sm font-caption text-[12px] text-[var(--sp-dark)]"
         />
         <button type="button" className={TOOL} onClick={() => applyPaste(paste)} disabled={!paste.trim()}>
           <ClipboardPaste className="h-3.5 w-3.5" />
@@ -154,7 +154,7 @@ export function PaletteEditor({ colors, locks, onChange }: Props) {
 
       {brands.length > 0 && (
         <div className="flex items-center gap-ds-xs">
-          <label htmlFor="sp-brand-pal" className="shrink-0 font-caption text-caption text-[#A16C59]">
+          <label htmlFor="sp-brand-pal" className="shrink-0 font-caption text-caption text-[var(--sp-mid)]">
             From Brand Palette
           </label>
           <select
@@ -167,7 +167,7 @@ export function PaletteEditor({ colors, locks, onChange }: Props) {
                 flash(`Using ${b.name}`);
               }
             }}
-            className="h-[34px] min-w-0 flex-1 rounded-lg border border-[#DFC3B6] bg-white px-ds-sm text-[13px] text-[#522E21]"
+            className="h-[34px] min-w-0 flex-1 rounded-lg border border-[var(--sp-line)] bg-white px-ds-sm text-[13px] text-[var(--sp-dark)]"
           >
             <option value="">Choose a saved brand…</option>
             {brands.map((b) => (
@@ -179,7 +179,7 @@ export function PaletteEditor({ colors, locks, onChange }: Props) {
         </div>
       )}
 
-      <p aria-live="polite" className="min-h-[1em] font-caption text-caption text-[#A16C59]">
+      <p aria-live="polite" className="min-h-[1em] font-caption text-caption text-[var(--sp-mid)]">
         {note && (
           <span className="inline-flex items-center gap-ds-xs">
             <Check className="h-3 w-3" />

@@ -12,34 +12,34 @@ export function AnimationPanel({ preset, animation, onChange }: Props) {
   const set = <K extends keyof AnimationSettings>(k: K, v: AnimationSettings[K]) => onChange({ ...animation, [k]: v });
 
   return (
-    <section aria-labelledby="sp-motion-title" className="flex flex-col gap-ds-lg rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-lg">
+    <section aria-labelledby="sp-motion-title" className="flex flex-col gap-ds-lg rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)] p-ds-lg">
       <div className="flex flex-col gap-ds-xs">
-        <p className="font-caption text-caption uppercase tracking-[0.2em] text-[#A16C59]">Motion</p>
-        <h2 id="sp-motion-title" className="font-display text-[28px] font-semibold leading-none tracking-[-0.015em] text-[#522E21]">
+        <p className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--sp-mid)]">Motion</p>
+        <h2 id="sp-motion-title" className="font-display text-[28px] font-semibold leading-none tracking-[-0.015em] text-[var(--sp-dark)]">
           Animation
         </h2>
-        {!preset.animated && <p className="font-caption text-caption text-[#A16C59]">{preset.name} is a still preset. These settings are saved but won't play.</p>}
+        {!preset.animated && <p className="font-caption text-caption text-[var(--sp-mid)]">{preset.name} is a still preset. These settings are saved but won't play.</p>}
       </div>
 
       <fieldset disabled={!preset.animated} className="flex flex-col gap-ds-md disabled:opacity-50">
         <SliderRow id="sp-speed" label="Speed" hint="Slow and calm to fast and lively" value={animation.speed} min={0.1} max={3} step={0.05} unit="×" onChange={(v) => set("speed", v)} />
 
         <div className="flex flex-col gap-ds-xs">
-          <p className="font-label text-label text-[#522E21]">Motion direction</p>
-          <div role="radiogroup" aria-label="Motion direction" className="grid grid-cols-5 gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
-            <button type="button" role="radio" aria-checked={animation.direction === "left"} aria-label="Left" onClick={() => set("direction", "left")} className="flex justify-center rounded-md py-ds-sm text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+          <p className="font-label text-label text-[var(--sp-dark)]">Motion direction</p>
+          <div role="radiogroup" aria-label="Motion direction" className="grid grid-cols-5 gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
+            <button type="button" role="radio" aria-checked={animation.direction === "left"} aria-label="Left" onClick={() => set("direction", "left")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <button type="button" role="radio" aria-checked={animation.direction === "right"} aria-label="Right" onClick={() => set("direction", "right")} className="flex justify-center rounded-md py-ds-sm text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+            <button type="button" role="radio" aria-checked={animation.direction === "right"} aria-label="Right" onClick={() => set("direction", "right")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
               <ArrowRight className="h-4 w-4" />
             </button>
-            <button type="button" role="radio" aria-checked={animation.direction === "up"} aria-label="Up" onClick={() => set("direction", "up")} className="flex justify-center rounded-md py-ds-sm text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+            <button type="button" role="radio" aria-checked={animation.direction === "up"} aria-label="Up" onClick={() => set("direction", "up")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
               <ArrowUp className="h-4 w-4" />
             </button>
-            <button type="button" role="radio" aria-checked={animation.direction === "down"} aria-label="Down" onClick={() => set("direction", "down")} className="flex justify-center rounded-md py-ds-sm text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+            <button type="button" role="radio" aria-checked={animation.direction === "down"} aria-label="Down" onClick={() => set("direction", "down")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
               <ArrowDown className="h-4 w-4" />
             </button>
-            <button type="button" role="radio" aria-checked={animation.direction === "orbit"} aria-label="Orbit" onClick={() => set("direction", "orbit")} className="flex justify-center rounded-md py-ds-sm text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+            <button type="button" role="radio" aria-checked={animation.direction === "orbit"} aria-label="Orbit" onClick={() => set("direction", "orbit")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
               <RefreshCw className="h-4 w-4" />
             </button>
           </div>

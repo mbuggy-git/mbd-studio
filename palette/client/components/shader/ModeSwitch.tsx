@@ -36,14 +36,14 @@ const WEIGHTS = [
   { v: 900, label: "Black" },
 ];
 
-const TAB = "inline-flex items-center gap-ds-sm rounded-lg px-ds-lg py-ds-sm font-label text-[16px] text-[#522E21] transition-colors hover:bg-[#F6EBE5] aria-selected:bg-[#522E21] aria-selected:text-[#F6EBE5]";
-const CHIP = "rounded-full border border-[#DFC3B6] bg-white px-ds-md py-ds-xs font-label text-label text-[#522E21] hover:border-[#522E21] aria-checked:border-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]";
-const FIELD = "ds-input h-[38px] min-h-0 rounded-lg border-[#DFC3B6] bg-white py-0 text-[14px] text-[#522E21]";
-const PANEL = "flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-white p-ds-md";
+const TAB = "inline-flex items-center gap-ds-sm rounded-lg px-ds-lg py-ds-sm font-label text-[16px] text-[var(--sp-dark)] transition-colors hover:bg-[var(--sp-paper)] aria-selected:bg-[var(--sp-dark)] aria-selected:text-[var(--sp-paper)]";
+const CHIP = "rounded-full border border-[var(--sp-line)] bg-white px-ds-md py-ds-xs font-label text-label text-[var(--sp-dark)] hover:border-[var(--sp-dark)] aria-checked:border-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]";
+const FIELD = "ds-input h-[38px] min-h-0 rounded-lg border-[var(--sp-line)] bg-white py-0 text-[14px] text-[var(--sp-dark)]";
+const PANEL = "flex flex-col gap-ds-md rounded-xl border border-[var(--sp-line)] bg-white p-ds-md";
 
 function Label({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="font-label text-label text-[#522E21]">
+    <label htmlFor={htmlFor} className="font-label text-label text-[var(--sp-dark)]">
       {children}
     </label>
   );
@@ -54,7 +54,7 @@ function ColorField({ id, label, value, onChange }: { id: string; label: string;
     <div className="flex flex-col gap-ds-xs">
       <Label htmlFor={id}>{label}</Label>
       <div className="flex items-center gap-ds-xs">
-        <span className="relative h-[38px] w-[38px] shrink-0 overflow-hidden rounded-lg border border-[#DFC3B6]" style={{ backgroundColor: value }}>
+        <span className="relative h-[38px] w-[38px] shrink-0 overflow-hidden rounded-lg border border-[var(--sp-line)]" style={{ backgroundColor: value }}>
           <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label={`${label} picker`} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
         </span>
         <input
@@ -83,7 +83,7 @@ function TypePanel({ text, t, onText, onType }: { text: string; t: TypeSettings;
             rows={2}
             onChange={(e) => onText(e.target.value)}
             placeholder="Type a word or headline. Press Return for a new line."
-            className="ds-input min-h-[80px] resize-y rounded-lg border-[#DFC3B6] bg-white text-[#522E21]"
+            className="ds-input min-h-[80px] resize-y rounded-lg border-[var(--sp-line)] bg-white text-[var(--sp-dark)]"
           />
         </div>
         <div className="grid grid-cols-2 gap-ds-sm">
@@ -108,7 +108,7 @@ function TypePanel({ text, t, onText, onType }: { text: string; t: TypeSettings;
             </select>
           </div>
           <div className="col-span-2 flex items-end justify-between gap-ds-sm">
-            <div role="radiogroup" aria-label="Alignment" className="inline-flex gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
+            <div role="radiogroup" aria-label="Alignment" className="inline-flex gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
               {(
                 [
                   ["left", AlignLeft],
@@ -123,17 +123,17 @@ function TypePanel({ text, t, onText, onType }: { text: string; t: TypeSettings;
                   aria-checked={t.align === a}
                   aria-label={`Align ${a}`}
                   onClick={() => set("align", a)}
-                  className="rounded-md px-ds-sm py-ds-xs text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]"
+                  className="rounded-md px-ds-sm py-ds-xs text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]"
                 >
                   <Icon className="h-4 w-4" />
                 </button>
               ))}
             </div>
-            <div role="radiogroup" aria-label="Where the shader goes" className="inline-flex gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
-              <button type="button" role="radio" aria-checked={t.fill === "inside"} onClick={() => set("fill", "inside")} className="rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+            <div role="radiogroup" aria-label="Where the shader goes" className="inline-flex gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
+              <button type="button" role="radio" aria-checked={t.fill === "inside"} onClick={() => set("fill", "inside")} className="rounded-md px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
                 Inside text
               </button>
-              <button type="button" role="radio" aria-checked={t.fill === "behind"} onClick={() => set("fill", "behind")} className="rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+              <button type="button" role="radio" aria-checked={t.fill === "behind"} onClick={() => set("fill", "behind")} className="rounded-md px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
                 Behind text
               </button>
             </div>
@@ -192,16 +192,16 @@ function ImagePanel({ name, error, s, onImage, onImg, blend, onBlend }: { name: 
   return (
     <div className={PANEL}>
       <div className="flex flex-wrap items-center gap-ds-sm">
-        <label className="ds-button cursor-pointer rounded-lg bg-[#522E21] px-ds-md text-[#F6EBE5] focus-within:outline-2 focus-within:outline-[#522E21] hover:bg-[#3D2118]">
+        <label className="ds-button cursor-pointer rounded-lg bg-[var(--sp-dark)] px-ds-md text-[var(--sp-paper)] focus-within:outline-2 focus-within:outline-[var(--sp-dark)] hover:bg-[var(--sp-ink)]">
           <Upload className="h-4 w-4" />
           {name ? "Replace image" : "Upload image"}
           <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif" className="sr-only" onChange={(e) => onImage(e.target.files?.[0] ?? null)} />
         </label>
-        <p className="min-w-0 flex-1 truncate font-caption text-caption text-[#A16C59]" role={error ? "alert" : undefined}>
+        <p className="min-w-0 flex-1 truncate font-caption text-caption text-[var(--sp-mid)]" role={error ? "alert" : undefined}>
           {error ?? name ?? "PNG, JPEG, WebP or SVG. Transparent images keep their transparency. Your image stays in this browser."}
         </p>
         {name && (
-          <button type="button" onClick={() => onImage(null)} aria-label="Remove image" className="rounded-full p-ds-xs text-[#522E21] hover:bg-[#DFC3B6]">
+          <button type="button" onClick={() => onImage(null)} aria-label="Remove image" className="rounded-full p-ds-xs text-[var(--sp-dark)] hover:bg-[var(--sp-line)]">
             <X className="h-4 w-4" />
           </button>
         )}
@@ -209,7 +209,7 @@ function ImagePanel({ name, error, s, onImage, onImg, blend, onBlend }: { name: 
       {name && (
         <>
           <div className="flex flex-wrap items-end gap-ds-md">
-            <div role="radiogroup" aria-label="Fit" className="inline-flex gap-[2px] rounded-lg border border-[#DFC3B6] bg-white p-[2px]">
+            <div role="radiogroup" aria-label="Fit" className="inline-flex gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
               {(
                 [
                   ["cover", "Fill frame"],
@@ -217,7 +217,7 @@ function ImagePanel({ name, error, s, onImage, onImg, blend, onBlend }: { name: 
                   ["fill", "Stretch"],
                 ] as const
               ).map(([v, label]) => (
-                <button key={v} type="button" role="radio" aria-checked={s.fit === v} onClick={() => set("fit", v)} className="rounded-md px-ds-sm py-ds-xs font-label text-label text-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]">
+                <button key={v} type="button" role="radio" aria-checked={s.fit === v} onClick={() => set("fit", v)} className="rounded-md px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
                   {label}
                 </button>
               ))}
@@ -265,11 +265,11 @@ export function ModeSwitch({ mode, onModeChange, settings, onSettingsChange, ima
   return (
     <div className="flex flex-col gap-ds-sm">
       <div className="flex min-w-0 items-center gap-ds-md">
-        <button type="button" aria-expanded={open} aria-controls="sp-mode-body" aria-label={open ? "Hide mode settings" : "Show mode settings"} onClick={toggle} className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DFC3B6] bg-white text-[#522E21] hover:border-[#522E21]">
+        <button type="button" aria-expanded={open} aria-controls="sp-mode-body" aria-label={open ? "Hide mode settings" : "Show mode settings"} onClick={toggle} className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sp-line)] bg-white text-[var(--sp-dark)] hover:border-[var(--sp-dark)]">
           <ChevronDown className="h-4 w-4 transition-transform group-aria-[expanded=false]:-rotate-90" />
         </button>
         <div className="min-w-0 max-md:overflow-x-auto max-md:pb-[2px]">
-        <div role="tablist" aria-label="Creative mode" className="inline-flex shrink-0 gap-ds-xs rounded-xl border border-[#BD9281] bg-[#DFC3B6] p-ds-xs">
+        <div role="tablist" aria-label="Creative mode" className="inline-flex shrink-0 gap-ds-xs rounded-xl border border-[var(--sp-soft)] bg-[var(--sp-line)] p-ds-xs">
           <button type="button" role="tab" aria-selected={mode === "background"} onClick={() => onModeChange("background")} className={TAB}>
             <Square className="h-4 w-4" />
             Background
@@ -288,7 +288,7 @@ export function ModeSwitch({ mode, onModeChange, settings, onSettingsChange, ima
           </button>
         </div>
         </div>
-        {open && mode === "background" && <p className="min-w-0 flex-1 line-clamp-2 px-ds-xs font-caption text-caption text-[#A16C59]">A standalone background or texture — great for heroes, wallpapers and brand fields.</p>}
+        {open && mode === "background" && <p className="min-w-0 flex-1 line-clamp-2 px-ds-xs font-caption text-caption text-[var(--sp-mid)]">A standalone background or texture — great for heroes, wallpapers and brand fields.</p>}
       </div>
 
       {open && (

@@ -1,3 +1,19 @@
+:root {
+  /* Shader Palette's interface tones. The theme button overrides them on <html>. */
+  --sp-ink: #3D2118;
+  --sp-dark: #522E21;
+  --sp-mid: #A16C59;
+  --sp-soft: #BD9281;
+  --sp-line: #DFC3B6;
+  --sp-paper: #F6EBE5;
+  --sp-tint: #E9DCD5;
+  --sp-cream: #FBF6F3;
+  --sp-blush: #F1E2DA;
+  --sp-night: #2A1E19;
+  --sp-black: #1C1411;
+  --sp-accent: #E5A615;
+}
+
 /* Shader Palette — concept-preview motion only. Replace with engine time uniforms later. */
 @keyframes sp-drift-x {
   from { background-position: 0% 50%; }
@@ -23,10 +39,10 @@
 .sp-checker {
   background-color: #ffffff;
   background-image:
-    linear-gradient(45deg, #e9dcd5 25%, transparent 25%),
-    linear-gradient(-45deg, #e9dcd5 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e9dcd5 75%),
-    linear-gradient(-45deg, transparent 75%, #e9dcd5 75%);
+    linear-gradient(45deg, var(--sp-tint) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--sp-tint) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--sp-tint) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--sp-tint) 75%);
   background-size: 20px 20px;
   background-position: 0 0, 0 10px, 10px -10px, -10px 0;
 }

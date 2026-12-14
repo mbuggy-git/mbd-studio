@@ -17,10 +17,10 @@ type Props = {
   onSave: (name: string) => void;
 };
 
-const CARD = "flex flex-col gap-ds-sm rounded-lg border border-[#DFC3B6] bg-white p-ds-md";
-const CHIP = "rounded-full border border-[#DFC3B6] bg-white px-ds-sm py-[3px] font-label text-[13px] text-[#522E21] hover:border-[#522E21] aria-checked:border-[#522E21] aria-checked:bg-[#522E21] aria-checked:text-[#F6EBE5]";
-const PRIMARY = "ds-button h-[36px] min-h-0 rounded-lg bg-[#522E21] px-ds-md text-[14px] text-[#F6EBE5] hover:bg-[#3D2118]";
-const SECONDARY = "ds-button h-[36px] min-h-0 rounded-lg border border-[#DFC3B6] bg-white px-ds-md text-[14px] text-[#522E21] hover:border-[#522E21]";
+const CARD = "flex flex-col gap-ds-sm rounded-lg border border-[var(--sp-line)] bg-white p-ds-md";
+const CHIP = "rounded-full border border-[var(--sp-line)] bg-white px-ds-sm py-[3px] font-label text-[13px] text-[var(--sp-dark)] hover:border-[var(--sp-dark)] aria-checked:border-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]";
+const PRIMARY = "ds-button h-[36px] min-h-0 rounded-lg bg-[var(--sp-dark)] px-ds-md text-[14px] text-[var(--sp-paper)] hover:bg-[var(--sp-ink)]";
+const SECONDARY = "ds-button h-[36px] min-h-0 rounded-lg border border-[var(--sp-line)] bg-white px-ds-md text-[14px] text-[var(--sp-dark)] hover:border-[var(--sp-dark)]";
 
 export function ExportPanel({ workspace, name, image, onSave }: Props) {
   const [format, setFormat] = useState<CodeFormat>("html");
@@ -59,10 +59,10 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
   const boxes = useBoxOrder("export", ["export-code", "export-prompt", "export-media", "export-save"]);
 
   return (
-    <section aria-labelledby="sp-export-title" className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-lg">
+    <section aria-labelledby="sp-export-title" className="flex flex-col gap-ds-md rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)] p-ds-lg">
       <div className="flex flex-col gap-ds-xs">
-        <p className="font-caption text-caption uppercase tracking-[0.2em] text-[#A16C59]">Export &amp; integrate</p>
-        <h2 id="sp-export-title" className="font-display text-[28px] font-semibold leading-none tracking-[-0.015em] text-[#522E21]">
+        <p className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--sp-mid)]">Export &amp; integrate</p>
+        <h2 id="sp-export-title" className="font-display text-[28px] font-semibold leading-none tracking-[-0.015em] text-[var(--sp-dark)]">
           Take it with you
         </h2>
       </div>
@@ -75,8 +75,8 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
             </button>
           ))}
         </div>
-        <p className="font-caption text-caption text-[#A16C59]">{fmt.hint}</p>
-        <pre tabIndex={0} aria-label={`${fmt.label} code preview`} className="max-h-[220px] overflow-auto rounded-md bg-[#241915] p-ds-sm font-mono text-[11px] leading-[1.5] text-[#F6EBE5]">
+        <p className="font-caption text-caption text-[var(--sp-mid)]">{fmt.hint}</p>
+        <pre tabIndex={0} aria-label={`${fmt.label} code preview`} className="max-h-[220px] overflow-auto rounded-md bg-[var(--sp-night)] p-ds-sm font-mono text-[11px] leading-[1.5] text-[var(--sp-paper)]">
           <code>{code.length > 6000 ? `${code.slice(0, 6000)}\n\n… ${Math.round(code.length / 1000)} KB in all. Copy or download for the full code.` : code}</code>
         </pre>
         <div className="flex flex-wrap items-center gap-ds-xs">
@@ -90,9 +90,9 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
           </button>
         </div>
         {usesImage && (
-          <p className="font-caption text-caption text-[#A16C59]">{image ? "The download includes your image. Copied code points to your-image.jpg; swap in your image's address." : "Upload an image first, or point the code at your image's address."}</p>
+          <p className="font-caption text-caption text-[var(--sp-mid)]">{image ? "The download includes your image. Copied code points to your-image.jpg; swap in your image's address." : "Upload an image first, or point the code at your image's address."}</p>
         )}
-        {workspace.mode !== "background" && (format === "glsl") && <p className="font-caption text-caption text-[#A16C59]">The text, shape or image arrives as a texture; the other formats draw it for you.</p>}
+        {workspace.mode !== "background" && (format === "glsl") && <p className="font-caption text-caption text-[var(--sp-mid)]">The text, shape or image arrives as a texture; the other formats draw it for you.</p>}
       </Collapsible>
 
       <Collapsible id="export-prompt" order={boxes} title="Copy AI prompt" defaultOpen={false} className={CARD} bodyClassName="flex flex-col gap-ds-sm">
@@ -103,8 +103,8 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
             </button>
           ))}
         </div>
-        <p className="font-caption text-caption text-[#A16C59]">{PROMPT_TARGETS.find((t) => t.id === target)!.hint}</p>
-        <p tabIndex={0} aria-label="Prompt preview" className="max-h-[180px] overflow-y-auto whitespace-pre-wrap rounded-md border border-[#DFC3B6] bg-[#FBF6F3] p-ds-sm text-[13px] leading-relaxed text-[#522E21]">
+        <p className="font-caption text-caption text-[var(--sp-mid)]">{PROMPT_TARGETS.find((t) => t.id === target)!.hint}</p>
+        <p tabIndex={0} aria-label="Prompt preview" className="max-h-[180px] overflow-y-auto whitespace-pre-wrap rounded-md border border-[var(--sp-line)] bg-[var(--sp-cream)] p-ds-sm text-[13px] leading-relaxed text-[var(--sp-dark)]">
           {prompt}
         </p>
         <button type="button" onClick={() => copy("prompt", prompt)} className={`${PRIMARY} self-start`}>
@@ -117,18 +117,18 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
         <MediaExport workspace={workspace} name={name} image={image} />
       </Collapsible>
 
-      <Collapsible id="export-save" order={boxes} title="Save to Library" desktopTitle={false} className="flex flex-col gap-ds-xs rounded-lg border border-[#BD9281] bg-[#DFC3B6] p-ds-md" bodyClassName="flex flex-col gap-ds-xs">
-        <label htmlFor="sp-save-name" className="font-label text-label text-[#522E21] max-xl:sr-only">
+      <Collapsible id="export-save" order={boxes} title="Save to Library" desktopTitle={false} className="flex flex-col gap-ds-xs rounded-lg border border-[var(--sp-soft)] bg-[var(--sp-line)] p-ds-md" bodyClassName="flex flex-col gap-ds-xs">
+        <label htmlFor="sp-save-name" className="font-label text-label text-[var(--sp-dark)] max-xl:sr-only">
           Save to Library
         </label>
         <div className="flex gap-ds-sm">
-          <input id="sp-save-name" value={saveName} onChange={(e) => setSaveName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} placeholder="Name this shader" className="ds-input min-w-0 flex-1 rounded-lg border-[#F6EBE5] bg-white text-[#522E21]" />
+          <input id="sp-save-name" value={saveName} onChange={(e) => setSaveName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} placeholder="Name this shader" className="ds-input min-w-0 flex-1 rounded-lg border-[var(--sp-paper)] bg-white text-[var(--sp-dark)]" />
           <button type="button" onClick={save} className={PRIMARY + " h-auto"}>
             {saved ? <Check className="h-4 w-4" /> : <BookmarkPlus className="h-4 w-4" />}
             {saved ? "Saved" : "Save"}
           </button>
         </div>
-        <p className="font-caption text-caption text-[#522E21]">Keeps colors, controls, motion, aspect ratio and any uploaded image, in this browser.</p>
+        <p className="font-caption text-caption text-[var(--sp-dark)]">Keeps colors, controls, motion, aspect ratio and any uploaded image, in this browser.</p>
       </Collapsible>
     </section>
   );

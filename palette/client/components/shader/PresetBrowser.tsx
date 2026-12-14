@@ -54,15 +54,15 @@ export function PresetBrowser({ category, onCategoryChange, selectedId, onSelect
   };
 
   return (
-    <section aria-labelledby="sp-presets-title" className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-lg">
+    <section aria-labelledby="sp-presets-title" className="flex flex-col gap-ds-md rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)] p-ds-lg">
       <div className="flex flex-wrap items-center justify-between gap-ds-md">
         <button type="button" aria-expanded={open} aria-controls="sp-presets-body" onClick={() => setOpen((v) => !v)} className="group flex min-w-0 items-center gap-ds-md text-left">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DFC3B6] bg-white text-[#522E21] group-hover:border-[#522E21]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sp-line)] bg-white text-[var(--sp-dark)] group-hover:border-[var(--sp-dark)]">
             <ChevronDown className="h-4 w-4 transition-transform group-aria-[expanded=false]:-rotate-90" />
           </span>
           <span className="flex min-w-0 flex-col gap-[2px]">
-            <span className="font-caption text-caption uppercase tracking-[0.2em] text-[#A16C59]">Discover</span>
-            <span id="sp-presets-title" className="font-display text-[28px] font-semibold leading-none tracking-[-0.015em] text-[#522E21]">
+            <span className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--sp-mid)]">Discover</span>
+            <span id="sp-presets-title" className="font-display text-[28px] font-semibold leading-none tracking-[-0.015em] text-[var(--sp-dark)]">
               Shader presets
             </span>
           </span>
@@ -70,18 +70,18 @@ export function PresetBrowser({ category, onCategoryChange, selectedId, onSelect
 
         {open ? (
           <div className="flex items-center gap-ds-sm">
-            <p className="font-caption text-caption text-[#A16C59]">{blurb}</p>
-            <button type="button" onClick={() => page(-1)} disabled={edges.start} aria-label="Previous presets" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DFC3B6] bg-white text-[#522E21] hover:border-[#522E21] disabled:cursor-not-allowed disabled:opacity-40">
+            <p className="font-caption text-caption text-[var(--sp-mid)]">{blurb}</p>
+            <button type="button" onClick={() => page(-1)} disabled={edges.start} aria-label="Previous presets" className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--sp-line)] bg-white text-[var(--sp-dark)] hover:border-[var(--sp-dark)] disabled:cursor-not-allowed disabled:opacity-40">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => page(1)} disabled={edges.end} aria-label="Next presets" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DFC3B6] bg-white text-[#522E21] hover:border-[#522E21] disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" onClick={() => page(1)} disabled={edges.end} aria-label="Next presets" className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--sp-line)] bg-white text-[var(--sp-dark)] hover:border-[var(--sp-dark)] disabled:cursor-not-allowed disabled:opacity-40">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-ds-sm rounded-full border border-[#DFC3B6] bg-white py-[3px] pl-[3px] pr-ds-md">
+          <div className="flex items-center gap-ds-sm rounded-full border border-[var(--sp-line)] bg-white py-[3px] pl-[3px] pr-ds-md">
             <Thumb preset={selected} className="h-7 w-7 rounded-full" />
-            <p className="font-label text-label text-[#522E21]">{selected.name}</p>
+            <p className="font-label text-label text-[var(--sp-dark)]">{selected.name}</p>
           </div>
         )}
       </div>
@@ -93,7 +93,7 @@ export function PresetBrowser({ category, onCategoryChange, selectedId, onSelect
               type="button"
               aria-pressed={category === "all"}
               onClick={() => onCategoryChange("all")}
-              className="rounded-full border border-[#DFC3B6] bg-white px-ds-md py-ds-xs font-label text-label text-[#522E21] hover:border-[#522E21] aria-pressed:border-[#522E21] aria-pressed:bg-[#522E21] aria-pressed:text-[#F6EBE5]"
+              className="rounded-full border border-[var(--sp-line)] bg-white px-ds-md py-ds-xs font-label text-label text-[var(--sp-dark)] hover:border-[var(--sp-dark)] aria-pressed:border-[var(--sp-dark)] aria-pressed:bg-[var(--sp-dark)] aria-pressed:text-[var(--sp-paper)]"
             >
               All
             </button>
@@ -104,7 +104,7 @@ export function PresetBrowser({ category, onCategoryChange, selectedId, onSelect
                 type="button"
                 aria-pressed={category === c.id}
                 onClick={() => onCategoryChange(c.id)}
-                className="rounded-full border border-[#DFC3B6] bg-white px-ds-md py-ds-xs font-label text-label text-[#522E21] hover:border-[#522E21] aria-pressed:border-[#522E21] aria-pressed:bg-[#522E21] aria-pressed:text-[#F6EBE5]"
+                className="rounded-full border border-[var(--sp-line)] bg-white px-ds-md py-ds-xs font-label text-label text-[var(--sp-dark)] hover:border-[var(--sp-dark)] aria-pressed:border-[var(--sp-dark)] aria-pressed:bg-[var(--sp-dark)] aria-pressed:text-[var(--sp-paper)]"
               >
                 {c.label}
               </button>
@@ -118,9 +118,9 @@ export function PresetBrowser({ category, onCategoryChange, selectedId, onSelect
                   type="button"
                   aria-pressed={selectedId === preset.id}
                   onClick={() => onSelect(preset.id)}
-                  className="group flex h-full w-full flex-col overflow-hidden rounded-lg border-2 border-transparent bg-white text-left transition-colors hover:border-[#BD9281] aria-pressed:border-[#522E21]"
+                  className="group flex h-full w-full flex-col overflow-hidden rounded-lg border-2 border-transparent bg-white text-left transition-colors hover:border-[var(--sp-soft)] aria-pressed:border-[var(--sp-dark)]"
                 >
-                  <Thumb preset={preset} className="aspect-[4/3] w-full bg-[#DFC3B6]">
+                  <Thumb preset={preset} className="aspect-[4/3] w-full bg-[var(--sp-line)]">
                     {preset.animated && (
                       <span className="absolute right-ds-xs top-ds-xs inline-flex items-center gap-[2px] rounded-full bg-black/40 px-[6px] py-[2px] font-caption text-[10px] text-white backdrop-blur">
                         <Play className="h-2.5 w-2.5" />
@@ -129,8 +129,8 @@ export function PresetBrowser({ category, onCategoryChange, selectedId, onSelect
                     )}
                   </Thumb>
                   <span className="flex flex-col gap-[2px] px-ds-sm py-ds-sm">
-                    <span className="font-label text-label font-medium text-[#522E21]">{preset.name}</span>
-                    <span className="font-caption text-[11px] leading-tight text-[#A16C59]">{preset.blurb}</span>
+                    <span className="font-label text-label font-medium text-[var(--sp-dark)]">{preset.name}</span>
+                    <span className="font-caption text-[11px] leading-tight text-[var(--sp-mid)]">{preset.blurb}</span>
                   </span>
                 </button>
               </li>

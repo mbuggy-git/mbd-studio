@@ -1,6 +1,7 @@
 import { BookmarkPlus, Eraser, Sparkles } from "lucide-react";
 import { PaletteHeader } from "../PaletteHeader";
 import { ACCENT } from "../../lib/accents";
+import { ThemeButton } from "./ThemeButton";
 
 type Props = {
   onSurprise: () => void;
@@ -12,18 +13,19 @@ export function ShaderHeader({ onSurprise, onSave, onClearAll }: Props) {
   return (
     <PaletteHeader
       current="shader"
+      menuStart={<ThemeButton />}
       eyebrow="A shader playground for visual designers"
       title={
         <>
-          Shader <em className="text-[#F6EBE5]">Palette</em>
+          Shader <em className="text-[var(--sp-paper)]">Palette</em>
         </>
       }
       tagline="Explore. Customize. Create."
       intro="Pick a preset, choose where it lives — a background, an image, your type or a shape — then tune colors and movement until it feels right. Save your favorites to the Library."
-      colors={{ rule: "border-[#BD9281] [--ring:#fff]", eyebrow: "text-[#F6EBE5]", title: "text-[#522E21]", tagline: "text-[#F6EBE5]", intro: "text-white" }}
+      colors={{ rule: "border-[var(--sp-soft)] [--ring:#fff]", eyebrow: "text-[var(--sp-paper)]", title: "text-[var(--sp-dark)]", tagline: "text-[var(--sp-paper)]", intro: "text-white" }}
     >
       <div className="flex flex-wrap items-center gap-ds-sm">
-        <button type="button" onClick={onSave} className="ds-button h-[42px] rounded-lg border border-[#DFC3B6] bg-[#F6EBE5] px-ds-md text-[#522E21] hover:border-[#522E21]">
+        <button type="button" onClick={onSave} className="ds-button h-[42px] rounded-lg border border-[var(--sp-line)] bg-[var(--sp-paper)] px-ds-md text-[var(--sp-dark)] hover:border-[var(--sp-dark)]">
           <BookmarkPlus className="h-4 w-4" />
           Save to Library
         </button>
@@ -35,7 +37,7 @@ export function ShaderHeader({ onSurprise, onSave, onClearAll }: Props) {
           type="button"
           onClick={onClearAll}
           title="Start over: default preset, settings, motion and preview. Your Library is kept."
-          className="ds-button h-[42px] rounded-lg border border-[#F6EBE5] bg-transparent px-ds-md text-[#F6EBE5] hover:bg-[#F6EBE5] hover:text-[#522E21]"
+          className="ds-button h-[42px] rounded-lg border border-[var(--sp-paper)] bg-transparent px-ds-md text-[var(--sp-paper)] hover:bg-[var(--sp-paper)] hover:text-[var(--sp-dark)]"
         >
           <Eraser className="h-4 w-4" />
           Clear all

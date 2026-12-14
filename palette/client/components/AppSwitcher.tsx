@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { checkAccess, getTrial } from "../lib/access";
@@ -61,9 +61,10 @@ function AppPill({ app }: { app: App }) {
 }
 
 /** Menu at the top left of every tool: pills to the other tools. The app you're in isn't listed. */
-export function AppSwitcher({ current }: { current: AppView }) {
+export function AppSwitcher({ current, start }: { current: AppView; start?: ReactNode }) {
   return (
     <nav aria-label="Switch tool" className="flex flex-wrap items-center gap-ds-sm">
+      {start}
       {APPS.filter((a) => a.id !== current).map((a) => (
         <AppPill key={a.id} app={a} />
       ))}

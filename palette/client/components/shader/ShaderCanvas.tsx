@@ -203,7 +203,7 @@ export function ShaderCanvas({ preset, params, animation, animate, playing, tran
     <div className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative "}${className}`} style={style}>
       <canvas ref={canvasRef} data-shader-canvas="" className="block h-full w-full" aria-hidden="true" />
       {error && (
-        <div role="alert" className="absolute inset-0 flex items-center justify-center bg-[#2a1e19] p-ds-lg text-center font-caption text-caption text-[#F6EBE5]">
+        <div role="alert" className="absolute inset-0 flex items-center justify-center bg-[var(--sp-night)] p-ds-lg text-center font-caption text-caption text-[var(--sp-paper)]">
           {error}
         </div>
       )}
