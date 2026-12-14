@@ -239,8 +239,8 @@ export default function ShaderPalette() {
         </div>
 
         {view === "studio" ? (
-          <div className="mt-ds-lg grid grid-cols-1 items-start gap-ds-lg xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
-            <div className="flex min-w-0 flex-col gap-ds-lg">
+          <div className="mt-ds-lg grid grid-cols-1 items-start gap-ds-lg [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
+            <div className="flex min-w-0 flex-col gap-ds-lg max-xl:contents">
               <PresetBrowser category={category} onCategoryChange={setCategory} selectedId={workspace.presetId} onSelect={selectPreset} />
               <ModeSwitch
                 mode={workspace.mode}

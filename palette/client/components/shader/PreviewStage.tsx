@@ -6,6 +6,7 @@ import { ShaderCanvas, type Surface } from "./ShaderCanvas";
 import type { LoadedImage } from "../../lib/shader/engine/mask";
 import { surfaceFor } from "../../lib/shader/engine/surface";
 import { loopDuration as loopLength } from "../../lib/shader/engine/uniforms";
+import { Collapsible, useStacked } from "./ui";
 
 type Props = {
   workspace: Workspace;
@@ -43,6 +44,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
   const shellRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
+  const stacked = useStacked();
   const [fullscreen, setFullscreen] = useState(false);
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
   const [surround, setSurround] = useState<Surround>("studio");
@@ -69,9 +71,15 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
   const set = (patch: Partial<PreviewSettings>) => onPreviewChange({ ...preview, ...patch });
 
   // Stage height follows the chosen ratio so wide formats don't float in empty space.
-  const availW = Math.max(0, stage.w - PAD * 2);
-  const stageH = fullscreen ? stage.h : Math.round(Math.min(880, Math.max(480, availW / ratio + PAD * 2)));
-  const availH = Math.max(0, stageH - PAD * 2);
+  const pad = stacked && !fullscreen ? 6 : PAD;
+  const availW = Math.max(0, stage.w - pad * 2);
+  // Pinned on tablet and phone: a shorter stage so the settings below stay in view.
+  const stageH = fullscreen
+    ? stage.h
+    : stacked
+      ? Math.round(Math.min(window.innerHeight * 0.5, Math.max(160, availW / ratio + pad * 2)))
+      : Math.round(Math.min(880, Math.max(480, availW / ratio + PAD * 2)));
+  const availH = Math.max(0, stageH - pad * 2);
   let boxW = availW;
   let boxH = boxW / ratio;
   if (boxH > availH) {
@@ -138,11 +146,11 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
     <div
       ref={shellRef}
       data-fs={fullscreen}
-      className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-md data-[fs=true]:h-screen data-[fs=true]:rounded-none data-[fs=true]:border-0 data-[fs=true]:p-ds-lg"
+      className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-md max-xl:sticky max-xl:top-ds-sm max-xl:z-30 max-xl:gap-ds-sm max-xl:p-ds-sm max-xl:shadow-[0_12px_32px_-12px_rgba(60,30,20,0.45)] data-[fs=true]:static data-[fs=true]:h-screen data-[fs=true]:rounded-none data-[fs=true]:border-0 data-[fs=true]:p-ds-lg"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-ds-md px-ds-xs">
-        <div className="flex min-w-0 items-center gap-ds-md">
+      <div className="flex flex-wrap items-center justify-between gap-ds-md px-ds-xs max-xl:justify-end">
+        <div className="flex min-w-0 items-center gap-ds-md max-xl:hidden">
           <div className="flex -space-x-1.5" aria-hidden="true">
             {params.colors.map((c, i) => (
               <span key={i} data-index={i} className="h-6 w-6 rounded-full border-2 border-[#F6EBE5]" style={{ backgroundColor: c }} />
@@ -171,7 +179,8 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
             className="ds-button select-none rounded-lg border border-[#DFC3B6] bg-white px-ds-md text-[#522E21] hover:border-[#522E21] aria-pressed:border-[#522E21] aria-pressed:bg-[#522E21] aria-pressed:text-[#F6EBE5]"
           >
             <Eye className="h-4 w-4" />
-            Hold to compare
+            <span className="max-sm:hidden">Hold to compare</span>
+            <span className="sm:hidden">Compare</span>
           </button>
           <button type="button" onClick={toggleFullscreen} className="ds-button rounded-lg border border-[#DFC3B6] bg-white px-ds-md text-[#522E21] hover:border-[#522E21]">
             {fullscreen ? <Minimize className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
@@ -280,7 +289,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
       </div>
 
       {/* Toolbar */}
-      <div className="grid grid-cols-1 gap-ds-md 2xl:grid-cols-[auto_1fr_auto]">
+      <Collapsible id="preview-options" title="Preview options" defaultOpen={false} desktopTitle={false} className="max-xl:px-ds-xs" bodyClassName="grid grid-cols-1 gap-ds-md 2xl:grid-cols-[auto_1fr_auto] max-xl:mt-ds-sm">
         <div className="flex flex-col gap-ds-xs">
           <p className="font-caption text-caption uppercase tracking-[0.16em] text-[#A16C59]">Playback</p>
           <div className="flex items-center gap-ds-sm">
@@ -422,9 +431,9 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
             </select>
           </div>
         </div>
-      </div>
+      </Collapsible>
 
-      <p className="inline-flex items-center gap-ds-xs px-ds-xs font-caption text-caption text-[#A16C59]">
+      <p className="inline-flex items-center gap-ds-xs px-ds-xs font-caption text-caption text-[#A16C59] max-xl:hidden">
         <Keyboard className="h-3.5 w-3.5" />
         Space to play or pause · F for full screen · hold Compare to see the original preset
       </p>

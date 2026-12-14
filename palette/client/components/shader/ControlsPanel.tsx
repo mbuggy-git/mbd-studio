@@ -3,7 +3,7 @@ import { defaultParams } from "../../lib/shader/params";
 import { PaletteEditor } from "./PaletteEditor";
 import { CONTROL_LABELS, categoryLabel, controlsFor } from "../../lib/shader/presets";
 import type { AdvancedParams, ShaderParams, ShaderPreset } from "../../lib/shader/types";
-import { SliderRow } from "./ui";
+import { Collapsible, SliderRow, useBoxOrder } from "./ui";
 import { ACCENT } from "../../lib/accents";
 
 type Props = {
@@ -30,6 +30,8 @@ export function ControlsPanel({ preset, params, onChange, onReset, onSurprise, o
     onChange({ ...params, locks: { ...locks, params: locks.params.includes(id) ? locks.params.filter((x) => x !== id) : [...locks.params, id] } });
   const setAdv = <K extends keyof AdvancedParams,>(key: K, value: AdvancedParams[K]) => onChange({ ...params, advanced: { ...params.advanced, [key]: value } });
 
+  const boxes = useBoxOrder("customize", ["customize-colors", "customize-adjust"]);
+
   return (
     <section aria-labelledby="sp-customize-title" className="flex flex-col gap-ds-lg rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-lg">
       <div className="flex flex-col gap-ds-xs">
@@ -37,7 +39,7 @@ export function ControlsPanel({ preset, params, onChange, onReset, onSurprise, o
         <h2 id="sp-customize-title" className="font-display text-[28px] font-semibold leading-none tracking-[-0.015em] text-[#522E21]">
           {preset.name}
         </h2>
-        <p className="text-body text-[#522E21]">{preset.blurb}</p>
+        <p className="text-body text-[#522E21] max-xl:hidden">{preset.blurb}</p>
       </div>
 
       <div className="flex gap-ds-sm">
@@ -69,9 +71,12 @@ export function ControlsPanel({ preset, params, onChange, onReset, onSurprise, o
       </div>
 
       {controls.includes("palette") && (
-        <PaletteEditor colors={params.colors} locks={locks.colors} onChange={(colors, colorLocks) => onChange({ ...params, colors, locks: { ...locks, colors: colorLocks } })} />
+        <Collapsible id="customize-colors" order={boxes} title="Color palette" meta={`${params.colors.length} of 6`} desktopTitle={false} className="max-xl:flex max-xl:flex-col max-xl:gap-ds-md max-xl:rounded-lg max-xl:border max-xl:border-[#DFC3B6] max-xl:bg-white max-xl:p-ds-md">
+          <PaletteEditor colors={params.colors} locks={locks.colors} onChange={(colors, colorLocks) => onChange({ ...params, colors, locks: { ...locks, colors: colorLocks } })} />
+        </Collapsible>
       )}
 
+      <Collapsible id="customize-adjust" order={boxes} title="Adjustments" desktopTitle={false} className="max-xl:flex max-xl:flex-col max-xl:gap-ds-md max-xl:rounded-lg max-xl:border max-xl:border-[#DFC3B6] max-xl:bg-white max-xl:p-ds-md" bodyClassName="flex flex-col gap-ds-lg">
       <div className="flex flex-col gap-ds-md">
         {sliders.map((id, index) => {
           const meta = CONTROL_LABELS[id];
@@ -113,8 +118,9 @@ export function ControlsPanel({ preset, params, onChange, onReset, onSurprise, o
           </button>
         </div>
       }
+      </Collapsible>
 
-      <details className="group rounded-lg border border-dashed border-[#BD9281] bg-white/50 px-ds-md py-ds-sm">
+      <details style={{ order: 99 }} className="group rounded-lg border border-dashed border-[#BD9281] bg-white/50 px-ds-md py-ds-sm">
         <summary className="cursor-pointer list-none font-label text-label text-[#522E21]">
           Advanced settings <span className="font-caption text-caption text-[#A16C59]">· for developers</span>
         </summary>

@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Lock, RotateCcw, Unlock } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, GripVertical, Lock, RotateCcw, Unlock } from "lucide-react";
 
 /** Small shared primitives for Shader Palette panels (terracotta interface palette). */
 
@@ -71,7 +71,7 @@ export function SliderRow({ id, label, hint, value, min, max, step, unit = "", o
         onChange={(e) => onChange(Number(e.target.value))}
         className="h-2 w-full cursor-pointer accent-[#522E21]"
       />
-      {hint && <p className="font-caption text-caption text-[#A16C59]">{hint}</p>}
+      {hint && <p className="font-caption text-caption text-[#A16C59] max-xl:hidden">{hint}</p>}
     </div>
   );
 }
@@ -102,5 +102,157 @@ export function ToggleRow({ id, label, hint, checked, disabled, onChange, extra 
         />
       </button>
     </div>
+  );
+}
+
+/** True below the desktop layout (tablet and phone), where the settings stack under the preview. */
+const STACKED = "(max-width: 1279.98px)";
+export function useStacked() {
+  const [stacked, setStacked] = useState(() => typeof window !== "undefined" && window.matchMedia(STACKED).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(STACKED);
+    const on = () => setStacked(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return stacked;
+}
+
+const OPEN_KEY = "shader-palette:open-boxes";
+const readOpen = (): Record<string, boolean> => {
+  try {
+    return JSON.parse(localStorage.getItem(OPEN_KEY) || "{}");
+  } catch {
+    return {};
+  }
+};
+
+/**
+ * A settings box that collapses on tablet and phone. On desktop it is always open
+ * and shows its title only when desktopTitle is set. Open and closed boxes are
+ * remembered in this browser.
+ */
+export function Collapsible({ id, title, meta, defaultOpen = true, desktopTitle = true, className = "", bodyClassName = "", order, children }: { id: string; title: ReactNode; meta?: ReactNode; defaultOpen?: boolean; desktopTitle?: boolean; className?: string; bodyClassName?: string; order?: BoxOrder; children: ReactNode }) {
+  const stacked = useStacked();
+  const [open, setOpen] = useState(() => readOpen()[id] ?? defaultOpen);
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    try {
+      localStorage.setItem(OPEN_KEY, JSON.stringify({ ...readOpen(), [id]: next }));
+    } catch {
+      /* private mode: just don't remember */
+    }
+  };
+  const shown = !stacked || open;
+  const movable = stacked && order;
+  return (
+    <div className={`${className} ${movable && order.dragging === id ? "opacity-60 ring-2 ring-[#522E21]" : ""}`} data-box={movable ? id : undefined} data-box-group={movable ? order.group : undefined} style={movable ? { order: order.position(id) } : undefined}>
+      {stacked ? (
+        <div className="flex items-center gap-ds-xs">
+        {movable && <MoveHandle id={id} order={order} label={typeof title === "string" ? title : id} />}
+        <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={toggle} className="-mx-ds-xs -my-[2px] flex flex-1 items-center justify-between gap-ds-sm rounded-md px-ds-xs py-[2px] text-left hover:bg-[#F6EBE5]">
+          <span className="flex items-baseline gap-ds-sm font-label text-label text-[#522E21]">
+            {title}
+            {meta && <span className="font-caption text-caption text-[#A16C59]">{meta}</span>}
+          </span>
+          <ChevronDown aria-hidden="true" strokeWidth={2.25} className={`h-5 w-5 shrink-0 text-[#A16C59] transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+        </div>
+      ) : (
+        desktopTitle && <p className="font-label text-label text-[#522E21]">{title}</p>
+      )}
+      <div id={`${id}-body`} hidden={!shown} className={bodyClassName}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const ORDER_KEY = "shader-palette:box-order";
+const readOrder = (): Record<string, string[]> => {
+  try {
+    return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}");
+  } catch {
+    return {};
+  }
+};
+
+export type BoxOrder = {
+  group: string;
+  position: (id: string) => number;
+  moveTo: (id: string, target: string) => void;
+  step: (id: string, dir: -1 | 1) => void;
+  dragging: string | null;
+  setDragging: (id: string | null) => void;
+};
+
+/** The order of a panel's settings boxes on tablet and phone, remembered in this browser. */
+export function useBoxOrder(group: string, ids: string[]): BoxOrder {
+  const [order, setOrder] = useState<string[]>(() => {
+    const saved = (readOrder()[group] || []).filter((x) => ids.includes(x));
+    return [...saved, ...ids.filter((x) => !saved.includes(x))];
+  });
+  const [dragging, setDragging] = useState<string | null>(null);
+  const save = (next: string[]) => {
+    setOrder(next);
+    try {
+      localStorage.setItem(ORDER_KEY, JSON.stringify({ ...readOrder(), [group]: next }));
+    } catch {
+      /* private mode */
+    }
+  };
+  return {
+    group,
+    dragging,
+    setDragging,
+    position: (id) => order.indexOf(id) + 1,
+    moveTo: (id, target) => {
+      if (id === target) return;
+      const next = order.filter((x) => x !== id);
+      const at = next.indexOf(target) + (order.indexOf(id) < order.indexOf(target) ? 1 : 0);
+      next.splice(at, 0, id);
+      save(next);
+    },
+    step: (id, dir) => {
+      const i = order.indexOf(id);
+      const j = i + dir;
+      if (j < 0 || j >= order.length) return;
+      const next = [...order];
+      [next[i], next[j]] = [next[j], next[i]];
+      save(next);
+    },
+  };
+}
+
+/** Drag to move a box above or below the others; arrow keys do the same. */
+function MoveHandle({ id, order, label }: { id: string; order: BoxOrder; label: string }) {
+  const over = (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>(`[data-box-group="${order.group}"]`);
+    const target = el?.dataset.box;
+    if (target && target !== id) order.moveTo(id, target);
+  };
+  return (
+    <button
+      type="button"
+      aria-label={`Move ${label}. Drag, or use the up and down arrow keys.`}
+      title="Drag to move"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        order.setDragging(id);
+      }}
+      onPointerMove={(e) => order.dragging === id && over(e.clientX, e.clientY)}
+      onPointerUp={() => order.setDragging(null)}
+      onPointerCancel={() => order.setDragging(null)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          order.step(id, e.key === "ArrowUp" ? -1 : 1);
+        }
+      }}
+      className="-ml-ds-xs flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-[#BD9281] hover:bg-[#F6EBE5] hover:text-[#522E21] active:cursor-grabbing"
+    >
+      <GripVertical className="h-4 w-4" />
+    </button>
   );
 }

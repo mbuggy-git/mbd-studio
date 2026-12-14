@@ -248,7 +248,7 @@ export function ModeSwitch({ mode, onModeChange, settings, onSettingsChange, ima
   const patch = (p: Partial<ModeSettings>) => onSettingsChange({ ...settings, ...p });
   return (
     <div className="flex flex-col gap-ds-sm">
-      <div className="flex items-center gap-ds-md">
+      <div className="flex min-w-0 items-center gap-ds-md max-md:overflow-x-auto max-md:pb-[2px]">
         <div role="tablist" aria-label="Creative mode" className="inline-flex shrink-0 gap-ds-xs rounded-xl border border-[#BD9281] bg-[#DFC3B6] p-ds-xs">
           <button type="button" role="tab" aria-selected={mode === "background"} onClick={() => onModeChange("background")} className={TAB}>
             <Square className="h-4 w-4" />

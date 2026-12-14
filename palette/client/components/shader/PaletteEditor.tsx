@@ -58,7 +58,7 @@ export function PaletteEditor({ colors, locks, onChange }: Props) {
 
   return (
     <fieldset className="flex flex-col gap-ds-sm">
-      <legend className="mb-ds-sm flex w-full items-baseline justify-between font-label text-label text-[#522E21]">
+      <legend className="mb-ds-sm flex w-full items-baseline justify-between font-label text-label text-[#522E21] max-xl:sr-only">
         Color palette
         <span className="font-caption text-caption text-[#A16C59]">
           {colors.length} of {MAX}

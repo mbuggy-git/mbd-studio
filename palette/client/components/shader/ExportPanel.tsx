@@ -7,6 +7,7 @@ import { downloadText } from "../../lib/shader/library";
 import type { LoadedImage } from "../../lib/shader/engine/mask";
 import type { Workspace } from "../../lib/shader/types";
 import { MediaExport } from "./MediaExport";
+import { Collapsible, useBoxOrder } from "./ui";
 
 type Props = {
   workspace: Workspace;
@@ -55,6 +56,8 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
     window.setTimeout(() => setSaved(false), 1800);
   };
 
+  const boxes = useBoxOrder("export", ["export-code", "export-prompt", "export-media", "export-save"]);
+
   return (
     <section aria-labelledby="sp-export-title" className="flex flex-col gap-ds-md rounded-xl border border-[#DFC3B6] bg-[#F6EBE5] p-ds-lg">
       <div className="flex flex-col gap-ds-xs">
@@ -64,8 +67,7 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
         </h2>
       </div>
 
-      <div className={CARD}>
-        <p className="font-label text-label text-[#522E21]">Copy code</p>
+      <Collapsible id="export-code" order={boxes} title="Copy code" defaultOpen={false} className={CARD} bodyClassName="flex flex-col gap-ds-sm">
         <div role="radiogroup" aria-label="Code format" className="flex flex-wrap gap-[6px]">
           {CODE_FORMATS.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={format === f.id} onClick={() => setFormat(f.id)} className={CHIP}>
@@ -91,10 +93,9 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
           <p className="font-caption text-caption text-[#A16C59]">{image ? "The download includes your image. Copied code points to your-image.jpg; swap in your image's address." : "Upload an image first, or point the code at your image's address."}</p>
         )}
         {workspace.mode !== "background" && (format === "glsl") && <p className="font-caption text-caption text-[#A16C59]">The text, shape or image arrives as a texture; the other formats draw it for you.</p>}
-      </div>
+      </Collapsible>
 
-      <div className={CARD}>
-        <p className="font-label text-label text-[#522E21]">Copy AI prompt</p>
+      <Collapsible id="export-prompt" order={boxes} title="Copy AI prompt" defaultOpen={false} className={CARD} bodyClassName="flex flex-col gap-ds-sm">
         <div role="radiogroup" aria-label="Prompt for" className="flex flex-wrap gap-[6px]">
           {PROMPT_TARGETS.map((t) => (
             <button key={t.id} type="button" role="radio" aria-checked={target === t.id} onClick={() => setTarget(t.id)} className={CHIP}>
@@ -110,15 +111,14 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
           {copied === "prompt" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied === "prompt" ? "Copied" : "Copy prompt"}
         </button>
-      </div>
+      </Collapsible>
 
-      <div className={CARD}>
-        <p className="font-label text-label text-[#522E21]">Images &amp; video</p>
+      <Collapsible id="export-media" order={boxes} title="Images & video" className={CARD} bodyClassName="flex flex-col gap-ds-sm">
         <MediaExport workspace={workspace} name={name} image={image} />
-      </div>
+      </Collapsible>
 
-      <div className="flex flex-col gap-ds-xs rounded-lg border border-[#BD9281] bg-[#DFC3B6] p-ds-md">
-        <label htmlFor="sp-save-name" className="font-label text-label text-[#522E21]">
+      <Collapsible id="export-save" order={boxes} title="Save to Library" desktopTitle={false} className="flex flex-col gap-ds-xs rounded-lg border border-[#BD9281] bg-[#DFC3B6] p-ds-md" bodyClassName="flex flex-col gap-ds-xs">
+        <label htmlFor="sp-save-name" className="font-label text-label text-[#522E21] max-xl:sr-only">
           Save to Library
         </label>
         <div className="flex gap-ds-sm">
@@ -129,7 +129,7 @@ export function ExportPanel({ workspace, name, image, onSave }: Props) {
           </button>
         </div>
         <p className="font-caption text-caption text-[#522E21]">Keeps colors, controls, motion, aspect ratio and any uploaded image, in this browser.</p>
-      </div>
+      </Collapsible>
     </section>
   );
 }
