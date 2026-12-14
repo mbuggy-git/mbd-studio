@@ -30,7 +30,7 @@ const ASPECTS: { id: AspectId; w: number; h: number }[] = [
 const MODE_LABEL: Record<Workspace["mode"], string> = { background: "Background", image: "Image", typography: "Typography", shape: "Shape" };
 
 
-const PAD = 40;
+const PAD = 24;
 
 const isTyping = (t: EventTarget | null) => {
   const el = t as HTMLElement | null;
@@ -289,7 +289,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
       </div>
 
       {/* Toolbar */}
-      <Collapsible id="preview-options" title="Preview options" defaultOpen={false} desktopTitle={false} className="max-xl:px-ds-xs" bodyClassName="grid grid-cols-1 gap-ds-md 2xl:grid-cols-[auto_1fr_auto] max-xl:mt-ds-sm">
+      <Collapsible id="preview-options" title="Preview options" defaultOpen={false} alwaysCollapsible className="px-ds-xs" bodyClassName="grid grid-cols-1 gap-ds-md mt-ds-sm xl:flex xl:flex-wrap xl:items-start xl:gap-x-ds-lg xl:gap-y-ds-md xl:[&>*:nth-child(2)]:order-last">
         <div className="flex flex-col gap-ds-xs">
           <p className="font-caption text-caption uppercase tracking-[0.16em] text-[var(--sp-mid)]">Playback</p>
           <div className="flex items-center gap-ds-sm">
@@ -431,12 +431,13 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
             </select>
           </div>
         </div>
+
+        <p className="inline-flex basis-full items-center gap-ds-xs font-caption text-caption text-[var(--sp-mid)] max-xl:hidden xl:order-last">
+          <Keyboard className="h-3.5 w-3.5" />
+          Space to play or pause · F for full screen · hold Compare to see the original preset
+        </p>
       </Collapsible>
 
-      <p className="inline-flex items-center gap-ds-xs px-ds-xs font-caption text-caption text-[var(--sp-mid)] max-xl:hidden">
-        <Keyboard className="h-3.5 w-3.5" />
-        Space to play or pause · F for full screen · hold Compare to see the original preset
-      </p>
     </div>
   );
 }

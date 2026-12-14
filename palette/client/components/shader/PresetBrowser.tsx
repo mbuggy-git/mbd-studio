@@ -120,7 +120,7 @@ export function PresetBrowser({ category, onCategoryChange, selectedId, onSelect
                   onClick={() => onSelect(preset.id)}
                   className="group flex h-full w-full flex-col overflow-hidden rounded-lg border-2 border-transparent bg-white text-left transition-colors hover:border-[var(--sp-soft)] aria-pressed:border-[var(--sp-dark)]"
                 >
-                  <Thumb preset={preset} className="aspect-[4/3] w-full bg-[var(--sp-line)]">
+                  <Thumb preset={preset} className="aspect-[2/1] w-full bg-[var(--sp-line)]">
                     {preset.animated && (
                       <span className="absolute right-ds-xs top-ds-xs inline-flex items-center gap-[2px] rounded-full bg-black/40 px-[6px] py-[2px] font-caption text-[10px] text-white backdrop-blur">
                         <Play className="h-2.5 w-2.5" />

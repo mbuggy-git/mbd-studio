@@ -132,7 +132,7 @@ const readOpen = (): Record<string, boolean> => {
  * and shows its title only when desktopTitle is set. Open and closed boxes are
  * remembered in this browser.
  */
-export function Collapsible({ id, title, meta, defaultOpen = true, desktopTitle = true, className = "", bodyClassName = "", order, children }: { id: string; title: ReactNode; meta?: ReactNode; defaultOpen?: boolean; desktopTitle?: boolean; className?: string; bodyClassName?: string; order?: BoxOrder; children: ReactNode }) {
+export function Collapsible({ id, title, meta, defaultOpen = true, desktopTitle = true, alwaysCollapsible = false, className = "", bodyClassName = "", order, children }: { id: string; title: ReactNode; meta?: ReactNode; defaultOpen?: boolean; desktopTitle?: boolean; alwaysCollapsible?: boolean; className?: string; bodyClassName?: string; order?: BoxOrder; children: ReactNode }) {
   const stacked = useStacked();
   const [open, setOpen] = useState(() => readOpen()[id] ?? defaultOpen);
   const toggle = () => {
@@ -144,11 +144,13 @@ export function Collapsible({ id, title, meta, defaultOpen = true, desktopTitle 
       /* private mode: just don't remember */
     }
   };
-  const shown = !stacked || open;
+  // Collapsible on tablet and phone; with alwaysCollapsible, on desktop too (never movable there).
+  const collapsible = stacked || alwaysCollapsible;
+  const shown = !collapsible || open;
   const movable = stacked && order;
   return (
     <div className={`${className} ${movable && order.dragging === id ? "opacity-60 ring-2 ring-[var(--sp-dark)]" : ""}`} data-box={movable ? id : undefined} data-box-group={movable ? order.group : undefined} style={movable ? { order: order.position(id) } : undefined}>
-      {stacked ? (
+      {collapsible ? (
         <div className="flex items-center gap-ds-xs">
         {movable && <MoveHandle id={id} order={order} label={typeof title === "string" ? title : id} />}
         <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={toggle} className="-mx-ds-xs -my-[2px] flex flex-1 items-center justify-between gap-ds-sm rounded-md px-ds-xs py-[2px] text-left hover:bg-[var(--sp-paper)]">

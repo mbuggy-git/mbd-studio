@@ -242,6 +242,7 @@ export default function ShaderPalette() {
           <div className="mt-ds-lg grid grid-cols-1 items-start gap-ds-lg [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
             <div className="flex min-w-0 flex-col gap-ds-lg max-xl:contents">
               <PresetBrowser category={category} onCategoryChange={setCategory} selectedId={workspace.presetId} onSelect={selectPreset} />
+              <PreviewStage workspace={workspace} preset={preset} image={image} onPreviewChange={(preview) => patch({ preview })} />
               <div className="flex min-w-0 flex-col gap-ds-sm rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)] p-ds-md max-xl:order-2">
                 <ModeSwitch
                   mode={workspace.mode}
@@ -255,7 +256,6 @@ export default function ShaderPalette() {
                   onBlendChange={(blendMode) => patch({ params: { ...workspace.params, advanced: { ...workspace.params.advanced, blendMode } } })}
                 />
               </div>
-              <PreviewStage workspace={workspace} preset={preset} image={image} onPreviewChange={(preview) => patch({ preview })} />
             </div>
 
             <aside aria-label="Shader settings" className="flex flex-col gap-ds-md max-xl:order-3 xl:sticky xl:top-ds-lg xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto xl:pr-ds-xs">
