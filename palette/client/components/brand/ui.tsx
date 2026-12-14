@@ -22,7 +22,7 @@ export async function copyText(text: string) {
 
 // Same white as the header's Library button, whatever panel it sits on.
 export const softButton =
-"ds-button rounded-lg border border-border bg-white text-foreground transition-colors hover:border-foreground hover:bg-[#EFF1E8] disabled:cursor-not-allowed disabled:text-[#A4AD89] disabled:hover:border-border disabled:hover:bg-white";
+"ds-button rounded-lg border border-border bg-white text-foreground transition-colors hover:border-foreground hover:bg-[var(--bp-paper)] disabled:cursor-not-allowed disabled:text-[var(--bp-line)] disabled:hover:border-border disabled:hover:bg-white";
 
 export function CopyButton({ text, label = "Copy", className }: {text: string;label?: string;className?: string;}) {
   const [done, setDone] = useState(false);
@@ -63,12 +63,12 @@ export function SectionShell({
 
 }: {index: string;title: string;blurb: string;actions?: ReactNode;children: ReactNode;}) {
   return (
-    <section className="rounded-xl border border-border bg-[#D3DAC3] p-ds-xl shadow-[0_1px_0_rgba(0,0,0,0.03)]" aria-label={title} data-oid="02d6eb5aeb" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true">
+    <section className="rounded-xl border border-border bg-[var(--bp-soft)] p-ds-xl shadow-[0_1px_0_rgba(0,0,0,0.03)]" aria-label={title} data-oid="02d6eb5aeb" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true">
       <div className="mb-ds-xl flex flex-wrap items-start justify-between gap-ds-lg" data-oid="113ff52334" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:4cc005dce52c">
         <div className="flex max-w-2xl flex-col gap-ds-xs" data-oid="053e72d30d" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
-          <span className="font-caption text-caption font-medium uppercase tracking-[0.2em] text-[#414B32]" data-oid="7a62eb8490" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{index}</span>
+          <span className="font-caption text-caption font-medium uppercase tracking-[0.2em] text-[var(--bp-ink)]" data-oid="7a62eb8490" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{index}</span>
           <h2 className="font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-foreground xl:text-[56px]" data-oid="7339817cfb" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{title}</h2>
-          <p className="max-w-xl font-label text-label text-[#414B32]" data-oid="28952c0966" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{blurb}</p>
+          <p className="max-w-xl font-label text-label text-[var(--bp-ink)]" data-oid="28952c0966" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{blurb}</p>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-ds-sm" data-oid="4609a66713" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{actions}</div>}
       </div>
@@ -79,11 +79,11 @@ export function SectionShell({
 
 export function SubPanel({ title, hint, actions, children, className }: {title: string;hint?: string;actions?: ReactNode;children: ReactNode;className?: string;}) {
   return (
-    <div className={cn("rounded-xl border border-[color-mix(in_srgb,var(--primary)_22%,var(--border))] bg-[#EFF1E8] p-ds-lg", className)} data-oid="7b3ff358d3" data-oid-component-root="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:42685f11da91" data-oid-classname-dynamic="true">
+    <div className={cn("rounded-xl border border-[color-mix(in_srgb,var(--primary)_22%,var(--border))] bg-[var(--bp-paper)] p-ds-lg", className)} data-oid="7b3ff358d3" data-oid-component-root="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:42685f11da91" data-oid-classname-dynamic="true">
       <div className="mb-ds-md flex flex-wrap items-center justify-between gap-ds-sm" data-oid="e6450a6a5b" data-oid-text-editable="false" data-oid-text-source="element:div|expression:e1d6839ae3a1">
         <div className="flex flex-col gap-ds-xs" data-oid="d4f888ed9d" data-oid-text-editable="false" data-oid-text-source="element:h3|expression:01ab6a88d1e2">
           <h3 className="font-heading text-heading text-foreground" data-oid="fb51123e27">{title}</h3>
-          {hint && <p className="font-caption text-caption text-[#414B32]" data-oid="e5ac1e0408">{hint}</p>}
+          {hint && <p className="font-caption text-caption text-[var(--bp-ink)]" data-oid="e5ac1e0408">{hint}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-ds-sm" data-oid="a4fc4ec5d6">{actions}</div>}
       </div>

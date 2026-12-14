@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AppSwitcher, type AppView } from "./AppSwitcher";
+import { ThemeButton } from "./ThemeButton";
 
 type Props = {
   current: AppView;
@@ -14,7 +15,6 @@ type Props = {
   /** Page colors: the header rule, then the eyebrow, title, tagline and intro text. */
   colors: { rule: string; eyebrow: string; title: string; tagline: string; intro: string };
   /** Optional control shown just before the app menu pills. */
-  menuStart?: ReactNode;
 };
 
 /**
@@ -96,13 +96,13 @@ function useFitTitle() {
  * top, then the eyebrow and title on the left, and tagline, intro and actions on
  * the right, both starting at the top so the title sits level with the tagline.
  */
-export function PaletteHeader({ current, eyebrow, title, tagline, intro, children, colors, menuStart }: Props) {
+export function PaletteHeader({ current, eyebrow, title, tagline, intro, children, colors }: Props) {
   const { titleRef, rightRef } = useFitTitle();
   return (
     <header className={`grid grid-cols-1 gap-ds-xl border-b pb-ds-2xl lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-x-ds-3xl ${colors.rule}`}>
       {/* The menu spans the full width, so it stays on one row on desktop. */}
       <div className="lg:col-span-2">
-        <AppSwitcher current={current} start={menuStart} />
+        <AppSwitcher current={current} start={<ThemeButton app={current} />} />
       </div>
       <div className="flex flex-col justify-start">
         <div className="flex min-w-0 flex-col gap-ds-lg">

@@ -15,19 +15,19 @@ type Props = {
 };
 
 const whiteButton =
-  "ds-button h-[42px] rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-md text-[#3f1a44] hover:border-foreground";
+  "ds-button h-[42px] rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] px-ds-md text-[var(--tp-ink)] hover:border-foreground";
 const pill =
-  "inline-flex items-center gap-ds-xs rounded-full border border-[#f0dcf2]/40 px-ds-md py-ds-xs font-label text-label text-[#f8f1f8] transition-colors hover:bg-[#f8f1f8]/10 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center gap-ds-xs rounded-full border border-[var(--tp-blush)]/40 px-ds-md py-ds-xs font-label text-label text-[var(--tp-paper)] transition-colors hover:bg-[var(--tp-paper)]/10 disabled:cursor-not-allowed disabled:opacity-40";
 
 export function TypeHeader({ onSurprise, onShowLibrary, onNew, onSave, isSaved, onUndo, canUndo, onClear }: Props) {
   return (
     <PaletteHeader
       current="type"
       eyebrow="A typography playground for graphic designers"
-      title={<>Type <em className="text-[#f3e1f5]">Palette</em></>}
+      title={<>Type <em className="text-[var(--tp-petal)]">Palette</em></>}
       tagline="Pick. Pair. Compare."
       intro="Pick a display face, pair it with a supporting face, then color it. Every choice on the left shows up on the right. Add up to three options to compare side by side."
-      colors={{ rule: "border-[#b77fbe]", eyebrow: "text-[#f0dcf2]", title: "text-[#3f1a44]", tagline: "text-[#f3e1f5]", intro: "text-white" }}
+      colors={{ rule: "border-[var(--tp-mid)]", eyebrow: "text-[var(--tp-blush)]", title: "text-[var(--tp-ink)]", tagline: "text-[var(--tp-petal)]", intro: "text-white" }}
     >
       <div className="flex flex-wrap items-center gap-ds-sm">
           <button type="button" onClick={onShowLibrary} className={whiteButton}>

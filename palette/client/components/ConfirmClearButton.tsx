@@ -3,14 +3,14 @@ import { Eraser } from "lucide-react";
 
 /** Brand Palette's olive version; without it the button keeps the default purple tints. */
 const OLIVE = {
-  "--clear-edge": "#D3DAC3",
-  "--clear-light": "#EFF1E8",
-  "--clear-line": "#D3DAC3",
-  "--clear-panel": "#EFF1E8",
-  "--clear-ink": "#414B32",
-  "--clear-note": "#414B32",
-  "--clear-outline": "#A4AD89",
-  "--clear-hover": "#747E59",
+  "--clear-edge": "var(--bp-soft)",
+  "--clear-light": "var(--bp-paper)",
+  "--clear-line": "var(--bp-soft)",
+  "--clear-panel": "var(--bp-paper)",
+  "--clear-ink": "var(--bp-ink)",
+  "--clear-note": "var(--bp-ink)",
+  "--clear-outline": "var(--bp-line)",
+  "--clear-hover": "var(--bp-mid)",
 } as CSSProperties;
 
 type Props = {

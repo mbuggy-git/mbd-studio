@@ -25,7 +25,7 @@ function HexField({ value, onCommit, label }: { value: string; onCommit: (hex: s
         aria-label={label}
         aria-invalid={!valid}
         spellCheck={false}
-        className="w-full rounded-md border border-border bg-white px-ds-sm py-ds-xs font-label text-label uppercase text-[#3f1a44] outline-none focus:border-foreground aria-[invalid=true]:border-destructive"
+        className="w-full rounded-md border border-border bg-white px-ds-sm py-ds-xs font-label text-label uppercase text-[var(--tp-ink)] outline-none focus:border-foreground aria-[invalid=true]:border-destructive"
       />
       {!valid && <span className="font-caption text-caption text-destructive">Use #RGB or #RRGGBB</span>}
     </div>
@@ -82,12 +82,12 @@ export function TypeColorPanel({ option, optionLabel, onChange }: Props) {
   const paletteText = option.palette.map((_, i) => `${PALETTE_ROLES[i]}: ${shown(i).toUpperCase()}`).join("\n");
 
   return (
-    <section aria-label="Color" className="rounded-xl border border-[#d2acd7] bg-[#ecd9ee] p-ds-xl">
+    <section aria-label="Color" className="rounded-xl border border-[var(--tp-line)] bg-[var(--tp-mist)] p-ds-xl">
       <div className="mb-ds-xl flex flex-wrap items-start justify-between gap-ds-lg">
         <div className="flex max-w-2xl flex-col gap-ds-xs">
-          <span className="font-caption text-caption font-medium uppercase tracking-[0.2em] text-[#6e4a73]">03 · Color · Option {optionLabel}</span>
-          <h2 className="font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-[#3f1a44] xl:text-[56px]">Add some color</h2>
-          <p className="max-w-xl font-label text-label text-[#6e4a73]">
+          <span className="font-caption text-caption font-medium uppercase tracking-[0.2em] text-[var(--tp-deep)]">03 · Color · Option {optionLabel}</span>
+          <h2 className="font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-[var(--tp-ink)] xl:text-[56px]">Add some color</h2>
+          <p className="max-w-xl font-label text-label text-[var(--tp-deep)]">
             Click a chip to open the color picker or type a hex. Light neutral and deep neutral are the backgrounds of the light and dark themes on the right. The dark colors follow your light ones until you change them.
           </p>
         </div>
@@ -101,11 +101,11 @@ export function TypeColorPanel({ option, optionLabel, onChange }: Props) {
       </div>
 
       <div className="flex flex-col gap-ds-xl">
-        <div className="rounded-xl border border-[#dcbfe0] bg-[#f5eaf6] p-ds-lg">
+        <div className="rounded-xl border border-[var(--tp-edge)] bg-[var(--tp-tint)] p-ds-lg">
           <div className="mb-ds-md flex flex-wrap items-center justify-between gap-ds-sm">
             <div className="flex flex-col gap-ds-xs">
-              <h3 className="font-heading text-heading text-[#3f1a44]">Choose a color style</h3>
-              <p className="font-caption text-caption text-[#6e4a73]">
+              <h3 className="font-heading text-heading text-[var(--tp-ink)]">Choose a color style</h3>
+              <p className="font-caption text-caption text-[var(--tp-deep)]">
                 {option.colorDirection ? `Current: ${option.colorDirection}. Choosing a style remixes the chips below.` : "Pick a style to build the chips below, or remix for a random one."}
               </p>
             </div>
@@ -127,20 +127,20 @@ export function TypeColorPanel({ option, optionLabel, onChange }: Props) {
         <div className="flex flex-col gap-ds-md">
           {/* Switch first, so it stays put when the caption beside it changes. */}
           <div className="flex flex-wrap items-center gap-ds-md">
-            <div role="group" aria-label="Chip set" className="flex shrink-0 gap-1 rounded-full border border-[#d2acd7] bg-white p-1 shadow-[inset_0_1px_3px_rgba(63,26,68,0.18)]">
+            <div role="group" aria-label="Chip set" className="flex shrink-0 gap-1 rounded-full border border-[var(--tp-line)] bg-white p-1 shadow-[inset_0_1px_3px_color-mix(in_srgb,var(--tp-ink)_18%,transparent)]">
               {(["light", "dark"] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   aria-pressed={theme === t}
                   onClick={() => setTheme(t)}
-                  className="rounded-full px-ds-lg py-ds-xs font-label text-label font-medium capitalize text-[#6e4a73] transition-colors hover:text-[#3f1a44] aria-pressed:bg-foreground aria-pressed:text-background"
+                  className="rounded-full px-ds-lg py-ds-xs font-label text-label font-medium capitalize text-[var(--tp-deep)] transition-colors hover:text-[var(--tp-ink)] aria-pressed:bg-foreground aria-pressed:text-background"
                 >
                   {t}
                 </button>
               ))}
             </div>
-            <p className="font-caption text-caption text-[#6e4a73]">
+            <p className="font-caption text-caption text-[var(--tp-deep)]">
               {theme === "light" ? "Light theme: colors on the light neutral." : "Dark theme: colors on the deep neutral."}
             </p>
           </div>
@@ -148,7 +148,7 @@ export function TypeColorPanel({ option, optionLabel, onChange }: Props) {
             {option.palette.map((sw, i) => {
               const hex = shown(i);
               return (
-                <div key={i} className="flex flex-col overflow-hidden rounded-xl border border-[#dcbfe0] bg-[#f5eaf6]">
+                <div key={i} className="flex flex-col overflow-hidden rounded-xl border border-[var(--tp-edge)] bg-[var(--tp-tint)]">
                   <label className="relative block h-20 cursor-pointer" style={{ background: hex }} title="Click to open the color picker">
                     <input type="color" value={hex} onChange={(e) => setColor(i, e.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label={`${PALETTE_ROLES[i]} color picker`} />
                     <span className="pointer-events-none absolute left-ds-sm top-ds-sm font-caption text-caption" style={{ color: inkOn(hex) }}>{PALETTE_ROLES[i]}</span>
@@ -163,7 +163,7 @@ export function TypeColorPanel({ option, optionLabel, onChange }: Props) {
                         onClick={() => remixOne(i)}
                         disabled={sw.locked}
                         title={sw.locked ? "Unlock to remix this chip" : "Remix just this chip"}
-                        className="inline-flex flex-1 items-center justify-center gap-ds-xs rounded-md border border-border bg-white px-ds-sm py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex flex-1 items-center justify-center gap-ds-xs rounded-md border border-border bg-white px-ds-sm py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <RefreshCw className="h-4 w-4 shrink-0" />
                         Remix

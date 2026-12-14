@@ -10,11 +10,11 @@ import { CATEGORIES, SURPRISE_PRESETS, type CategoryId } from "../lib/vocabulary
 
 /** Teal scheme for the free Art Palette only — the paid apps stay purple. */
 const ART_THEME = {
-  backgroundColor: "#4a7587",
-  "--primary": "#06405e",
-  "--ring": "#06405e",
-  "--border": "#86b1b6",
-  "--input": "#86b1b6",
+  backgroundColor: "var(--ap-page)",
+  "--primary": "var(--ap-ink)",
+  "--ring": "var(--ap-ink)",
+  "--border": "var(--ap-line)",
+  "--input": "var(--ap-line)",
 } as CSSProperties;
 
 const pick = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
@@ -90,11 +90,11 @@ export default function Index({ view }: { view: "vocabulary" | "remix" }) {
 
   // Light text on the teal page; the paid Remix view keeps its original footer color.
   const footerText = view === "vocabulary"
-    ? "font-caption text-caption text-[#d5e4e6]"
+    ? "font-caption text-caption text-[var(--ap-pale)]"
     : "font-caption text-caption text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]";
 
   return (
-    <main className="min-h-screen bg-[color-mix(in_srgb,var(--primary)_16%,var(--background))]" data-oid="0dd563991d" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" style={view === "vocabulary" ? ART_THEME : { backgroundColor: "#614a8a" }}>
+    <main className="min-h-screen bg-[color-mix(in_srgb,var(--primary)_16%,var(--background))]" data-oid="0dd563991d" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" style={view === "vocabulary" ? ART_THEME : { backgroundColor: "var(--rp-page)" }}>
       <div className="mx-auto max-w-[1720px] px-ds-xl py-ds-2xl xl:px-ds-3xl" data-oid="64cc3d8886" data-oid-text-editable="false" data-oid-text-source="expression:5165575bbbf9|expression:cec0ea56eb49|element:footer">
         {view === "vocabulary" && <>
         <AppHeader

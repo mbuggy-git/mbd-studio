@@ -14,7 +14,7 @@ export function TypeTabs({ active, onChange }: { active: TypeTab; onChange: (t: 
   };
 
   return (
-    <div role="tablist" aria-label="Type Palette steps" onKeyDown={onKey} className="grid grid-cols-3 gap-ds-xs rounded-xl border border-[#d2acd7] bg-[#ecd9ee] p-ds-xs">
+    <div role="tablist" aria-label="Type Palette steps" onKeyDown={onKey} className="grid grid-cols-3 gap-ds-xs rounded-xl border border-[var(--tp-line)] bg-[var(--tp-mist)] p-ds-xs">
       <button
         type="button"
         role="tab"
@@ -23,7 +23,7 @@ export function TypeTabs({ active, onChange }: { active: TypeTab; onChange: (t: 
         aria-controls="type-step-panel"
         tabIndex={active === "display" ? 0 : -1}
         onClick={() => onChange("display")}
-        className="flex flex-col items-start gap-1 rounded-lg bg-white px-ds-md py-ds-sm text-left text-[#3f1a44] shadow-[0_1px_2px_rgba(63,26,68,0.12)] transition-colors hover:bg-[#faf3fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:bg-foreground aria-selected:text-background aria-selected:hover:bg-foreground"
+        className="flex flex-col items-start gap-1 rounded-lg bg-white px-ds-md py-ds-sm text-left text-[var(--tp-ink)] shadow-[0_1px_2px_color-mix(in_srgb,var(--tp-ink)_12%,transparent)] transition-colors hover:bg-[var(--tp-cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:bg-foreground aria-selected:text-background aria-selected:hover:bg-foreground"
       >
         <span className="font-caption text-caption opacity-70">01</span>
         <span className="font-label text-[16px] font-medium">Display</span>
@@ -36,7 +36,7 @@ export function TypeTabs({ active, onChange }: { active: TypeTab; onChange: (t: 
         aria-controls="type-step-panel"
         tabIndex={active === "body" ? 0 : -1}
         onClick={() => onChange("body")}
-        className="flex flex-col items-start gap-1 rounded-lg bg-white px-ds-md py-ds-sm text-left text-[#3f1a44] shadow-[0_1px_2px_rgba(63,26,68,0.12)] transition-colors hover:bg-[#faf3fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:bg-foreground aria-selected:text-background aria-selected:hover:bg-foreground"
+        className="flex flex-col items-start gap-1 rounded-lg bg-white px-ds-md py-ds-sm text-left text-[var(--tp-ink)] shadow-[0_1px_2px_color-mix(in_srgb,var(--tp-ink)_12%,transparent)] transition-colors hover:bg-[var(--tp-cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:bg-foreground aria-selected:text-background aria-selected:hover:bg-foreground"
       >
         <span className="font-caption text-caption opacity-70">02</span>
         <span className="font-label text-[16px] font-medium">Body</span>
@@ -49,7 +49,7 @@ export function TypeTabs({ active, onChange }: { active: TypeTab; onChange: (t: 
         aria-controls="type-step-panel"
         tabIndex={active === "color" ? 0 : -1}
         onClick={() => onChange("color")}
-        className="flex flex-col items-start gap-1 rounded-lg bg-white px-ds-md py-ds-sm text-left text-[#3f1a44] shadow-[0_1px_2px_rgba(63,26,68,0.12)] transition-colors hover:bg-[#faf3fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:bg-foreground aria-selected:text-background aria-selected:hover:bg-foreground"
+        className="flex flex-col items-start gap-1 rounded-lg bg-white px-ds-md py-ds-sm text-left text-[var(--tp-ink)] shadow-[0_1px_2px_color-mix(in_srgb,var(--tp-ink)_12%,transparent)] transition-colors hover:bg-[var(--tp-cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:bg-foreground aria-selected:text-background aria-selected:hover:bg-foreground"
       >
         <span className="font-caption text-caption opacity-70">03</span>
         <span className="font-label text-[16px] font-medium">Color</span>

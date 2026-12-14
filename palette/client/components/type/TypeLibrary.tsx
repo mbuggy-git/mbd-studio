@@ -23,12 +23,12 @@ export function TypeLibrary({ library, savedId, onSave, onOpen, onDuplicate, onR
   const [confirming, setConfirming] = useState<string | null>(null);
 
   return (
-    <section aria-label="Saved palettes" className="rounded-xl border border-[#d2acd7] bg-[#ecd9ee] p-ds-xl">
+    <section aria-label="Saved palettes" className="rounded-xl border border-[var(--tp-line)] bg-[var(--tp-mist)] p-ds-xl">
       <div className="mb-ds-xl flex flex-wrap items-start justify-between gap-ds-lg">
         <div className="flex max-w-2xl flex-col gap-ds-xs">
-          <span className="font-caption text-caption font-medium uppercase tracking-[0.2em] text-[#6e4a73]">Saved palettes</span>
-          <h2 className="font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-[#3f1a44] xl:text-[56px]">Your type library</h2>
-          <p className="max-w-xl font-label text-label text-[#6e4a73]">
+          <span className="font-caption text-caption font-medium uppercase tracking-[0.2em] text-[var(--tp-deep)]">Saved palettes</span>
+          <h2 className="font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-[var(--tp-ink)] xl:text-[56px]">Your type library</h2>
+          <p className="max-w-xl font-label text-label text-[var(--tp-deep)]">
             Save a set of options to come back to. Fonts, sizes, colors and preview copy are all stored.
           </p>
         </div>
@@ -49,17 +49,17 @@ export function TypeLibrary({ library, savedId, onSave, onOpen, onDuplicate, onR
       </div>
 
       <div className="flex flex-col gap-ds-lg">
-        <div className="flex items-start gap-ds-md rounded-xl border border-dashed border-[#c79bcd] p-ds-md">
-          <HardDrive className="mt-1 h-5 w-5 shrink-0 text-[#6e4a73]" />
-          <p className="font-label text-label text-[#6e4a73]">
-            <strong className="font-semibold text-[#3f1a44]">Stored locally in this browser.</strong> Palettes are not synced to the cloud or shared across devices, and clearing browser data removes them. Your work-in-progress is also auto-saved locally.
+        <div className="flex items-start gap-ds-md rounded-xl border border-dashed border-[var(--tp-soft)] p-ds-md">
+          <HardDrive className="mt-1 h-5 w-5 shrink-0 text-[var(--tp-deep)]" />
+          <p className="font-label text-label text-[var(--tp-deep)]">
+            <strong className="font-semibold text-[var(--tp-ink)]">Stored locally in this browser.</strong> Palettes are not synced to the cloud or shared across devices, and clearing browser data removes them. Your work-in-progress is also auto-saved locally.
           </p>
         </div>
 
         {library.length === 0 ? (
-          <div className="flex flex-col items-center gap-ds-sm rounded-xl bg-[#f5eaf6] px-ds-xl py-ds-3xl text-center">
-            <h3 className="font-display text-[32px] font-semibold leading-none text-[#3f1a44]">No saved palettes yet</h3>
-            <p className="max-w-md text-body text-[#6e4a73]">Save the palette you're working on to start your library, then try Surprise Me for another.</p>
+          <div className="flex flex-col items-center gap-ds-sm rounded-xl bg-[var(--tp-tint)] px-ds-xl py-ds-3xl text-center">
+            <h3 className="font-display text-[32px] font-semibold leading-none text-[var(--tp-ink)]">No saved palettes yet</h3>
+            <p className="max-w-md text-body text-[var(--tp-deep)]">Save the palette you're working on to start your library, then try Surprise Me for another.</p>
           </div>
         ) : (
           <ul className="grid grid-cols-1 gap-ds-md xl:grid-cols-2">
@@ -68,7 +68,7 @@ export function TypeLibrary({ library, savedId, onSave, onOpen, onDuplicate, onR
               const first = s.state.options[0];
               const count = s.state.options.length;
               return (
-                <li key={s.id} data-current={isCurrent} className="flex flex-col overflow-hidden rounded-xl border border-[#dcbfe0] bg-[#f5eaf6] data-[current=true]:border-foreground">
+                <li key={s.id} data-current={isCurrent} className="flex flex-col overflow-hidden rounded-xl border border-[var(--tp-edge)] bg-[var(--tp-tint)] data-[current=true]:border-foreground">
                   <div className="flex h-16" aria-hidden="true">
                     {first.palette.map((sw, k) => <span key={k} className="flex-1" style={{ background: sw.hex }} />)}
                   </div>
@@ -87,9 +87,9 @@ export function TypeLibrary({ library, savedId, onSave, onOpen, onDuplicate, onR
                         <button type="button" className={softButton} onClick={() => setRenaming(null)}>Cancel</button>
                       </form>
                     ) : (
-                      <h3 className="font-heading text-heading text-[#3f1a44]">{s.name}</h3>
+                      <h3 className="font-heading text-heading text-[var(--tp-ink)]">{s.name}</h3>
                     )}
-                    <p className="font-caption text-caption text-[#6e4a73]">
+                    <p className="font-caption text-caption text-[var(--tp-deep)]">
                       {count} {count === 1 ? "option" : "options"} · saved {new Date(s.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}{isCurrent ? " · open now" : ""}
                     </p>
                     {confirming === s.id ? (

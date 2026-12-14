@@ -21,16 +21,16 @@ import type { SectionId } from "../lib/brand/types";
 
 /** Monochromatic olive scheme for Brand Palette only. The other apps keep their own colors. */
 const BRAND_THEME = {
-  "--foreground": "#414B32",
-  "--primary": "#747E59",
-  "--ring": "#747E59",
-  "--border": "#A4AD89",
-  "--input": "#A4AD89",
-  "--muted": "#EFF1E8",
-  "--muted-foreground": "#414B32",
-  "--accent": "#D3DAC3",
-  "--accent-foreground": "#414B32",
-  "--popover-foreground": "#414B32",
+  "--foreground": "var(--bp-ink)",
+  "--primary": "var(--bp-mid)",
+  "--ring": "var(--bp-mid)",
+  "--border": "var(--bp-line)",
+  "--input": "var(--bp-line)",
+  "--muted": "var(--bp-paper)",
+  "--muted-foreground": "var(--bp-ink)",
+  "--accent": "var(--bp-soft)",
+  "--accent-foreground": "var(--bp-ink)",
+  "--popover-foreground": "var(--bp-ink)",
 } as CSSProperties;
 
 export default function BrandPalette() {
@@ -77,7 +77,7 @@ export default function BrandPalette() {
   }, [brand.contentIndustry, brand.contentSync, brand.industry, set]);
 
   return (
-    <main style={BRAND_THEME} className="min-h-screen bg-[#747E59] text-foreground [&_::placeholder]:text-[#747E59]" data-oid="9b1692ae53" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <main style={BRAND_THEME} className="min-h-screen bg-[var(--bp-mid)] text-foreground [&_::placeholder]:text-[var(--bp-mid)]" data-oid="9b1692ae53" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <div className="mx-auto max-w-[1760px] px-ds-xl py-ds-2xl xl:px-ds-3xl" data-oid="6c75f80925">
         <BrandHeader
           onSurprise={() => commit(surpriseBrand)}
@@ -132,8 +132,8 @@ export default function BrandPalette() {
 
           <aside className="flex flex-col gap-ds-lg lg:sticky lg:top-ds-xl" aria-label="Brand board and prompts" style={{ ["--brand-nav-h" as string]: `${navHeight}px` }} data-oid="01f67b85a6">
             <div className="flex flex-col justify-center lg:min-h-[var(--brand-nav-h)]">
-            <div role="tablist" aria-label="Right panel" data-panel={panel} className="group relative grid grid-cols-2 rounded-full border border-[#A4AD89] bg-white p-1 shadow-[inset_0_1px_3px_rgba(65,75,50,0.18)]" data-oid="655180adbf">
-              <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-foreground shadow-[0_2px_6px_rgba(65,75,50,0.35)] transition-transform duration-300 ease-out group-data-[panel=prompts]:translate-x-full" data-oid="33006ad7bd" />
+            <div role="tablist" aria-label="Right panel" data-panel={panel} className="group relative grid grid-cols-2 rounded-full border border-[var(--bp-line)] bg-white p-1 shadow-[inset_0_1px_3px_color-mix(in_srgb,var(--bp-ink)_18%,transparent)]" data-oid="655180adbf">
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-foreground shadow-[0_2px_6px_color-mix(in_srgb,var(--bp-ink)_35%,transparent)] transition-transform duration-300 ease-out group-data-[panel=prompts]:translate-x-full" data-oid="33006ad7bd" />
               <button
                 type="button"
                 role="tab"
@@ -141,7 +141,7 @@ export default function BrandPalette() {
                 aria-selected={panel === "board"}
                 aria-controls="brand-right-panel"
                 onClick={() => setPanel("board")}
-                className="relative z-10 rounded-full px-ds-lg py-ds-sm text-center font-label text-label font-bold text-[#747E59] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:font-medium aria-selected:text-background" data-oid="99452e9bb4">
+                className="relative z-10 rounded-full px-ds-lg py-ds-sm text-center font-label text-label font-bold text-[var(--bp-mid)] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:font-medium aria-selected:text-background" data-oid="99452e9bb4">
                 <span className="inline-flex items-center justify-center gap-[5px]">
                   <LayoutDashboard className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                   Brand Board
@@ -154,7 +154,7 @@ export default function BrandPalette() {
                 aria-selected={panel === "prompts"}
                 aria-controls="brand-right-panel"
                 onClick={() => setPanel("prompts")}
-                className="relative z-10 rounded-full px-ds-lg py-ds-sm text-center font-label text-label font-bold text-[#747E59] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:font-medium aria-selected:text-background" data-oid="50a048ae45">
+                className="relative z-10 rounded-full px-ds-lg py-ds-sm text-center font-label text-label font-bold text-[var(--bp-mid)] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-selected:font-medium aria-selected:text-background" data-oid="50a048ae45">
                 <span className="inline-flex items-center justify-center gap-[5px]">
                   <Sparkles className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                   Prompt Studio
@@ -175,7 +175,7 @@ export default function BrandPalette() {
         </div>
 
         <footer className="mt-ds-3xl flex flex-wrap items-center justify-between gap-ds-md border-t border-[color-mix(in_srgb,var(--primary)_40%,var(--border))] pt-ds-lg" data-oid="2481959373">
-          <p className="font-caption text-caption text-white" data-oid="ce48ef3bc8">Brand Palette — a sister app to <Link to="/" className="underline underline-offset-4 hover:text-[#EFF1E8]">Art Palette</Link>. Define, remix, reimagine.</p>
+          <p className="font-caption text-caption text-white" data-oid="ce48ef3bc8">Brand Palette — a sister app to <Link to="/" className="underline underline-offset-4 hover:text-[var(--bp-paper)]">Art Palette</Link>. Define, remix, reimagine.</p>
           <p className="font-caption text-caption text-white" data-oid="4af3841b45">{store.sync === "local" ? "Saved brands live in this browser only" : "Saved brands follow your personal link"} · no AI service connected</p>
         </footer>
       </div>

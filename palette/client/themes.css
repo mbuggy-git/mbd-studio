@@ -1,0 +1,43 @@
+/* Interface tones for each palette app. The theme button overrides them on <html> (see lib/theme.ts). */
+:root {
+  --bp-ink: #414B32;
+  --bp-mid: #747E59;
+  --bp-line: #A4AD89;
+  --bp-soft: #D3DAC3;
+  --bp-paper: #EFF1E8;
+  --bp-accent: #A0B646;
+  --tp-shadow: #1E0A32;
+  --tp-ink: #3F1A44;
+  --tp-deep: #6E4A73;
+  --tp-page: #954B9D;
+  --tp-mid: #B77FBE;
+  --tp-soft: #C79BCD;
+  --tp-line: #D2ACD7;
+  --tp-edge: #DCBFE0;
+  --tp-haze: #E3C6E6;
+  --tp-mist: #ECD9EE;
+  --tp-blush: #F0DCF2;
+  --tp-petal: #F3E1F5;
+  --tp-tint: #F5EAF6;
+  --tp-paper: #F8F1F8;
+  --tp-cream: #FAF3FB;
+  --tp-accent: #D56B98;
+  --ap-ink: #06405E;
+  --ap-deep: #3D5A66;
+  --ap-page: #4A7587;
+  --ap-line: #86B1B6;
+  --ap-soft: #9FC9CC;
+  --ap-mist: #CFE0E0;
+  --ap-pale: #D5E4E6;
+  --ap-lime: #CCF5A9;
+  --ap-accent: #36B4A3;
+  --rp-ink: #2A1D38;
+  --rp-deep: #7D67A3;
+  --rp-lilac: #D6C7EE;
+  --rp-mauve: #D9CADE;
+  --rp-haze: #CFCFE6;
+  --rp-accent: #A868BF;
+  --rp-page: #614A8A;
+  --rp-pale: #F3EEFA;
+  --rp-gray: #C0C0CF;
+}

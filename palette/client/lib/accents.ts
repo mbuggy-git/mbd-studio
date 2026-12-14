@@ -4,9 +4,9 @@
  * --primary tints. Keep these as whole class names so Tailwind picks them up.
  */
 export const ACCENT = {
-  brand: "[--primary:#A0B646]",
-  remix: "[--primary:#A868BF]",
-  art: "[--primary:#36B4A3]",
-  type: "[--primary:#D56B98]",
+  brand: "[--primary:var(--bp-accent,#A0B646)]",
+  remix: "[--primary:var(--rp-accent,#A868BF)]",
+  art: "[--primary:var(--ap-accent,#36B4A3)]",
+  type: "[--primary:var(--tp-accent,#D56B98)]",
   shader: "[--primary:var(--sp-accent,#E5A615)]",
 } as const;

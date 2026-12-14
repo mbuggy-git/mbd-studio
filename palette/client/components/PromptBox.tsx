@@ -33,13 +33,13 @@ export function PromptBox({ output, onOutputChange, onRegenerate, onClear, canGe
   const soft = "ds-button rounded-lg border border-border bg-white text-primary hover:border-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
-    <section id="prompt-box" aria-label="Image prompt" className="flex flex-col gap-ds-sm rounded-xl border border-border bg-[#9fc9cc] p-ds-xl shadow-[0_24px_60px_-30px_rgba(0,0,0,0.25)]">
+    <section id="prompt-box" aria-label="Image prompt" className="flex flex-col gap-ds-sm rounded-xl border border-border bg-[var(--ap-soft)] p-ds-xl shadow-[0_24px_60px_-30px_rgba(0,0,0,0.25)]">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-ds-xs font-display text-[28px] font-semibold leading-none tracking-[-0.02em] text-primary">
           <Sparkles className="h-5 w-5 text-primary" />
           Image prompt
         </h2>
-        <span className="font-caption text-caption text-[#3d5a66]">{words ? `${words} words` : "—"}</span>
+        <span className="font-caption text-caption text-[var(--ap-deep)]">{words ? `${words} words` : "—"}</span>
       </div>
       <textarea
         id="output"

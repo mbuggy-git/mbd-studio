@@ -27,14 +27,14 @@ export function DirectionPanel({
 
 
   return (
-    <aside className="flex flex-col gap-ds-lg rounded-xl border border-border bg-[color-mix(in_srgb,var(--primary)_8%,var(--background))] p-ds-xl shadow-[0_24px_60px_-30px_rgba(0,0,0,0.25)]" data-oid="ea377abf2b" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" style={{ backgroundColor: "#9fc9cc" }}>
+    <aside className="flex flex-col gap-ds-lg rounded-xl border border-border bg-[color-mix(in_srgb,var(--primary)_8%,var(--background))] p-ds-xl shadow-[0_24px_60px_-30px_rgba(0,0,0,0.25)]" data-oid="ea377abf2b" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" style={{ backgroundColor: "var(--ap-soft)" }}>
       <div className="flex flex-col gap-ds-xs" data-oid="b1fb65f371">
-        <p className="font-caption text-caption font-medium uppercase tracking-[0.24em] text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]" data-oid="bace97a496" style={{ color: "#3d5a66" }}>The Brief Builder</p>
+        <p className="font-caption text-caption font-medium uppercase tracking-[0.24em] text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]" data-oid="bace97a496" style={{ color: "var(--ap-deep)" }}>The Brief Builder</p>
         <h2 className="font-display text-[40px] font-semibold leading-none tracking-[-0.02em] text-primary" data-oid="6c04b67a25">Your direction</h2>
       </div>
 
       <div className="ds-field" data-oid="5976e329bd">
-        <label htmlFor="brief" className="ds-field-label" data-oid="36a4df3481" style={{ color: "#3d5a66" }}>What are you creating?</label>
+        <label htmlFor="brief" className="ds-field-label" data-oid="36a4df3481" style={{ color: "var(--ap-deep)" }}>What are you creating?</label>
         <textarea
           id="brief"
           rows={2}
@@ -47,7 +47,7 @@ export function DirectionPanel({
 
       <div className="flex flex-col gap-ds-sm" data-oid="e302dd7e63" data-oid-text-editable="false" data-oid-text-source="element:div|expression:84a9c8490b16">
         <div className="flex items-center justify-between" data-oid="6738957ab9" data-oid-text-editable="false" data-oid-text-source="element:h3|expression:5d3f87f2e0bf">
-          <h3 className="font-label text-label font-semibold text-primary" data-oid="3e09cecdb4" data-oid-text-editable="false" data-oid-text-source="text|expression:27bf6ad50764" style={{ color: "#3d5a66" }}>Selected words · {selected.length}</h3>
+          <h3 className="font-label text-label font-semibold text-primary" data-oid="3e09cecdb4" data-oid-text-editable="false" data-oid-text-source="text|expression:27bf6ad50764" style={{ color: "var(--ap-deep)" }}>Selected words · {selected.length}</h3>
           {selected.length > 0 &&
           <button type="button" onClick={onClearSelection} className="font-caption text-caption font-medium text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))] underline-offset-4 hover:text-primary hover:underline" data-oid="d32b99923e">
               Deselect all

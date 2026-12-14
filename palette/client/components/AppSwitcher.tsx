@@ -5,15 +5,16 @@ import { checkAccess, getTrial } from "../lib/access";
 
 export type AppView = "brand" | "remix" | "type" | "vocabulary" | "shader";
 
-type App = { id: AppView; to: string; name: string; color: string; tip: string; paid?: boolean };
+/** `dark` fills the pill of the app you are in: each app's own dark ink, which follows its theme. */
+type App = { id: AppView; to: string; name: string; color: string; dark: string; tip: string; paid?: boolean };
 
 /** Each pill is set in its destination's page color; hover or focus says what the tool is for. */
 const APPS: App[] = [
-  { id: "brand", to: "/brand", name: "Brand Palette", color: "#747E59", tip: "An interactive brand identity playground", paid: true },
-  { id: "type", to: "/type", name: "Type Palette", color: "#954b9d", tip: "A typography playground for graphic designers" },
-  { id: "vocabulary", to: "/", name: "Art Palette", color: "#4a7587", tip: "A visual thesaurus for art directors" },
-  { id: "remix", to: "/remix", name: "Creative Remix", color: "#614a8a", tip: "The mixing lab", paid: true },
-  { id: "shader", to: "/shader", name: "Shader Palette", color: "#A16C59", tip: "A shader playground for visual designers" },
+  { id: "brand", to: "/brand", name: "Brand Palette", color: "#747E59", dark: "var(--bp-ink, #414B32)", tip: "An interactive brand identity playground", paid: true },
+  { id: "type", to: "/type", name: "Type Palette", color: "#954b9d", dark: "var(--tp-ink, #3F1A44)", tip: "A typography playground for graphic designers" },
+  { id: "vocabulary", to: "/", name: "Art Palette", color: "#4a7587", dark: "var(--ap-ink, #06405E)", tip: "A visual thesaurus for art directors" },
+  { id: "remix", to: "/remix", name: "Creative Remix", color: "#614a8a", dark: "var(--rp-ink, #2A1D38)", tip: "The mixing lab", paid: true },
+  { id: "shader", to: "/shader", name: "Shader Palette", color: "#A16C59", dark: "var(--sp-dark, #522E21)", tip: "A shader playground for visual designers" },
 ];
 
 /**
@@ -34,7 +35,7 @@ function useLocked(paid?: boolean) {
   return locked;
 }
 
-function AppPill({ app }: { app: App }) {
+function AppPill({ app, current }: { app: App; current?: boolean }) {
   const locked = useLocked(app.paid);
   const tip = `nav-tip-${app.id}`;
   return (
@@ -42,8 +43,9 @@ function AppPill({ app }: { app: App }) {
       <Link
         to={app.to}
         aria-describedby={tip}
-        style={{ color: app.color, ["--pill" as string]: app.color }}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/60 bg-white px-4 py-2.5 font-label text-[14px] leading-none sm:px-6 sm:py-3 sm:text-[16px] transition-colors hover:border-[var(--pill)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        aria-current={current ? "page" : undefined}
+        style={current ? { color: "#fff", backgroundColor: app.dark, borderColor: app.dark } : { color: app.color, ["--pill" as string]: app.color }}
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/60 bg-white px-4 py-2.5 font-label text-[14px] leading-none sm:px-6 sm:py-3 sm:text-[16px] lg:max-xl:px-5 transition-colors hover:border-[var(--pill)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         {app.name}
         {locked && <Lock aria-label="Paid app, free trial available" className="h-[0.85em] w-[0.85em] opacity-70" strokeWidth={2.25} />}
@@ -60,13 +62,13 @@ function AppPill({ app }: { app: App }) {
   );
 }
 
-/** Menu at the top left of every tool: pills to the other tools. The app you're in isn't listed. */
+/** Menu at the top left of every tool: a pill per tool, the one you're in filled with its dark color. */
 export function AppSwitcher({ current, start }: { current: AppView; start?: ReactNode }) {
   return (
     <nav aria-label="Switch tool" className="flex flex-wrap items-center gap-ds-sm">
       {start}
-      {APPS.filter((a) => a.id !== current).map((a) => (
-        <AppPill key={a.id} app={a} />
+      {APPS.map((a) => (
+        <AppPill key={a.id} app={a} current={a.id === current} />
       ))}
     </nav>
   );

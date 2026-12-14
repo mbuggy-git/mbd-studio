@@ -67,8 +67,8 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
     <div className="flex flex-col gap-ds-md">
       <div className="flex flex-wrap items-center justify-between gap-ds-md">
         <div className="flex flex-col gap-1">
-          <h2 className="font-heading text-heading text-[#f8f1f8]">Live preview</h2>
-          <p className="font-caption text-caption text-[#f0dcf2]">
+          <h2 className="font-heading text-heading text-[var(--tp-paper)]">Live preview</h2>
+          <p className="font-caption text-caption text-[var(--tp-blush)]">
             {options.length} of {MAX_OPTIONS} options · click a card to edit it
           </p>
         </div>
@@ -77,21 +77,21 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
           <button
             type="button"
             onClick={othersOpen ? collapseOthers : expandAll}
-            className="inline-flex items-center gap-ds-xs rounded-full border border-[#d2acd7] bg-white px-ds-md py-ds-sm font-label text-label font-medium text-[#3f1a44] hover:border-foreground"
+            className="inline-flex items-center gap-ds-xs rounded-full border border-[var(--tp-line)] bg-white px-ds-md py-ds-sm font-label text-label font-medium text-[var(--tp-ink)] hover:border-foreground"
           >
             {othersOpen ? <ChevronsDownUp className="h-4 w-4" /> : <ChevronsUpDown className="h-4 w-4" />}
             {othersOpen ? "Collapse others" : "Expand all"}
           </button>
         )}
-        <div role="group" aria-label="Background" data-mode={mode} className="group relative grid w-[300px] grid-cols-3 rounded-full border border-[#d2acd7] bg-white p-1 shadow-[inset_0_1px_3px_rgba(63,26,68,0.18)]">
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc((100%-8px)/3)] rounded-full bg-foreground shadow-[0_2px_6px_rgba(30,10,50,0.35)] transition-transform duration-300 ease-out group-data-[mode=light]:translate-x-full group-data-[mode=dark]:translate-x-[200%]" />
-          <button type="button" aria-pressed={mode === "both"} onClick={() => onModeChange("both")} className="relative z-10 rounded-full py-ds-xs text-center font-label text-label font-medium text-[#6e4a73] transition-colors duration-300 aria-pressed:text-background">
+        <div role="group" aria-label="Background" data-mode={mode} className="group relative grid w-[300px] grid-cols-3 rounded-full border border-[var(--tp-line)] bg-white p-1 shadow-[inset_0_1px_3px_color-mix(in_srgb,var(--tp-ink)_18%,transparent)]">
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc((100%-8px)/3)] rounded-full bg-foreground shadow-[0_2px_6px_color-mix(in_srgb,var(--tp-shadow)_35%,transparent)] transition-transform duration-300 ease-out group-data-[mode=light]:translate-x-full group-data-[mode=dark]:translate-x-[200%]" />
+          <button type="button" aria-pressed={mode === "both"} onClick={() => onModeChange("both")} className="relative z-10 rounded-full py-ds-xs text-center font-label text-label font-medium text-[var(--tp-deep)] transition-colors duration-300 aria-pressed:text-background">
             Both
           </button>
-          <button type="button" aria-pressed={mode === "light"} onClick={() => onModeChange("light")} className="relative z-10 rounded-full py-ds-xs text-center font-label text-label font-medium text-[#6e4a73] transition-colors duration-300 aria-pressed:text-background">
+          <button type="button" aria-pressed={mode === "light"} onClick={() => onModeChange("light")} className="relative z-10 rounded-full py-ds-xs text-center font-label text-label font-medium text-[var(--tp-deep)] transition-colors duration-300 aria-pressed:text-background">
             Light
           </button>
-          <button type="button" aria-pressed={mode === "dark"} onClick={() => onModeChange("dark")} className="relative z-10 rounded-full py-ds-xs text-center font-label text-label font-medium text-[#6e4a73] transition-colors duration-300 aria-pressed:text-background">
+          <button type="button" aria-pressed={mode === "dark"} onClick={() => onModeChange("dark")} className="relative z-10 rounded-full py-ds-xs text-center font-label text-label font-medium text-[var(--tp-deep)] transition-colors duration-300 aria-pressed:text-background">
             Dark
           </button>
         </div>
@@ -117,12 +117,12 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
             aria-label={`Option ${OPTION_LABELS[i]}`}
             data-collapsed={shut ? "true" : undefined}
             onClick={() => onSelect(o.id)}
-            className="group cursor-pointer rounded-xl border-2 border-transparent bg-[#ecd9ee] p-ds-md shadow-[0_12px_30px_-18px_rgba(30,10,50,0.6)] transition-colors hover:border-[#d2acd7] aria-[current=true]:border-[#3f1a44]"
+            className="group cursor-pointer rounded-xl border-2 border-transparent bg-[var(--tp-mist)] p-ds-md shadow-[0_12px_30px_-18px_color-mix(in_srgb,var(--tp-shadow)_60%,transparent)] transition-colors hover:border-[var(--tp-line)] aria-[current=true]:border-[var(--tp-ink)]"
           >
             <div className="mb-ds-md flex flex-wrap items-center justify-between gap-ds-sm px-ds-xs group-data-[collapsed=true]:mb-0">
               <div className="flex flex-col gap-1">
-                <span className="font-caption text-caption uppercase tracking-[0.2em] text-[#6e4a73]">Option {OPTION_LABELS[i]}</span>
-                <p className="font-label text-label font-medium text-[#3f1a44]">
+                <span className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--tp-deep)]">Option {OPTION_LABELS[i]}</span>
+                <p className="font-label text-label font-medium text-[var(--tp-ink)]">
                   {d.name} + {b.name} · {o.displaySize}px · kerning {kern > 0 ? `+${kern}` : kern}
                 </p>
               </div>
@@ -134,7 +134,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
                     e.stopPropagation();
                     onSelect(o.id);
                   }}
-                  className="inline-flex items-center gap-ds-xs rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                  className="inline-flex items-center gap-ds-xs rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   {isActive ? "Editing" : "Edit"}
@@ -159,7 +159,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
                     e.stopPropagation();
                     if (window.confirm(`Clear all choices on option ${OPTION_LABELS[i]}? Fonts, size, kerning and colors will reset.`)) onClear(o.id);
                   }}
-                  className="inline-flex items-center gap-ds-xs rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-destructive hover:text-destructive"
+                  className="inline-flex items-center gap-ds-xs rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-destructive hover:text-destructive"
                 >
                   <Eraser className="h-3.5 w-3.5" />
                   Clear all
@@ -173,7 +173,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
                       e.stopPropagation();
                       onRemove(o.id);
                     }}
-                    className="rounded-full border border-border bg-white p-ds-xs text-[#3f1a44] hover:border-foreground"
+                    className="rounded-full border border-border bg-white p-ds-xs text-[var(--tp-ink)] hover:border-foreground"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -187,7 +187,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
                     e.stopPropagation();
                     toggle(o.id);
                   }}
-                  className="rounded-full border border-border bg-white p-ds-xs text-[#3f1a44] hover:border-foreground"
+                  className="rounded-full border border-border bg-white p-ds-xs text-[var(--tp-ink)] hover:border-foreground"
                 >
                   <ChevronDown className={shut ? "h-4 w-4 -rotate-90 transition-transform" : "h-4 w-4 transition-transform"} />
                 </button>
@@ -229,7 +229,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
         <button
           type="button"
           onClick={addAndFocus}
-          className="flex items-center justify-center gap-ds-sm rounded-xl border-2 border-dashed border-[#e3c6e6] px-ds-lg py-ds-xl font-label text-label text-[#f8f1f8] transition-colors hover:bg-[#f8f1f8]/10"
+          className="flex items-center justify-center gap-ds-sm rounded-xl border-2 border-dashed border-[var(--tp-haze)] px-ds-lg py-ds-xl font-label text-label text-[var(--tp-paper)] transition-colors hover:bg-[var(--tp-paper)]/10"
         >
           <Plus className="h-4 w-4" />
           Add option {OPTION_LABELS[options.length]} to compare

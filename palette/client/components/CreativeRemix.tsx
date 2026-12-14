@@ -90,11 +90,11 @@ export function CreativeRemix() {
     <>
     <PaletteHeader
       current="remix"
-      eyebrow={<span className="inline-flex items-center gap-ds-sm align-middle"><FlaskConical className="h-4 w-4 text-[#f3eefa]" />The mixing lab</span>}
-      title={<>Creative <em className="text-[#d9cade]">Remix</em></>}
+      eyebrow={<span className="inline-flex items-center gap-ds-sm align-middle"><FlaskConical className="h-4 w-4 text-[var(--rp-pale)]" />The mixing lab</span>}
+      title={<>Creative <em className="text-[var(--rp-mauve)]">Remix</em></>}
       tagline="Shuffle. Collide. Prompt."
       intro="Three ingredients, one unexpected direction. Shuffle one card or all three, and let a style collide with an influence and a mood you’d never have paired yourself."
-      colors={{ rule: "border-[#7d67a3]", eyebrow: "text-[#cfcfe6]", title: "text-[#2a1d38]", tagline: "text-[#d9cade]", intro: "text-[#cfcfe6]" }}
+      colors={{ rule: "border-[var(--rp-deep)]", eyebrow: "text-[var(--rp-haze)]", title: "text-[var(--rp-ink)]", tagline: "text-[var(--rp-mauve)]", intro: "text-[var(--rp-haze)]" }}
     >
       <div className="flex flex-wrap items-center gap-ds-sm">
         <button
@@ -116,7 +116,7 @@ export function CreativeRemix() {
       </div>
     </PaletteHeader>
 
-    <section id="creative-remix" className="relative mt-ds-2xl scroll-mt-ds-xl overflow-hidden rounded-xl border border-border bg-[#d6c7ee] p-ds-xl xl:p-ds-3xl" data-oid="4753c05ae0" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" style={{ borderColor: "#c0c0cf" }}>
+    <section id="creative-remix" className="relative mt-ds-2xl scroll-mt-ds-xl overflow-hidden rounded-xl border border-border bg-[var(--rp-lilac)] p-ds-xl xl:p-ds-3xl" data-oid="4753c05ae0" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" style={{ borderColor: "var(--rp-gray)" }}>
       <div className="pointer-events-none absolute inset-0 opacity-50 bg-[radial-gradient(circle_at_12%_0%,color-mix(in_srgb,var(--secondary)_14%,transparent),transparent_40%),radial-gradient(circle_at_90%_10%,color-mix(in_srgb,var(--accent)_18%,transparent),transparent_40%),radial-gradient(circle_at_50%_100%,color-mix(in_srgb,var(--warning)_12%,transparent),transparent_45%)]" data-oid="ed8208e7ba" />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:48px_48px] opacity-40" data-oid="ac184c8fa7" />
 

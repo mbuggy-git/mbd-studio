@@ -1,7 +1,6 @@
 import { BookmarkPlus, Eraser, Sparkles } from "lucide-react";
 import { PaletteHeader } from "../PaletteHeader";
 import { ACCENT } from "../../lib/accents";
-import { ThemeButton } from "./ThemeButton";
 
 type Props = {
   onSurprise: () => void;
@@ -13,7 +12,6 @@ export function ShaderHeader({ onSurprise, onSave, onClearAll }: Props) {
   return (
     <PaletteHeader
       current="shader"
-      menuStart={<ThemeButton />}
       eyebrow="A shader playground for visual designers"
       title={
         <>

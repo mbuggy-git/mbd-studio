@@ -93,7 +93,7 @@ export default function TypePalette() {
     });
 
   return (
-    <main className="min-h-screen bg-[#954b9d]">
+    <main className="min-h-screen bg-[var(--tp-page)]">
       <div className="mx-auto max-w-[1760px] px-ds-xl py-ds-2xl xl:px-ds-3xl">
         <TypeHeader
           onSurprise={() => commit((s) => ({ ...s, options: s.options.map((o) => (o.id === active.id ? remixOption(o) : o)) }))}
@@ -171,9 +171,9 @@ export default function TypePalette() {
           </aside>
         </div>
 
-        <footer className="mt-ds-3xl flex flex-wrap items-center justify-between gap-ds-md border-t border-[#b77fbe] pt-ds-lg">
-          <p className="font-caption text-caption text-[#f0dcf2]">Type Palette — a sister app to Brand Palette. Pick, pair, color, compare.</p>
-          <p className="font-caption text-caption text-[#f0dcf2]">All families are open-source on Google Fonts · your options are saved in this browser</p>
+        <footer className="mt-ds-3xl flex flex-wrap items-center justify-between gap-ds-md border-t border-[var(--tp-mid)] pt-ds-lg">
+          <p className="font-caption text-caption text-[var(--tp-blush)]">Type Palette — a sister app to Brand Palette. Pick, pair, color, compare.</p>
+          <p className="font-caption text-caption text-[var(--tp-blush)]">All families are open-source on Google Fonts · your options are saved in this browser</p>
         </footer>
       </div>
     </main>

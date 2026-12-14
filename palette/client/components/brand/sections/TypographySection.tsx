@@ -58,30 +58,30 @@ function SlotEditor({ role, brand, set, commit }: SectionProps & { role: "displa
 
         <div className="grid grid-cols-1 gap-ds-lg xl:grid-cols-3" data-oid="d0501eb2d9">
           <div className="flex flex-col gap-ds-sm" data-oid="7c83e6405b">
-            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#414B32]" data-oid="d631459042">Classification</h4>
+            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--bp-ink)]" data-oid="d631459042">Classification</h4>
             <ChipPicker terms={TYPE_CLASSIFICATIONS} selected={[slot.classification]} onToggle={(n) => patch({ classification: n, font: null })} idPrefix={`${role}-cls`} groupLabel="Classification" />
           </div>
           <div className="flex flex-col gap-ds-sm" data-oid="0f89c18b04">
-            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#414B32]" data-oid="7605c7336e">Personality</h4>
+            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--bp-ink)]" data-oid="7605c7336e">Personality</h4>
             <ChipPicker terms={TYPE_PERSONALITY} selected={slot.personality} onToggle={(n) => toggleIn("personality", n)} idPrefix={`${role}-per`} groupLabel="Type personality" />
           </div>
           <div className="flex flex-col gap-ds-sm" data-oid="aefcce815a">
-            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#414B32]" data-oid="e04f9a4b57">Weight & shape</h4>
+            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--bp-ink)]" data-oid="e04f9a4b57">Weight & shape</h4>
             <ChipPicker terms={TYPE_SHAPE} selected={slot.shape} onToggle={(n) => toggleIn("shape", n)} idPrefix={`${role}-shape`} groupLabel="Weight and shape" />
           </div>
         </div>
 
         <div className="flex flex-col gap-ds-sm" data-oid="f6898d3b57" data-oid-text-editable="false" data-oid-text-source="element:h4|element:ul|expression:16bd52d55867">
-          <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#414B32]" data-oid="f1171af0ea">Recommended families</h4>
+          <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--bp-ink)]" data-oid="f1171af0ea">Recommended families</h4>
           <ul className="ds-listbox grid grid-cols-1 gap-ds-sm md:grid-cols-2 2xl:grid-cols-3" role="listbox" aria-label={`${title} font recommendations`} data-oid="867ade8e76">
             {recs.map((font, i) => {
               const isActive = font.name === active.name;
               return (
                 <li key={font.name} role="option" aria-selected={isActive} className="ds-listbox-option flex flex-col gap-ds-xs rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] p-ds-md aria-selected:border-foreground aria-selected:shadow-[inset_0_0_0_1px_var(--foreground)]" data-oid="b66c6c42cb" data-oid-shared="true">
                   <button type="button" onClick={() => patch({ font: font.name })} className="flex flex-col items-start gap-ds-xs text-left disabled:cursor-not-allowed" data-oid="68ece9f065" data-oid-shared="true">
-                    <span className="font-caption text-caption text-[#414B32]" data-oid="c294f38a31" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:5daf9ec29965|expression:f7c3380d4b9b">{i === 0 && !slot.font ? "Top match · auto" : font.classification}{isActive ? " · in use" : ""}</span>
+                    <span className="font-caption text-caption text-[var(--bp-ink)]" data-oid="c294f38a31" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:5daf9ec29965|expression:f7c3380d4b9b">{i === 0 && !slot.font ? "Top match · auto" : font.classification}{isActive ? " · in use" : ""}</span>
                     <span className="truncate text-[28px] leading-tight text-foreground" style={{ fontFamily: font.stack }} data-oid="9ef8bca292" data-oid-shared="true" data-oid-style-dynamic="fontFamily">{font.name}</span>
-                    <span className="font-caption text-caption text-[#414B32]" data-oid="f8cbee8fd7" data-oid-shared="true">{font.note}</span>
+                    <span className="font-caption text-caption text-[var(--bp-ink)]" data-oid="f8cbee8fd7" data-oid-shared="true">{font.note}</span>
                   </button>
                   <div className="flex flex-wrap gap-ds-sm pt-ds-xs" data-oid="396c087aba" data-oid-shared="true">
                     <a href={googleFontsUrl(font.name)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-ds-xs font-caption text-caption text-foreground underline-offset-2 hover:underline" data-oid="e89ae0a0ea" data-oid-shared="true">
@@ -96,7 +96,7 @@ function SlotEditor({ role, brand, set, commit }: SectionProps & { role: "displa
             })}
           </ul>
           {slot.font && !slot.locked && (
-            <button type="button" className="w-fit font-caption text-caption text-[#414B32] underline underline-offset-2" onClick={() => patch({ font: null })} data-oid="ab0e2701b9">
+            <button type="button" className="w-fit font-caption text-caption text-[var(--bp-ink)] underline underline-offset-2" onClick={() => patch({ font: null })} data-oid="ab0e2701b9">
               Return to automatic top match
             </button>
           )}
@@ -115,7 +115,7 @@ export function TypographySection(props: SectionProps) {
     >
       <SlotEditor role="display" {...props} />
       <SlotEditor role="body" {...props} />
-      <p className="font-caption text-caption text-[#414B32]" data-oid="34225ade24">
+      <p className="font-caption text-caption text-[var(--bp-ink)]" data-oid="34225ade24">
         All recommended families are open-source and published on Google Fonts. “Search Adobe Fonts” opens a search — it doesn’t guarantee the family is in the Adobe Fonts library.
       </p>
     </SectionShell>

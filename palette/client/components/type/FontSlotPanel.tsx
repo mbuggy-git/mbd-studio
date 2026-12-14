@@ -35,16 +35,16 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
   }, [recKey]);
 
   return (
-    <section aria-label={isDisplay ? "Display typeface" : "Body typeface"} className="rounded-xl border border-[#d2acd7] bg-[#ecd9ee] p-ds-xl">
+    <section aria-label={isDisplay ? "Display typeface" : "Body typeface"} className="rounded-xl border border-[var(--tp-line)] bg-[var(--tp-mist)] p-ds-xl">
       <div className="mb-ds-xl flex flex-wrap items-start justify-between gap-ds-lg">
         <div className="flex max-w-2xl flex-col gap-ds-xs">
-          <span className="font-caption text-caption font-medium uppercase tracking-[0.2em] text-[#6e4a73]">
+          <span className="font-caption text-caption font-medium uppercase tracking-[0.2em] text-[var(--tp-deep)]">
             {isDisplay ? "01 · Display" : "02 · Body"} · Option {optionLabel}
           </span>
-          <h2 className="font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-[#3f1a44] xl:text-[56px]">
+          <h2 className="font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-[var(--tp-ink)] xl:text-[56px]">
             {isDisplay ? "Pick the headline face" : "Pair a body face"}
           </h2>
-          <p className="max-w-xl font-label text-label text-[#6e4a73]">
+          <p className="max-w-xl font-label text-label text-[var(--tp-deep)]">
             {isDisplay
               ? "Describe the voice you want with classification, personality and weight. Recommendations update as you go."
               : "Choose the text face that carries paragraphs alongside your display type. Readable families score higher here."}
@@ -66,7 +66,7 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
 
       <div className="flex flex-col gap-ds-xl">
         <div className="ds-field flex flex-col gap-ds-xs">
-          <label htmlFor={`type-copy-${role}`} className="ds-field-label font-caption text-caption uppercase tracking-[0.2em] text-[#6e4a73]">
+          <label htmlFor={`type-copy-${role}`} className="ds-field-label font-caption text-caption uppercase tracking-[0.2em] text-[var(--tp-deep)]">
             {isDisplay ? "Display copy" : "Body copy"}
           </label>
           {isDisplay ? (
@@ -75,7 +75,7 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
               value={copy}
               onChange={(e) => onCopyChange(e.target.value)}
               placeholder="Type a headline"
-              className="ds-input w-full rounded-lg bg-white px-ds-md py-ds-sm font-body text-body text-[#3f1a44]"
+              className="ds-input w-full rounded-lg bg-white px-ds-md py-ds-sm font-body text-body text-[var(--tp-ink)]"
             />
           ) : (
             <textarea
@@ -84,18 +84,18 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
               rows={4}
               onChange={(e) => onCopyChange(e.target.value)}
               placeholder="Type a paragraph"
-              className="ds-input min-h-[110px] w-full resize-y rounded-lg bg-white p-ds-md font-body text-body leading-relaxed text-[#3f1a44]"
+              className="ds-input min-h-[110px] w-full resize-y rounded-lg bg-white p-ds-md font-body text-body leading-relaxed text-[var(--tp-ink)]"
             />
           )}
-          <p className="font-caption text-caption text-[#6e4a73]">Shared by every option, so you compare like with like.</p>
+          <p className="font-caption text-caption text-[var(--tp-deep)]">Shared by every option, so you compare like with like.</p>
         </div>
 
         {isDisplay && (
-          <div className="rounded-xl border border-[#dcbfe0] bg-[#f5eaf6] p-ds-lg">
+          <div className="rounded-xl border border-[var(--tp-edge)] bg-[var(--tp-tint)] p-ds-lg">
             <div className="mb-ds-md flex flex-wrap items-center justify-between gap-ds-sm">
               <div className="flex flex-col gap-ds-xs">
-                <h3 className="font-heading text-heading text-[#3f1a44]">Preview size</h3>
-                <p className="font-caption text-caption text-[#6e4a73]">Drag to see the display face at other sizes on the right.</p>
+                <h3 className="font-heading text-heading text-[var(--tp-ink)]">Preview size</h3>
+                <p className="font-caption text-caption text-[var(--tp-deep)]">Drag to see the display face at other sizes on the right.</p>
               </div>
               <output htmlFor="type-size" className="rounded-full bg-foreground px-ds-md py-ds-xs font-label text-label text-background">
                 {option.displaySize}px
@@ -110,24 +110,24 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
               value={option.displaySize}
               onChange={(e) => setSize(Number(e.target.value))}
               aria-label="Display preview size"
-              className="w-full cursor-pointer accent-[#3f1a44]"
+              className="w-full cursor-pointer accent-[var(--tp-ink)]"
             />
             <div className="mt-ds-md flex flex-wrap gap-ds-xs">
-              <button type="button" aria-pressed={option.displaySize === 32} onClick={() => setSize(32)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">32</button>
-              <button type="button" aria-pressed={option.displaySize === 48} onClick={() => setSize(48)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">48</button>
-              <button type="button" aria-pressed={option.displaySize === 72} onClick={() => setSize(72)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">72</button>
-              <button type="button" aria-pressed={option.displaySize === 96} onClick={() => setSize(96)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">96</button>
-              <button type="button" aria-pressed={option.displaySize === 144} onClick={() => setSize(144)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">144</button>
+              <button type="button" aria-pressed={option.displaySize === 32} onClick={() => setSize(32)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">32</button>
+              <button type="button" aria-pressed={option.displaySize === 48} onClick={() => setSize(48)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">48</button>
+              <button type="button" aria-pressed={option.displaySize === 72} onClick={() => setSize(72)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">72</button>
+              <button type="button" aria-pressed={option.displaySize === 96} onClick={() => setSize(96)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">96</button>
+              <button type="button" aria-pressed={option.displaySize === 144} onClick={() => setSize(144)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">144</button>
             </div>
           </div>
         )}
 
         {isDisplay && (
-          <div className="rounded-xl border border-[#dcbfe0] bg-[#f5eaf6] p-ds-lg">
+          <div className="rounded-xl border border-[var(--tp-edge)] bg-[var(--tp-tint)] p-ds-lg">
             <div className="mb-ds-md flex flex-wrap items-center justify-between gap-ds-sm">
               <div className="flex flex-col gap-ds-xs">
-                <h3 className="font-heading text-heading text-[#3f1a44]">Kerning</h3>
-                <p className="font-caption text-caption text-[#6e4a73]">Tighten or open the space between display letters, in 1/1000 em like your design tools.</p>
+                <h3 className="font-heading text-heading text-[var(--tp-ink)]">Kerning</h3>
+                <p className="font-caption text-caption text-[var(--tp-deep)]">Tighten or open the space between display letters, in 1/1000 em like your design tools.</p>
               </div>
               <output htmlFor="type-tracking" className="rounded-full bg-foreground px-ds-md py-ds-xs font-label text-label text-background">
                 {tracking > 0 ? `+${tracking}` : tracking}
@@ -142,44 +142,44 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
               value={tracking}
               onChange={(e) => setTracking(Number(e.target.value))}
               aria-label="Display kerning"
-              className="w-full cursor-pointer accent-[#3f1a44]"
+              className="w-full cursor-pointer accent-[var(--tp-ink)]"
             />
             <div className="mt-ds-md flex flex-wrap gap-ds-xs">
-              <button type="button" aria-pressed={tracking === -50} onClick={() => setTracking(-50)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Tight −50</button>
-              <button type="button" aria-pressed={tracking === -20} onClick={() => setTracking(-20)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Snug −20</button>
-              <button type="button" aria-pressed={tracking === 0} onClick={() => setTracking(0)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Normal 0</button>
-              <button type="button" aria-pressed={tracking === 50} onClick={() => setTracking(50)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Open +50</button>
-              <button type="button" aria-pressed={tracking === 150} onClick={() => setTracking(150)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[#3f1a44] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Wide +150</button>
+              <button type="button" aria-pressed={tracking === -50} onClick={() => setTracking(-50)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Tight −50</button>
+              <button type="button" aria-pressed={tracking === -20} onClick={() => setTracking(-20)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Snug −20</button>
+              <button type="button" aria-pressed={tracking === 0} onClick={() => setTracking(0)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Normal 0</button>
+              <button type="button" aria-pressed={tracking === 50} onClick={() => setTracking(50)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Open +50</button>
+              <button type="button" aria-pressed={tracking === 150} onClick={() => setTracking(150)} className="rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background">Wide +150</button>
             </div>
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-ds-lg xl:grid-cols-3">
           <div className="flex flex-col gap-ds-sm">
-            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#6e4a73]">Classification</h4>
+            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--tp-deep)]">Classification</h4>
             <ChipPicker terms={TYPE_CLASSIFICATIONS} selected={[slot.classification]} onToggle={(n) => patch({ classification: n, font: null })} idPrefix={`tp-${role}-cls`} groupLabel="Classification" disabled={slot.locked} />
           </div>
           <div className="flex flex-col gap-ds-sm">
-            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#6e4a73]">Personality</h4>
+            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--tp-deep)]">Personality</h4>
             <ChipPicker terms={TYPE_PERSONALITY} selected={slot.personality} onToggle={(n) => toggleIn("personality", n)} idPrefix={`tp-${role}-per`} groupLabel="Type personality" disabled={slot.locked} />
           </div>
           <div className="flex flex-col gap-ds-sm">
-            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#6e4a73]">Weight & shape</h4>
+            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--tp-deep)]">Weight & shape</h4>
             <ChipPicker terms={TYPE_SHAPE} selected={slot.shape} onToggle={(n) => toggleIn("shape", n)} idPrefix={`tp-${role}-shape`} groupLabel="Weight and shape" disabled={slot.locked} />
           </div>
         </div>
 
         <div className="flex flex-col gap-ds-sm">
           <div className="flex flex-wrap items-end justify-between gap-ds-md">
-            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[#6e4a73]">Recommended families</h4>
+            <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--tp-deep)]">Recommended families</h4>
             <div className="ds-field flex items-center gap-ds-sm">
-              <label htmlFor={`type-any-${role}`} className="ds-field-label font-caption text-caption text-[#6e4a73]">Or pick any family</label>
+              <label htmlFor={`type-any-${role}`} className="ds-field-label font-caption text-caption text-[var(--tp-deep)]">Or pick any family</label>
               <select
                 id={`type-any-${role}`}
                 value={slot.font ?? ""}
                 disabled={slot.locked}
                 onChange={(e) => patch({ font: e.target.value || null })}
-                className="ds-input rounded-lg bg-white px-ds-sm py-ds-xs font-label text-label text-[#3f1a44]"
+                className="ds-input rounded-lg bg-white px-ds-sm py-ds-xs font-label text-label text-[var(--tp-ink)]"
               >
                 <option value="">Automatic top match</option>
                 {FONTS.map((f) => (
@@ -196,20 +196,20 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
               return (
                 <li key={font.name} role="option" aria-selected={isActive} className="ds-listbox-option flex flex-col gap-ds-xs rounded-lg border border-border bg-white p-ds-md aria-selected:border-foreground aria-selected:shadow-[inset_0_0_0_1px_var(--foreground)]">
                   <button type="button" disabled={slot.locked} onClick={() => patch({ font: font.name })} className="flex flex-col items-start gap-ds-xs text-left disabled:cursor-not-allowed">
-                    <span className="font-caption text-caption text-[#6e4a73]">
+                    <span className="font-caption text-caption text-[var(--tp-deep)]">
                       {i === 0 && !slot.font ? "Top match · auto" : font.classification}
                       {isActive ? " · in use" : ""}
                     </span>
-                    <span className="truncate text-[28px] leading-tight text-[#3f1a44]" style={{ fontFamily: font.stack }}>
+                    <span className="truncate text-[28px] leading-tight text-[var(--tp-ink)]" style={{ fontFamily: font.stack }}>
                       {font.name}
                     </span>
-                    <span className="font-caption text-caption text-[#6e4a73]">{font.note}</span>
+                    <span className="font-caption text-caption text-[var(--tp-deep)]">{font.note}</span>
                   </button>
                   <div className="flex flex-wrap gap-ds-sm pt-ds-xs">
-                    <a href={googleFontsUrl(font.name)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-ds-xs font-caption text-caption text-[#3f1a44] underline-offset-2 hover:underline">
+                    <a href={googleFontsUrl(font.name)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-ds-xs font-caption text-caption text-[var(--tp-ink)] underline-offset-2 hover:underline">
                       Google Fonts <ExternalLink className="h-3 w-3" />
                     </a>
-                    <a href={adobeFontsSearchUrl(font.name)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-ds-xs font-caption text-caption text-[#3f1a44] underline-offset-2 hover:underline">
+                    <a href={adobeFontsSearchUrl(font.name)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-ds-xs font-caption text-caption text-[var(--tp-ink)] underline-offset-2 hover:underline">
                       Search Adobe Fonts <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
@@ -217,8 +217,8 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
               );
             })}
           </ul>
-          <p className="font-caption text-caption text-[#6e4a73]">
-            In use: <strong className="font-semibold text-[#3f1a44]">{active.name}</strong> — {active.note}
+          <p className="font-caption text-caption text-[var(--tp-deep)]">
+            In use: <strong className="font-semibold text-[var(--tp-ink)]">{active.name}</strong> — {active.note}
           </p>
         </div>
       </div>

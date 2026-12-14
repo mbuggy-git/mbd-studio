@@ -17,10 +17,10 @@ export function AppHeader({ query, onQueryChange, onSurprise, onClearAll, select
     <PaletteHeader
       current="vocabulary"
       eyebrow="A visual thesaurus for art directors"
-      title={<>Art <em className="text-[#cfe0e0]">Palette</em></>}
+      title={<>Art <em className="text-[var(--ap-mist)]">Palette</em></>}
       tagline="See it. Say it. Prompt it."
       intro="You can see it — now say it. Hover a word to see what it means, collect the ones that match the picture in your head, and turn them into a precise image prompt."
-      colors={{ rule: "border-border", eyebrow: "text-[#d5e4e6]", title: "text-primary", tagline: "text-[#cfe0e0]", intro: "text-[#d5e4e6]" }}
+      colors={{ rule: "border-border", eyebrow: "text-[var(--ap-pale)]", title: "text-primary", tagline: "text-[var(--ap-mist)]", intro: "text-[var(--ap-pale)]" }}
     >
       <div className="flex items-center gap-ds-sm">
           <div className="relative flex-1">
@@ -54,7 +54,7 @@ export function AppHeader({ query, onQueryChange, onSurprise, onClearAll, select
           onConfirm={onClearAll}
           title="Start over?"
           message="This clears every selected word, your brief, the search and the generated prompt." />
-        <p className="font-caption text-caption text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]" style={{ color: "#d5e4e6" }}>
+        <p className="font-caption text-caption text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]" style={{ color: "var(--ap-pale)" }}>
           {selectedCount} of {totalCount} words selected · Remix All replaces your picks
         </p>
         </div>
