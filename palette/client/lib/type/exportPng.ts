@@ -1,13 +1,12 @@
 import { previewStyle, resolveFont } from "../brand/fonts";
 import { colorName, inkOn, PALETTE_ROLES } from "../brand/color";
-import { darkColors, displaySpacingEm, OPTION_LABELS, type TypeOption } from "./state";
+import { BODY_PREVIEW_SIZE, darkColors, displaySpacingEm, leadingOf, OPTION_LABELS, paragraphOf, paragraphs, type TypeOption } from "./state";
 
 const W = 1600;
 const PAD = 64;
 const CARD_PAD = 40;
 const PANEL_PAD = 48;
 const BODY_SIZE = 22;
-const BODY_LH = BODY_SIZE * 1.6;
 const COLORS_ROW = 24 + 20 + 44;
 const UI_SANS = "'Space Grotesk', sans-serif";
 const UI_MONO = "'Space Mono', monospace";
@@ -61,13 +60,18 @@ function drawOption(ctx: Ctx, o: TypeOption, index: number, y: number, head: str
   const innerX = x + CARD_PAD;
   const innerW = cardW - CARD_PAD * 2;
   const textW = innerW - PANEL_PAD * 2;
-  const headLH = o.displaySize * 1.05;
+  const headLH = o.displaySize * leadingOf(o, "display");
+  const headGap = paragraphOf(o, "display");
+  // The PNG sets body copy larger than the preview, so its spacing scales with it.
+  const BODY_LH = BODY_SIZE * leadingOf(o, "body");
+  const paraGap = paragraphOf(o, "body") * (BODY_SIZE / BODY_PREVIEW_SIZE);
 
   setFont(ctx, headFont, `${parseFloat(headSpacing) * o.displaySize}px`);
   const headLines = wrap(ctx, head, textW);
   setFont(ctx, bodyFont, `${parseFloat(bodySpacing) * BODY_SIZE}px`);
-  const bodyLines = wrap(ctx, copy, Math.min(textW, 900));
-  const panelH = PANEL_PAD + 18 + 28 + headLines.length * headLH + 28 + bodyLines.length * BODY_LH + COLORS_ROW + PANEL_PAD;
+  const paras = paragraphs(copy).map((t) => wrap(ctx, t, Math.min(textW, 900)));
+  const bodyH = paras.reduce((h, lines) => h + lines.length * BODY_LH, 0) + Math.max(0, paras.length - 1) * paraGap;
+  const panelH = PANEL_PAD + 18 + 28 + headLines.length * headLH + headGap + bodyH + COLORS_ROW + PANEL_PAD;
   const headerH = 92;
   const chipH = 150 + 78;
   const total = CARD_PAD + headerH + panelH * 2 + 16 + 24 + chipH + CARD_PAD;
@@ -86,7 +90,7 @@ function drawOption(ctx: Ctx, o: TypeOption, index: number, y: number, head: str
   ctx.fillText(`Display: ${d.name} · ${ds.fontWeight} · ${o.displaySize}px · kerning ${kern > 0 ? `+${kern}` : kern}`, innerX, cy + 26);
   setFont(ctx, `400 18px ${UI_SANS}`);
   ctx.fillStyle = "#6e4a73";
-  ctx.fillText(`Body: ${b.name} · ${bs.fontWeight} · ${BODY_SIZE}px / ${BODY_LH.toFixed(0)}px`, innerX, cy + 62);
+  ctx.fillText(`Body: ${b.name} · ${bs.fontWeight} · ${BODY_SIZE}px / ${BODY_LH.toFixed(0)}px · paragraphs +${Math.round(paraGap)}px`, innerX, cy + 62);
   cy += headerH;
 
   const panel = (bg: string, label: string, colors: string[], bodyColor: string, bodyAlpha: number) => {
@@ -102,13 +106,16 @@ function drawOption(ctx: Ctx, o: TypeOption, index: number, y: number, head: str
     setFont(ctx, headFont, `${parseFloat(headSpacing) * o.displaySize}px`);
     ctx.fillStyle = headColor;
     headLines.forEach((l, k) => ctx.fillText(l, innerX + PANEL_PAD, ty + k * headLH + (headLH - o.displaySize) / 2));
-    ty += headLines.length * headLH + 28;
+    ty += headLines.length * headLH + headGap;
     setFont(ctx, bodyFont, `${parseFloat(bodySpacing) * BODY_SIZE}px`);
     ctx.fillStyle = bodyColor;
     ctx.globalAlpha = bodyAlpha;
-    bodyLines.forEach((l, k) => ctx.fillText(l, innerX + PANEL_PAD, ty + k * BODY_LH + (BODY_LH - BODY_SIZE) / 2));
+    paras.forEach((lines, n) => {
+      lines.forEach((l, k) => ctx.fillText(l, innerX + PANEL_PAD, ty + k * BODY_LH + (BODY_LH - BODY_SIZE) / 2));
+      ty += lines.length * BODY_LH + (n < paras.length - 1 ? paraGap : 0);
+    });
     ctx.globalAlpha = 1;
-    ty += bodyLines.length * BODY_LH + 24;
+    ty += 24;
     ctx.globalAlpha = 0.2;
     ctx.fillStyle = bodyColor;
     ctx.fillRect(innerX + PANEL_PAD, ty, textW, 1);

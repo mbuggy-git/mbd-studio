@@ -1,10 +1,11 @@
 import { ACCENT } from "../../lib/accents";
 import { useState, type CSSProperties } from "react";
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Download, Eraser, Pencil, Plus, X } from "lucide-react";
+import { Check, ChevronDown, ChevronsDownUp, ChevronsUpDown, Code2, Download, Eraser, Pencil, Plus, X } from "lucide-react";
+import { optionCss } from "../../lib/type/css";
 import { exportOptionsPng } from "../../lib/type/exportPng";
 import { previewStyle, resolveFont } from "../../lib/brand/fonts";
 import { PALETTE_ROLES } from "../../lib/brand/color";
-import { darkColors, displaySpacingEm, MAX_OPTIONS, OPTION_LABELS, type TypeOption } from "../../lib/type/state";
+import { BODY_PREVIEW_SIZE, darkColors, displaySpacingEm, leadingOf, MAX_OPTIONS, OPTION_LABELS, paragraphOf, paragraphs, type TypeOption } from "../../lib/type/state";
 
 export type GroundMode = "both" | "light" | "dark";
 
@@ -48,6 +49,17 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
   const collapseOthers = () => setCollapsed(options.filter((o) => o.id !== activeId).map((o) => o.id));
   const expandAll = () => setCollapsed([]);
   const [saving, setSaving] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const copyCss = async (o: TypeOption, index: number) => {
+    try {
+      await navigator.clipboard.writeText(optionCss(o, index));
+      setCopied(o.id);
+      setTimeout(() => setCopied((c) => (c === o.id ? null : c)), 1800);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+  const paras = paragraphs(copy);
   const savePng = async (id: string, index: number) => {
     setSaving(id);
     try {
@@ -105,9 +117,19 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
         // The dark theme set: the light hues lightened to read on the deep neutral, unless the user set their own.
         const dark = darkColors(o);
         const dStyle = previewStyle(o.display, d);
-        const headStyle = { ...dStyle, letterSpacing: `${displaySpacingEm(o, dStyle.letterSpacing as string | undefined)}em`, fontSize: `${o.displaySize}px`, lineHeight: 1 };
+        const headStyle = { ...dStyle, letterSpacing: `${displaySpacingEm(o, dStyle.letterSpacing as string | undefined)}em`, fontSize: `${o.displaySize}px`, lineHeight: leadingOf(o, "display"), marginBottom: paragraphOf(o, "display") };
         const kern = o.displayTracking ?? 0;
-        const bodyStyle = { ...previewStyle(o.body, b), fontSize: "18px", lineHeight: 1.6 };
+        const bodyStyle = { ...previewStyle(o.body, b), fontSize: `${BODY_PREVIEW_SIZE}px`, lineHeight: leadingOf(o, "body") };
+        const gap = paragraphOf(o, "body");
+        // Headline, then each body paragraph, spaced by the option's leading and paragraph settings.
+        const text = (headColor: string, bodyColor: string, faded = false) => (
+          <div>
+            <p className="break-words" style={{ ...headStyle, color: headColor }}>{head}</p>
+            {paras.map((t, k) => (
+              <p key={k} className={`max-w-[62ch] ${faded ? "opacity-80" : ""}`} style={{ ...bodyStyle, color: bodyColor, marginBottom: k < paras.length - 1 ? gap : 0 }}>{t}</p>
+            ))}
+          </div>
+        );
         const isActive = o.id === activeId;
         const shut = isCollapsed(o.id);
         return (
@@ -126,7 +148,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
                   {d.name} + {b.name} · {o.displaySize}px · kerning {kern > 0 ? `+${kern}` : kern}
                 </p>
               </div>
-              <div className="flex items-center gap-ds-xs">
+              <div data-squeeze className="flex items-center gap-ds-xs">
                 <button
                   type="button"
                   aria-pressed={isActive}
@@ -138,6 +160,18 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   {isActive ? "Editing" : "Edit"}
+                </button>
+                <button
+                  type="button"
+                  title={`Copy option ${OPTION_LABELS[i]} as CSS: font imports, colors, sizes, leading and spacing`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    copyCss(o, i);
+                  }}
+                  className="inline-flex items-center gap-ds-xs rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground"
+                >
+                  {copied === o.id ? <Check className="h-3.5 w-3.5" /> : <Code2 className="h-3.5 w-3.5" />}
+                  {copied === o.id ? "Copied" : "Copy CSS"}
                 </button>
                 <button
                   type="button"
@@ -199,16 +233,14 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
               {mode !== "dark" && (
                 <div className="flex flex-col gap-ds-md overflow-hidden rounded-lg p-ds-xl" style={{ background: p[3].hex }}>
                   <span className="font-caption text-caption uppercase tracking-[0.2em]" style={{ color: p[2].hex }}>Light theme</span>
-                  <p className="break-words" style={{ ...headStyle, color: p[0].hex }}>{head}</p>
-                  <p className="max-w-[62ch]" style={{ ...bodyStyle, color: p[4].hex }}>{copy}</p>
+                  {text(p[0].hex, p[4].hex)}
                   <GroundColors colors={[p[0].hex, p[1].hex, p[2].hex]} fontStyle={dStyle} inkColor={p[4].hex} />
                 </div>
               )}
               {mode !== "light" && (
                 <div className="flex flex-col gap-ds-md overflow-hidden rounded-lg p-ds-xl" style={{ background: p[4].hex }}>
                   <span className="font-caption text-caption uppercase tracking-[0.2em]" style={{ color: dark[2] }}>Dark theme</span>
-                  <p className="break-words" style={{ ...headStyle, color: dark[0] }}>{head}</p>
-                  <p className="max-w-[62ch] opacity-80" style={{ ...bodyStyle, color: p[3].hex }}>{copy}</p>
+                  {text(dark[0], p[3].hex, true)}
                   <GroundColors colors={dark} fontStyle={dStyle} inkColor={p[3].hex} />
                 </div>
               )}

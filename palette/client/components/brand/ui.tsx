@@ -70,7 +70,7 @@ export function SectionShell({
           <h2 className="font-display text-[44px] font-semibold leading-none tracking-[-0.02em] text-foreground xl:text-[56px]" data-oid="7339817cfb" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{title}</h2>
           <p className="max-w-xl font-label text-label text-[var(--bp-ink)]" data-oid="28952c0966" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{blurb}</p>
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-ds-sm" data-oid="4609a66713" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{actions}</div>}
+        {actions && <div data-squeeze className="flex flex-wrap items-center gap-ds-sm" data-oid="4609a66713" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{actions}</div>}
       </div>
       <div className="flex flex-col gap-ds-xl" data-oid="8e264ab2bd" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{children}</div>
     </section>);
@@ -85,7 +85,7 @@ export function SubPanel({ title, hint, actions, children, className }: {title: 
           <h3 className="font-heading text-heading text-foreground" data-oid="fb51123e27">{title}</h3>
           {hint && <p className="font-caption text-caption text-[var(--bp-ink)]" data-oid="e5ac1e0408">{hint}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-ds-sm" data-oid="a4fc4ec5d6">{actions}</div>}
+        {actions && <div data-squeeze className="flex flex-wrap items-center gap-ds-sm" data-oid="a4fc4ec5d6">{actions}</div>}
       </div>
       {children}
     </div>);

@@ -1,0 +1,9 @@
+/* Folded button rows (lib/squeeze.ts): icons only, squared to their one-line height. */
+[data-squeeze][data-compact] [data-squeezed] {
+  font-size: 0;
+  gap: 0;
+  padding-inline: 0;
+  justify-content: center;
+  flex: none;
+  min-width: 0;
+}

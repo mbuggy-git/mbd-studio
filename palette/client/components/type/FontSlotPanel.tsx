@@ -5,7 +5,41 @@ import { TYPE_CLASSIFICATIONS, TYPE_PERSONALITY, TYPE_SHAPE } from "../../lib/br
 import { adobeFontsSearchUrl, ensureFontLoaded, FONTS, googleFontsUrl, recommendFonts, resolveFont } from "../../lib/brand/fonts";
 import { newSeed, rng } from "../../lib/brand/random";
 import type { TypeSlot } from "../../lib/brand/types";
-import { remixSlot, SIZE_MAX, SIZE_MIN, TRACKING_MAX, TRACKING_MIN, type TypeOption, type TypeRole } from "../../lib/type/state";
+import { leadingOf, paragraphOf, remixSlot, SIZE_MAX, SIZE_MIN, SPACING, TRACKING_MAX, TRACKING_MIN, type TypeOption, type TypeRole } from "../../lib/type/state";
+
+const CHIP = "rounded-full border border-border bg-white px-ds-md py-ds-xs font-label text-label text-[var(--tp-ink)] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background";
+
+/** A titled slider with its value and a row of quick picks, like the size and kerning cards. */
+function SliderCard({ id, title, note, value, shown, min, max, step, presets, onChange }: {
+  id: string;
+  title: string;
+  note: string;
+  value: number;
+  shown: string;
+  min: number;
+  max: number;
+  step: number;
+  presets: [string, number][];
+  onChange: (n: number) => void;
+}) {
+  return (
+    <div className="rounded-xl border border-[var(--tp-edge)] bg-[var(--tp-tint)] p-ds-lg">
+      <div className="mb-ds-md flex flex-wrap items-center justify-between gap-ds-sm">
+        <div className="flex flex-col gap-ds-xs">
+          <h3 className="font-heading text-heading text-[var(--tp-ink)]">{title}</h3>
+          <p className="font-caption text-caption text-[var(--tp-deep)]">{note}</p>
+        </div>
+        <output htmlFor={id} className="rounded-full bg-foreground px-ds-md py-ds-xs font-label text-label text-background">{shown}</output>
+      </div>
+      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-label={title} className="w-full cursor-pointer accent-[var(--tp-ink)]" />
+      <div className="mt-ds-md flex flex-wrap gap-ds-xs">
+        {presets.map(([label, v]) => (
+          <button key={label} type="button" aria-pressed={Math.abs(value - v) < 1e-6} onClick={() => onChange(v)} className={CHIP}>{label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 type Props = {
   role: TypeRole;
@@ -29,6 +63,11 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
   const setSize = (n: number) => onChange((o) => ({ ...o, displaySize: n }));
   const tracking = option.displayTracking ?? 0;
   const setTracking = (n: number) => onChange((o) => ({ ...o, displayTracking: n }));
+  const leading = leadingOf(option, role);
+  const paragraph = paragraphOf(option, role);
+  const range = SPACING[role];
+  const setLeading = (n: number) => onChange((o) => ({ ...o, [isDisplay ? "displayLeading" : "bodyLeading"]: Math.round(n * 100) / 100 }));
+  const setParagraph = (n: number) => onChange((o) => ({ ...o, [isDisplay ? "displayParagraph" : "bodyParagraph"]: n }));
 
   useEffect(() => {
     recKey.split("|").forEach(ensureFontLoaded);
@@ -153,6 +192,33 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
             </div>
           </div>
         )}
+
+        <div className="grid grid-cols-1 gap-ds-xl 2xl:grid-cols-2 2xl:gap-ds-lg">
+          <SliderCard
+            id={`type-leading-${role}`}
+            title="Leading"
+            note={isDisplay ? "Space between headline lines, as a multiple of the size." : "Space between lines of body copy, as a multiple of the size."}
+            value={leading}
+            shown={`${leading.toFixed(2)} · ${Math.round(leading * (isDisplay ? option.displaySize : 18))}px`}
+            min={range.leading.min}
+            max={range.leading.max}
+            step={0.05}
+            presets={isDisplay ? [["Tight 0.9", 0.9], ["Solid 1.0", 1], ["1.1", 1.1], ["1.2", 1.2]] : [["1.4", 1.4], ["1.5", 1.5], ["1.6", 1.6], ["Airy 1.8", 1.8]]}
+            onChange={setLeading}
+          />
+          <SliderCard
+            id={`type-paragraph-${role}`}
+            title="Paragraph spacing"
+            note={isDisplay ? "Space after the headline, before the body copy." : "Space between paragraphs. Press Return in the body copy to start a new one."}
+            value={paragraph}
+            shown={`${paragraph}px`}
+            min={range.paragraph.min}
+            max={range.paragraph.max}
+            step={2}
+            presets={isDisplay ? [["None 0", 0], ["16", 16], ["24", 24], ["32", 32], ["48", 48]] : [["None 0", 0], ["8", 8], ["12", 12], ["16", 16], ["24", 24]]}
+            onChange={setParagraph}
+          />
+        </div>
 
         <div className="grid grid-cols-1 gap-ds-lg xl:grid-cols-3">
           <div className="flex flex-col gap-ds-sm">

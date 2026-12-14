@@ -29,7 +29,7 @@ export function TypeHeader({ onSurprise, onShowLibrary, onNew, onSave, isSaved, 
       intro="Pick a display face, pair it with a supporting face, then color it. Every choice on the left shows up on the right. Add up to three options to compare side by side."
       colors={{ rule: "border-[var(--tp-mid)]", eyebrow: "text-[var(--tp-blush)]", title: "text-[var(--tp-ink)]", tagline: "text-[var(--tp-petal)]", intro: "text-white" }}
     >
-      <div className="flex flex-wrap items-center gap-ds-sm">
+      <div data-squeeze className="flex flex-wrap items-center gap-ds-sm">
           <button type="button" onClick={onShowLibrary} className={whiteButton}>
             <FolderOpen className="h-4 w-4" />
             Library
@@ -43,7 +43,7 @@ export function TypeHeader({ onSurprise, onShowLibrary, onNew, onSave, isSaved, 
             Surprise Me
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-ds-sm">
+        <div data-squeeze className="flex flex-wrap items-center gap-ds-sm">
           <button type="button" onClick={onSave} className={pill}>
             <Save className="h-4 w-4" />
             {isSaved ? "Update" : "Save palette"}

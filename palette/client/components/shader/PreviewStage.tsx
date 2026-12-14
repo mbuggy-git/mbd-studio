@@ -165,7 +165,7 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
             {outW} × {outH}px
           </span>
         </div>
-        <div className="flex items-center gap-ds-sm">
+        <div data-squeeze className="flex items-center gap-ds-sm">
           <button
             type="button"
             aria-pressed={comparing}

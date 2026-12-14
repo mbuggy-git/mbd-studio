@@ -6,6 +6,7 @@ import BrandPalette from "./pages/BrandPalette"
 import TypePalette from "./pages/TypePalette"
 import NotFound from "./pages/NotFound"
 import { RequireAccess } from "./components/RequireAccess"
+import { installSqueeze } from "./lib/squeeze"
 
 // Shader Palette carries its own GPU engine, so it loads only when opened.
 const ShaderPalette = lazy(() => import("./pages/ShaderPalette"))
@@ -19,6 +20,7 @@ function Titled({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function App() {
+  useEffect(() => installSqueeze(), [])
   return (
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>

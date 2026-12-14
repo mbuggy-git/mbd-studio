@@ -49,7 +49,7 @@ export function AppHeader({ query, onQueryChange, onSurprise, onClearAll, select
             Remix All
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-ds-sm">
+        <div data-squeeze className="flex flex-wrap items-center gap-ds-sm">
         <ConfirmClearButton
           onConfirm={onClearAll}
           title="Start over?"

@@ -14,6 +14,11 @@ export type TypeOption = {
   displaySize: number;
   /** Extra display letter-spacing in 1/1000 em (design-tool units). Optional for older saved options. */
   displayTracking?: number;
+  /** Line height as a multiple of the font size, and space after each paragraph in px. Optional for older saved options. */
+  displayLeading?: number;
+  displayParagraph?: number;
+  bodyLeading?: number;
+  bodyParagraph?: number;
   palette: Swatch[];
   /**
    * Dark-theme primary, secondary and accent the user has set by hand. A missing or null entry
@@ -44,6 +49,21 @@ export const SIZE_MIN = 24;
 export const SIZE_MAX = 200;
 export const TRACKING_MIN = -150;
 export const TRACKING_MAX = 400;
+
+/** Leading and paragraph-spacing ranges and defaults per role. Body copy previews at BODY_PREVIEW_SIZE. */
+export const BODY_PREVIEW_SIZE = 18;
+export const SPACING = {
+  display: { leading: { min: 0.7, max: 1.6, def: 1 }, paragraph: { min: 0, max: 96, def: 16 } },
+  body: { leading: { min: 1, max: 2.4, def: 1.6 }, paragraph: { min: 0, max: 64, def: 16 } },
+} as const;
+
+export const leadingOf = (o: TypeOption, role: TypeRole) =>
+  (role === "display" ? o.displayLeading : o.bodyLeading) ?? SPACING[role].leading.def;
+export const paragraphOf = (o: TypeOption, role: TypeRole) =>
+  (role === "display" ? o.displayParagraph : o.bodyParagraph) ?? SPACING[role].paragraph.def;
+
+/** Body copy split into paragraphs at line breaks. */
+export const paragraphs = (text: string) => text.split(/\n+/).map((p) => p.trim()).filter(Boolean);
 
 /** Total display letter-spacing in em: the shape's built-in spacing plus the user's kerning. */
 export function displaySpacingEm(o: TypeOption, shapeSpacing?: string | number): number {
@@ -101,6 +121,10 @@ export function clearOption(o: TypeOption): TypeOption {
     body: slot("Sans serif", [], []),
     displaySize: 88,
     displayTracking: 0,
+    displayLeading: SPACING.display.leading.def,
+    displayParagraph: SPACING.display.paragraph.def,
+    bodyLeading: SPACING.body.leading.def,
+    bodyParagraph: SPACING.body.paragraph.def,
     palette: [sw("#3f3f46"), sw("#71717a"), sw("#a1a1aa"), sw("#fafafa"), sw("#18181b")],
     colorDirection: null,
   };

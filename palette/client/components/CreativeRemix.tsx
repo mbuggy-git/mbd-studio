@@ -96,7 +96,7 @@ export function CreativeRemix() {
       intro="Three ingredients, one unexpected direction. Shuffle one card or all three, and let a style collide with an influence and a mood you’d never have paired yourself."
       colors={{ rule: "border-[var(--rp-deep)]", eyebrow: "text-[var(--rp-haze)]", title: "text-[var(--rp-ink)]", tagline: "text-[var(--rp-mauve)]", intro: "text-[var(--rp-haze)]" }}
     >
-      <div className="flex flex-wrap items-center gap-ds-sm">
+      <div data-squeeze className="flex flex-wrap items-center gap-ds-sm">
         <button
           type="button"
           onClick={() => mix(false)}
@@ -187,7 +187,7 @@ export function CreativeRemix() {
                 className="ds-input bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))]" data-oid="680bcdba00" />
               
             </div>
-            <div className="flex flex-wrap gap-ds-sm" data-oid="b5aa6126a6">
+            <div data-squeeze className="flex flex-wrap gap-ds-sm" data-oid="b5aa6126a6">
               <button type="button" onClick={generate} className={`ds-button ds-button-primary h-12 flex-1 rounded-lg text-body ${ACCENT.remix}`} data-oid="e2cfec53d2">
                 <Wand2 className="h-4 w-4" data-oid="10d8a71717" />
                 Generate Prompt

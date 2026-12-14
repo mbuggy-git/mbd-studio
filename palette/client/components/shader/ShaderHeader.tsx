@@ -22,7 +22,7 @@ export function ShaderHeader({ onSurprise, onSave, onClearAll }: Props) {
       intro="Pick a preset, choose where it lives — a background, an image, your type or a shape — then tune colors and movement until it feels right. Save your favorites to the Library."
       colors={{ rule: "border-[var(--sp-soft)] [--ring:#fff]", eyebrow: "text-[var(--sp-paper)]", title: "text-[var(--sp-dark)]", tagline: "text-[var(--sp-paper)]", intro: "text-white" }}
     >
-      <div className="flex flex-wrap items-center gap-ds-sm">
+      <div data-squeeze className="flex flex-wrap items-center gap-ds-sm">
         <button type="button" onClick={onSave} className="ds-button h-[42px] rounded-lg border border-[var(--sp-line)] bg-[var(--sp-paper)] px-ds-md text-[var(--sp-dark)] hover:border-[var(--sp-dark)]">
           <BookmarkPlus className="h-4 w-4" />
           Save to Library

@@ -127,7 +127,7 @@ export function PaletteEditor({ colors, locks, hidden, onChange: emit }: Props) 
         ))}
       </ul>
 
-      <div className="flex flex-wrap gap-ds-xs">
+      <div data-squeeze className="flex flex-wrap gap-ds-xs">
         <button type="button" className={TOOL} onClick={add} disabled={colors.length >= MAX}>
           <Plus className="h-3.5 w-3.5" />
           Add
