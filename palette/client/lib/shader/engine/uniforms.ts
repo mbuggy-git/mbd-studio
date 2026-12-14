@@ -1,4 +1,4 @@
-import type { AnimationSettings, ShaderParams, ShaderPreset } from "../types";
+import { shownColors, type AnimationSettings, type ShaderParams, type ShaderPreset } from "../types";
 import type { Uniforms } from "./renderer";
 
 export const hexToRgb = (hex: string): [number, number, number] => {
@@ -30,6 +30,8 @@ const FLOW: Record<AnimationSettings["direction"], [number, number]> = {
   up: [0, 1],
   down: [0, -1],
   orbit: [0, 0],
+  zoomIn: [0, 0],
+  zoomOut: [0, 0],
 };
 
 /** Seconds one loop takes at the chosen speed. */
@@ -59,7 +61,8 @@ type Input = {
 /** Turn the designer's settings into shader uniforms. */
 export function buildUniforms({ preset, params: p, animation: a, phase, transparent, pointer, size }: Input): Uniforms {
   // Up to six colors; shorter palettes repeat so every slot holds one of them.
-  const list = p.colors.length ? p.colors.slice(0, 6) : ["#000000"];
+  const used = shownColors(p);
+  const list = used.length ? used.slice(0, 6) : ["#000000"];
   const colors = [0, 1, 2, 3, 4, 5].map((i) => hexToRgb(list[i % list.length]));
   const dirRad = (p.direction * Math.PI) / 180;
   const min = Math.max(1, Math.min(size.w, size.h));
@@ -88,6 +91,7 @@ export function buildUniforms({ preset, params: p, animation: a, phase, transpar
     u_motion: a.intensity / 100,
     u_flow: FLOW[a.direction],
     u_orbit: a.direction === "orbit" ? 1 : 0,
+    u_zoom: a.direction === "zoomIn" ? 1 : a.direction === "zoomOut" ? -1 : 0,
     u_mouse: mouse,
     u_mouseOn: pointer && preset.mouse && a.followMouse ? 1 : 0,
     u_octaves: p.advanced.octaves,

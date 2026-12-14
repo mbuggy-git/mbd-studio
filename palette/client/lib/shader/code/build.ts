@@ -2,7 +2,7 @@ import { findFont } from "../../brand/fonts";
 import { VERTEX, fragmentSource } from "../engine/glsl";
 import { buildUniforms, hexToRgb, loopDuration } from "../engine/uniforms";
 import { presetById } from "../presets";
-import type { Workspace } from "../types";
+import { shownColors, type Workspace } from "../types";
 import { RUNTIME } from "./runtime";
 
 export type CodeFormat = "html" | "js" | "react" | "embed" | "glsl" | "json";
@@ -59,7 +59,7 @@ export function runtimeConfig(ws: Workspace, opts: { imageSrc?: string } = {}) {
     mouse: preset.mouse && animation.followMouse,
     mask,
     image: mode === "image" ? { src: opts.imageSrc ?? "your-image.jpg", fit: m.image.fit, zoom: m.image.zoom, x: m.image.x, y: m.image.y } : null,
-    fallback: `linear-gradient(135deg, ${params.colors.join(", ")})`,
+    fallback: `linear-gradient(135deg, ${shownColors(params).join(", ")})`,
     uniforms,
     vertex: VERTEX,
     fragment: fragmentSource(preset.look, params.advanced.precision),

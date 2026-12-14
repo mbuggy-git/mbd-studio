@@ -27,7 +27,7 @@ uniform sampler2D u_img;
 uniform float u_maskOn,u_imgOn,u_blend,u_imgMix;
 uniform vec3 u_bg,u_ink;
 uniform vec4 u_imgRect;
-uniform float u_scale,u_intensity,u_distortion,u_complexity,u_grain,u_opacity,u_rotation,u_brightness,u_contrast,u_reflect,u_refract,u_seed,u_variant,u_transparent,u_motion,u_orbit,u_mouseOn,u_octaves,u_warp,u_fresnel;
+uniform float u_scale,u_intensity,u_distortion,u_complexity,u_grain,u_opacity,u_rotation,u_brightness,u_contrast,u_reflect,u_refract,u_seed,u_variant,u_transparent,u_motion,u_orbit,u_zoom,u_mouseOn,u_octaves,u_warp,u_fresnel;
 uniform vec2 u_dir,u_flow,u_mouse;
 out vec4 fragColor;
 #define TAU 6.28318530718
@@ -99,7 +99,15 @@ void main(){
   p=rot2(p,u_rotation)/u_scale;
   MOUSE=rot2(u_mouse,u_rotation)/u_scale;
   S=vec2(h21(vec2(u_seed*.013,.37)),h21(vec2(.71,u_seed*.017)))*40.;
-  vec4 c=look(p);
+  vec4 c;
+  if(abs(u_zoom)>.5&&u_motion>.001){
+    // Zoom from the middle: the look at two scales a step apart, both growing
+    // (or shrinking) and crossfaded, so the end of each loop matches its start.
+    float t=fract(u_phase);
+    if(u_zoom<0.)t=1.-t;
+    float K=1.5+u_motion*2.5;
+    c=mix(look(p*pow(K,-t)),look(p*pow(K,1.-t)),smoothstep(0.,1.,t));
+  }else c=look(p);
 #ifndef HANDLES_IMAGE
   if(HASIMG()){
     vec4 im=IMG(UV);

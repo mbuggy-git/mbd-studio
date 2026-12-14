@@ -1,6 +1,6 @@
 import { hexToRgb, loopDuration } from "./engine/uniforms";
 import { categoryLabel, presetById } from "./presets";
-import type { CategoryId, Workspace } from "./types";
+import { shownColors, type CategoryId, type MotionDirection, type Workspace } from "./types";
 
 export type PromptTarget = "firefly" | "figma" | "claude" | "general";
 
@@ -73,6 +73,9 @@ const STYLE: Record<CategoryId, string> = {
 
 const level = (n: number) => (n >= 70 ? "strong" : n >= 40 ? "moderate" : n > 10 ? "subtle" : "minimal");
 const speed = (s: number) => (s <= 0.6 ? "slow, calm" : s >= 1.6 ? "fast, energetic" : "smooth, steady");
+/** How the motion travels, in words: "drifting left", "zooming in from the center"... */
+const moveWords = (d: MotionDirection, verb: string) =>
+  d === "orbit" ? "in a gentle orbit" : d === "zoomIn" ? "zooming in from the center" : d === "zoomOut" ? "zooming out toward the center" : `${verb} ${d}`;
 
 const FIREFLY_ASPECT: Record<string, string> = { "1:1": "Square (1:1)", "16:9": "Widescreen (16:9)", "9:16": "Vertical (9:16)", "4:5": "Portrait (3:4)", "3:2": "Landscape (4:3)" };
 
@@ -114,12 +117,12 @@ export function buildPrompt(target: PromptTarget, ws: Workspace): string {
   const look = `${preset.name.toLowerCase()} effect: ${preset.blurb.replace(/\.$/, "").toLowerCase()}`;
 
   if (target === "firefly") {
-    const names = uniqueNames(p.colors);
+    const names = uniqueNames(shownColors(p));
     return [
       `${ws.mode === "background" ? "Abstract " : ""}${look}, ${subject(ws, true)}.`.replace(/^./, (c) => c.toUpperCase()),
       `Style: ${STYLE[preset.category]}. ${level(p.intensity)[0].toUpperCase() + level(p.intensity).slice(1)} effect, ${level(p.distortion)} distortion${p.grain > 10 ? `, ${level(p.grain)} film grain` : ""}.`,
       `Color palette: ${list(names)}, nothing else.`,
-      animated ? `Motion: ${speed(a.speed)} movement ${a.direction === "orbit" ? "in a gentle orbit" : `drifting ${a.direction}`}, looping seamlessly.` : "",
+      animated ? `Motion: ${speed(a.speed)} movement ${moveWords(a.direction, "drifting")}, looping seamlessly.` : "",
       `High detail, clean and polished, no watermark, ${ws.mode === "typography" ? "no other text" : "no text"}.`,
       `\nSettings: Aspect ratio ${FIREFLY_ASPECT[ws.preview.aspect] ?? `closest to ${size.label}`} · Content type Art${ws.mode === "image" ? " · upload your photo as the Structure or Composition reference" : ""}${animated ? " · for video, use Firefly Video with this prompt" : ""}.`,
     ]
@@ -134,7 +137,7 @@ export function buildPrompt(target: PromptTarget, ws: Workspace): string {
     const lines = [
       `Create a ${size.w}×${size.h} frame named "${preset.name}".`,
       `Fill it with a ${look} — ${STYLE[preset.category]}.`,
-      `Use exactly these colors: ${p.colors.map((c, i) => `${c.toUpperCase()} (${roles[i]})`).join(", ")}.`,
+      `Use exactly these colors: ${shownColors(p).map((c, i) => `${c.toUpperCase()} (${roles[i]})`).join(", ")}.`,
     ];
     if (ws.mode === "typography") {
       const t = m.type;
@@ -162,7 +165,7 @@ export function buildPrompt(target: PromptTarget, ws: Workspace): string {
       "",
       "Look:",
       `- ${STYLE[preset.category][0].toUpperCase() + STYLE[preset.category].slice(1)}.`,
-      `- Palette (blend between colors in OKLab, not RGB): ${p.colors.map((c) => c.toUpperCase()).join(", ")}.`,
+      `- Palette (blend between colors in OKLab, not RGB): ${shownColors(p).map((c) => c.toUpperCase()).join(", ")}.`,
       `- Scale ${p.scale.toFixed(2)}, intensity ${p.intensity}/100, distortion ${p.distortion}/100, detail ${p.complexity}/10, grain ${p.grain}/100, rotation ${p.rotation}°, brightness ${p.brightness}%, contrast ${p.contrast}%, seed ${p.seed}.`,
       `- Placement: ${subject(ws, false)}.`,
       "",
@@ -189,9 +192,9 @@ export function buildPrompt(target: PromptTarget, ws: Workspace): string {
   return [
     `Create a ${look} (${categoryLabel(preset.category).toLowerCase()} style), ${subject(ws, false)}, at a ${size.label} aspect ratio${ws.preview.transparent ? " on a transparent background" : ""}.`,
     `Style: ${STYLE[preset.category]}.`,
-    `Use this color palette: ${p.colors.map((c) => `${colorName(c)} (${c.toUpperCase()})`).join(", ")}.`,
+    `Use this color palette: ${shownColors(p).map((c) => `${colorName(c)} (${c.toUpperCase()})`).join(", ")}.`,
     `Pattern scale around ${p.scale.toFixed(2)}×, ${level(p.intensity)} intensity, ${level(p.distortion)} distortion, detail level ${p.complexity} of 10, ${level(p.grain)} film grain, rotated ${p.rotation}°.`,
-    animated ? `Animate it with ${speed(a.speed)} motion ${a.direction === "orbit" ? "in a gentle orbit" : `flowing ${a.direction}`}, as a ${a.seamless ? "seamless " : ""}${loopDuration(a).toFixed(1)}-second loop.` : "Keep it as a still image.",
+    animated ? `Animate it with ${speed(a.speed)} motion ${moveWords(a.direction, "flowing")}, as a ${a.seamless ? "seamless " : ""}${loopDuration(a).toFixed(1)}-second loop.` : "Keep it as a still image.",
     "Polished and high resolution, for web, app and brand use.",
   ].join(" ");
 }

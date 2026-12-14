@@ -130,7 +130,15 @@ export type ShaderParams = {
   advanced: AdvancedParams;
   /** Colors and settings that Surprise Me leaves alone. */
   locks?: ParamLocks;
+  /** One flag per color: hidden colors stay in the list but the shader skips them. */
+  hiddenColors?: boolean[];
 };
+
+/** The colors the shader actually uses: the palette minus hidden ones, never fewer than two. */
+export function shownColors(p: Pick<ShaderParams, "colors" | "hiddenColors">): string[] {
+  const shown = p.colors.filter((_, i) => !p.hiddenColors?.[i]);
+  return shown.length >= 2 ? shown : p.colors;
+}
 
 export type ParamLocks = {
   /** One flag per color, in palette order. */
@@ -139,7 +147,7 @@ export type ParamLocks = {
   params: string[];
 };
 
-export type MotionDirection = "left" | "right" | "up" | "down" | "orbit";
+export type MotionDirection = "left" | "right" | "up" | "down" | "orbit" | "zoomIn" | "zoomOut";
 
 export type AnimationSettings = {
   speed: number;

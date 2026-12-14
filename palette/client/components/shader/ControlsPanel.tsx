@@ -72,7 +72,7 @@ export function ControlsPanel({ preset, params, onChange, onReset, onSurprise, o
 
       {controls.includes("palette") && (
         <Collapsible id="customize-colors" order={boxes} title="Color palette" meta={`${params.colors.length} of 6`} desktopTitle={false} className="max-xl:flex max-xl:flex-col max-xl:gap-ds-md max-xl:rounded-lg max-xl:border max-xl:border-[var(--sp-line)] max-xl:bg-white max-xl:p-ds-md">
-          <PaletteEditor colors={params.colors} locks={locks.colors} onChange={(colors, colorLocks) => onChange({ ...params, colors, locks: { ...locks, colors: colorLocks } })} />
+          <PaletteEditor colors={params.colors} locks={locks.colors} hidden={params.hiddenColors ?? []} onChange={(colors, colorLocks, hiddenColors) => onChange({ ...params, colors, locks: { ...locks, colors: colorLocks }, hiddenColors })} />
         </Collapsible>
       )}
 

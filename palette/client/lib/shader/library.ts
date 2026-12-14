@@ -45,6 +45,7 @@ export function normalizeWorkspace(raw: unknown): Workspace {
       params: Array.isArray(l.params) ? l.params.filter((x): x is string => typeof x === "string") : [],
     };
   }
+  if (Array.isArray(rp.hiddenColors)) params.hiddenColors = rp.hiddenColors.map(Boolean).slice(0, 6);
   const blend = ["normal", "screen", "multiply", "overlay"];
   if (!blend.includes(params.advanced.blendMode)) params.advanced.blendMode = "normal";
   const rm = isObj(r.modeSettings) ? r.modeSettings : {};

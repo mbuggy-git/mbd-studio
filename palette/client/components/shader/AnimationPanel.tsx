@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RefreshCw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Expand, RefreshCw, Shrink } from "lucide-react";
 import type { AnimationSettings, ShaderPreset } from "../../lib/shader/types";
 import { SliderRow, ToggleRow } from "./ui";
 
@@ -26,7 +26,7 @@ export function AnimationPanel({ preset, animation, onChange }: Props) {
 
         <div className="flex flex-col gap-ds-xs">
           <p className="font-label text-label text-[var(--sp-dark)]">Motion direction</p>
-          <div role="radiogroup" aria-label="Motion direction" className="grid grid-cols-5 gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
+          <div role="radiogroup" aria-label="Motion direction" className="grid grid-cols-7 gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
             <button type="button" role="radio" aria-checked={animation.direction === "left"} aria-label="Left" onClick={() => set("direction", "left")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -41,6 +41,12 @@ export function AnimationPanel({ preset, animation, onChange }: Props) {
             </button>
             <button type="button" role="radio" aria-checked={animation.direction === "orbit"} aria-label="Orbit" onClick={() => set("direction", "orbit")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
               <RefreshCw className="h-4 w-4" />
+            </button>
+            <button type="button" role="radio" aria-checked={animation.direction === "zoomIn"} aria-label="Zoom in from the center" title="Zoom in from the center" onClick={() => set("direction", "zoomIn")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
+              <Expand className="h-4 w-4" />
+            </button>
+            <button type="button" role="radio" aria-checked={animation.direction === "zoomOut"} aria-label="Zoom out toward the center" title="Zoom out toward the center" onClick={() => set("direction", "zoomOut")} className="flex justify-center rounded-md py-ds-sm text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
+              <Shrink className="h-4 w-4" />
             </button>
           </div>
         </div>
