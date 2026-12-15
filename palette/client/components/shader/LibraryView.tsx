@@ -14,8 +14,8 @@ function LibThumb({ item, preset }: { item: SavedShader; preset: ShaderPreset })
     <span className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--sp-line)]">
       {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       {item.image && (
-        <span className="absolute left-ds-sm top-ds-sm inline-flex items-center gap-[4px] rounded-full bg-black/55 px-ds-sm py-[2px] font-caption text-[11px] text-white">
-          <ImageIcon className="h-3 w-3" /> {item.image.name}
+        <span data-tip={item.image.name} className="absolute left-ds-sm top-ds-sm flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white">
+          <ImageIcon className="h-3.5 w-3.5" />
         </span>
       )}
     </span>
@@ -196,7 +196,7 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
                   <p className="font-caption text-[11px] text-[var(--sp-mid)]">
                     Created {fmt(s.createdAt)} · Edited {fmt(s.updatedAt)}
                   </p>
-                  <div className="flex flex-wrap gap-ds-xs border-t border-[var(--sp-line)] pt-ds-sm">
+                  <div data-squeeze="row" className="flex gap-ds-xs border-t border-[var(--sp-line)] pt-ds-sm">
                     <button type="button" onClick={() => onOpen(s)} className="ds-button min-h-[32px] rounded-md px-ds-sm text-[var(--sp-dark)] hover:bg-[var(--sp-line)]">
                       <SquarePen className="h-4 w-4" />
                       Edit
@@ -218,6 +218,7 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
                     </button>
                     <button type="button" onClick={() => downloadText(`${fileSlug(s.name)}.json`, libraryFile([s]))} aria-label={`Download ${s.name} settings`} title="Download settings (.json)" className="ds-button min-h-[32px] rounded-md px-ds-sm text-[var(--sp-dark)] hover:bg-[var(--sp-line)]">
                       <Download className="h-4 w-4" />
+                      <span className="sr-only">Download</span>
                     </button>
                     <button
                       type="button"

@@ -3,6 +3,11 @@
  * one of its icon buttons wraps onto a second line, the whole row shows icons
  * only (see squeeze.css) and each icon gets a tooltip like the app menu's. The
  * labels come back once the row is wider than where they wrapped.
+ *
+ * data-squeeze="row" is for one-word labels, which can't wrap: the row (not
+ * flex-wrap) folds when its buttons no longer fit on one line.
+ *
+ * data-tip="text" gives any element the same tooltip.
  */
 
 const ROW = "[data-squeeze]";
@@ -27,6 +32,9 @@ function wraps(b: HTMLButtonElement): boolean {
   }
   return tops.size > 1;
 }
+
+/** True when the row can't show its labels on one line. */
+const tight = (row: HTMLElement) => targets(row).some(wraps) || (row.dataset.squeeze === "row" && row.scrollWidth > row.clientWidth + 1);
 
 /** The room a row has: its parent's width, since some rows shrink to fit their buttons. */
 const room = (row: HTMLElement) => (row.parentElement ?? row).getBoundingClientRect().width;
@@ -74,23 +82,23 @@ function check(row: HTMLElement) {
   if (row.dataset.compact !== undefined) {
     if (room(row) > (broke.get(row) ?? Infinity) + 1) {
       expand(row);
-      if (targets(row).some(wraps)) compact(row);
+      if (tight(row)) compact(row);
     }
-  } else if (targets(row).some(wraps)) compact(row);
+  } else if (tight(row)) compact(row);
 }
 
 // One tooltip for every folded row, styled like the menu's.
 let tip: HTMLSpanElement | null = null;
-function showTip(b: HTMLButtonElement) {
+function showTip(b: HTMLElement) {
   tip ??= Object.assign(document.createElement("span"), {
     role: "tooltip",
     className:
-      "pointer-events-none fixed z-50 w-max max-w-[280px] rounded-md bg-white px-ds-sm py-ds-xs font-caption text-caption uppercase tracking-[0.16em] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] transition-opacity duration-150",
+      "pointer-events-none fixed z-50 w-max max-w-[280px] wrap-anywhere rounded-md bg-white px-ds-sm py-ds-xs font-caption text-caption uppercase tracking-[0.16em] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] transition-opacity duration-150",
   });
   if (!tip.isConnected) document.body.appendChild(tip);
   const ink = document.querySelector<HTMLElement>('nav[aria-label="Switch tool"] [aria-current="page"]');
   tip.style.color = ink ? getComputedStyle(ink).backgroundColor : "#18181b";
-  tip.textContent = b.textContent?.trim() ?? "";
+  tip.textContent = b.dataset.tip ?? b.textContent?.trim() ?? "";
   const r = b.getBoundingClientRect();
   tip.style.opacity = "1";
   const w = tip.getBoundingClientRect().width;
@@ -99,7 +107,9 @@ function showTip(b: HTMLButtonElement) {
 }
 const hideTip = () => tip && (tip.style.opacity = "0");
 
-function iconOf(e: Event): HTMLButtonElement | null {
+function iconOf(e: Event): HTMLElement | null {
+  const tipped = (e.target as Element | null)?.closest?.<HTMLElement>("[data-tip]");
+  if (tipped) return tipped;
   const b = (e.target as Element | null)?.closest?.("button");
   const row = b?.closest<HTMLElement>(ROW);
   return b instanceof HTMLButtonElement && row?.dataset.compact !== undefined && targets(row).includes(b) ? b : null;
