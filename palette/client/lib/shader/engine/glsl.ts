@@ -48,13 +48,44 @@ float noise(vec3 p){
 }
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<8;i++){if(float(i)>=u_octaves)break;s+=a*noise(p);p=p*2.03+vec3(17.1,9.2,3.7);a*=.5;}return s;}
 
-// Travel through the noise field. Seamless: around an ellipse, so it returns home each loop.
+// The same noise with a fourth axis, w. At w=0 it equals noise(p) exactly.
+float W4=0.;
+float slice4(vec3 i,vec3 f,vec3 u,float iw,float fw){
+  vec4 n[2];
+  for(int z=0;z<2;z++){
+    vec4 r;
+    for(int k=0;k<4;k++){
+      vec3 o=vec3(float(k&1),float(k>>1),float(z));
+      vec3 c=i+o+iw*vec3(31.7,57.3,83.9);
+      vec3 g=h33(c);
+      r[k]=dot(g,f-o)+(2.*fract((g.x+g.y+g.z)*13.7)-1.)*fw;
+    }
+    n[z]=r;
+  }
+  vec4 m=mix(n[0],n[1],u.z);
+  return mix(mix(m.x,m.y,u.x),mix(m.z,m.w,u.x),u.y);
+}
+float noise4(vec3 p,float w){
+  if(w<=0.)return noise(p);
+  vec3 i=floor(p),f=fract(p);
+  vec3 u=f*f*f*(f*(f*6.-15.)+10.);
+  float iw=floor(w),fw=w-iw;
+  return mix(slice4(i,f,u,iw,fw),slice4(i,f,u,iw+1.,fw-1.),fw*fw*fw*(fw*(fw*6.-15.)+10.));
+}
+// Noise that moves with mo(): use these wherever the motion is added in.
+float noiseL(vec3 p){return noise4(p,W4);}
+// Only the two largest layers pay for the fourth axis; the fine detail rides on them.
+float fbmL(vec3 p){float a=.5,s=0.;for(int i=0;i<8;i++){if(float(i)>=u_octaves)break;s+=a*(i<2?noise4(p,W4*(i<1?1.:2.03)):noise(p));p=p*2.03+vec3(17.1,9.2,3.7);a*=.5;}return s;}
+
+// Travel through the noise field. Seamless: the drift swings out and back, while
+// the shapes evolve around a circle in z and w. A circle has one constant speed,
+// so they never stall before the loop restarts.
 vec3 mo(float r){
   float k=r*u_motion*2.;
   vec2 flow=u_flow*(1.-u_orbit);
   if(u_loop>.5){
-    vec2 xy=flow*k*sin(A)+u_orbit*k*.6*vec2(cos(A)-1.,sin(A));
-    return vec3(xy,k*.8*(1.-cos(A))+k*.3*sin(A));
+    W4=k*.65*(1.-cos(A));
+    return vec3(flow*k*sin(A)+u_orbit*k*.6*vec2(cos(A)-1.,sin(A)),k*.65*sin(A));
   }
   float t=u_phase*TAU;
   return vec3(flow*k*t*.4+u_orbit*k*.6*vec2(cos(t)-1.,sin(t)),k*t*.25);
@@ -140,7 +171,7 @@ export const LOOKS: Record<Look, string> = {
 vec4 look(vec2 p){
   vec3 m=mo(.5);
   float w=(.25+u_warp)*u_distortion;
-  vec2 q=p+w*vec2(noise(vec3(p*1.1+S,m.z)),noise(vec3(p*1.1+S+5.2,m.z+3.)));
+  vec2 q=p+w*vec2(noiseL(vec3(p*1.1+S,m.z)),noiseL(vec3(p*1.1+S+5.2,m.z+3.)));
   vec3 acc=vec3(0);float ws=0.;
   float soft=u_variant>.5?.09:.03;
   for(int i=0;i<6;i++){
@@ -165,10 +196,10 @@ vec4 look(vec2 p){
     float fi=float(i);if(fi>=n)break;
     float x=p.x*(.7+fi*.18)+S.x+fi*2.3;
     if(u_mouseOn>.5)x+=.4*exp(-length(p-MOUSE)*2.);
-    float wave=-.15+fi*.14+.32*noise(vec3(x*.7,fi*1.3,m.z))*(.6+u_distortion*1.6)+.12*sin(x*1.4+A+fi*1.9);
+    float wave=-.15+fi*.14+.32*noiseL(vec3(x*.7,fi*1.3,m.z))*(.6+u_distortion*1.6)+.12*sin(x*1.4+A+fi*1.9);
     float d=p.y-wave;
     float curtain=smoothstep(-.02,.03,d)*exp(-max(d,0.)*(4.5-u_intensity*2.5));
-    float streak=.55+.45*noise(vec3(x*9.,fi*3.1,m.z*1.5));
+    float streak=.55+.45*noiseL(vec3(x*9.,fi*3.1,m.z*1.5));
     float a=clamp(curtain*streak*(.8+u_intensity*.6),0.,1.);
     glow+=pal(.34+.66*fi/max(n-1.,1.))*a*.85;cov=max(cov,a);
   }
@@ -182,8 +213,8 @@ vec4 look(vec2 p){
 vec4 look(vec2 p){
   vec3 m=mo(.4);
   float w=(.3+u_warp)*u_distortion*1.6;
-  vec2 q=p+w*vec2(noise(vec3(p*.9+S,m.z)),noise(vec3(p*.9+S+3.3,m.z)));
-  if(u_variant>.5)q+=w*vec2(noise(vec3(q*1.8+S,m.z+1.)),noise(vec3(q*1.8+S+7.,m.z+1.)));
+  vec2 q=p+w*vec2(noiseL(vec3(p*.9+S,m.z)),noiseL(vec3(p*.9+S+3.3,m.z)));
+  if(u_variant>.5)q+=w*vec2(noiseL(vec3(q*1.8+S,m.z+1.)),noiseL(vec3(q*1.8+S+7.,m.z+1.)));
   float t=dot(q,u_dir)*(.12+u_complexity*.035)+u_phase*step(.001,u_motion);
   if(HASIMG()){
     vec4 im=IMGP(q);
@@ -197,7 +228,7 @@ vec4 look(vec2 p){
 }`,
 
   chrome: `
-float H(vec2 p,vec3 m){vec3 q=vec3(p*.55+S,0.)+m;return noise(q)+.5*noise(q*2.03+3.1)+.22*noise(q*4.1+7.7)*min(u_octaves/4.,1.)+.5*u_distortion*noise(vec3(p*.3+S,m.z*.5));}
+float H(vec2 p,vec3 m){vec3 q=vec3(p*.55+S,0.)+m;return noiseL(q)+.5*noiseL(q*2.03+3.1)+.22*noiseL(q*4.1+7.7)*min(u_octaves/4.,1.)+.5*u_distortion*noiseL(vec3(p*.3+S,m.z*.5));}
 vec4 look(vec2 p){
   vec3 m=mo(.5);
   float e=.01;float h=H(p,m);
@@ -217,7 +248,7 @@ vec4 look(vec2 p){
 }`,
 
   iridescent: `
-float F(vec2 p,vec3 m){vec3 q=vec3(p*.6+S,0.)+m;return (noise(q)+.5*noise(q*2.03+5.))*(.8+u_distortion*1.4);}
+float F(vec2 p,vec3 m){vec3 q=vec3(p*.6+S,0.)+m;return (noiseL(q)+.5*noiseL(q*2.03+5.))*(.8+u_distortion*1.4);}
 vec4 look(vec2 p){
   vec3 m=mo(.5);
   float e=.01;float h=F(p,m);
@@ -266,7 +297,7 @@ vec4 look(vec2 p){
 vec4 look(vec2 p){
   vec3 m=mo(.4);
   vec2 j=(h22(floor(p*260.)+S)-.5)*u_refract*.12;
-  j+=vec2(noise(vec3(p*5.,m.z)),noise(vec3(p*5.+3.,m.z)))*u_distortion*.12;
+  j+=vec2(noiseL(vec3(p*5.,m.z)),noiseL(vec3(p*5.+3.,m.z)))*u_distortion*.12;
   vec2 q=p+j;
   vec3 acc=vec3(0);float ws=0.;
   for(int i=0;i<6;i++){
@@ -341,8 +372,8 @@ vec4 look(vec2 p){
 vec4 look(vec2 p){
   vec3 m=mo(.25);
   vec2 q=p*(.9+u_complexity*.08)+S;
-  float w=fbm(vec3(q,0.)+m);
-  float w2=fbm(vec3(q*1.8+w*2.5*(.4+u_distortion),1.7)+m);
+  float w=fbmL(vec3(q,0.)+m);
+  float w2=fbmL(vec3(q*1.8+w*2.5*(.4+u_distortion),1.7)+m);
   float v=abs(sin((q.x*.8+q.y*.5)*2.+w2*7.*(.35+u_intensity*.8)));
   float vein=pow(1.-v,8.+(1.-u_intensity)*16.);
   float fine=pow(1.-abs(sin(q.x*3.+w*14.)),30.)*.5;
@@ -358,9 +389,9 @@ vec4 look(vec2 p){
   vec3 m=mo(.6);
   vec2 q=p*(.7+u_complexity*.08)+S;
   float k=2.5*(.4+u_distortion);
-  vec2 a=vec2(fbm(vec3(q,0.)+m),fbm(vec3(q+vec2(5.2,1.3),0.)+m));
-  vec2 b=vec2(fbm(vec3(q+k*a+vec2(1.7,9.2),.5)+m),fbm(vec3(q+k*a+vec2(8.3,2.8),.5)+m));
-  float f=fbm(vec3(q+k*b,1.)+m)*1.5+.5;
+  vec2 a=vec2(fbmL(vec3(q,0.)+m),fbmL(vec3(q+vec2(5.2,1.3),0.)+m));
+  vec2 b=vec2(fbmL(vec3(q+k*a+vec2(1.7,9.2),.5)+m),fbmL(vec3(q+k*a+vec2(8.3,2.8),.5)+m));
+  float f=fbmL(vec3(q+k*b,1.)+m)*1.5+.5;
   float dens=clamp(smoothstep(.2,.95,f)*(.55+u_intensity*.8),0.,1.);
   vec3 ink=pal(.34+.66*clamp(length(b)*1.8,0.,1.));
   if(u_variant<.5)ink=mix(ink,u_c[3],smoothstep(.6,1.,dens)*.45);
@@ -402,7 +433,7 @@ vec4 look(vec2 p){
     vec3 col=pal(clamp(.1+tooth*.35+fib*.4,0.,1.))+(tooth-t2)*2.*u_intensity;
     return vec4(col,1.);
   }
-  vec3 col=pal(clamp(UV.y*.9+.05+fbm(vec3(p*.8+S,0.)+m)*.3,0.,1.));
+  vec3 col=pal(clamp(UV.y*.9+.05+fbmL(vec3(p*.8+S,0.)+m)*.3,0.,1.));
   col+=(h21(floor(UV*vec2(u_res.x/u_res.y,1.)*480.)+fr*vec2(9.1,3.7))-.5)*(.15+u_intensity*.25);
   col*=1.-.7*dot(UV-.5,UV-.5);
   col*=vec3(1.04,.99,.92);
@@ -413,7 +444,7 @@ vec4 look(vec2 p){
 #define HANDLES_IMAGE
 float tone(vec2 p,vec3 m){
   if(HASIMG()){vec4 im=IMGP(p);return clamp((1.-luma(im.rgb))*im.a,0.,1.);}
-  return clamp(fbm(vec3(p*.8+S,0.)+m)*1.1+.5+dot(p,u_dir)*.22,0.,1.);
+  return clamp(fbmL(vec3(p*.8+S,0.)+m)*1.1+.5+dot(p,u_dir)*.22,0.,1.);
 }
 vec4 look(vec2 p){
   vec3 m=mo(.4);
@@ -426,7 +457,7 @@ vec4 look(vec2 p){
     float ink=1.-smoothstep(r-aa,r+aa,d);
     vec3 ic=t>.62?u_c[2]:u_c[1];
     vec2 g2=rot2(p,.26)*cells*.5;vec2 f2=fract(g2)-.5;
-    float t2=clamp(noise(vec3(floor(g2)*.15+S+4.,m.z))+.2,0.,1.);
+    float t2=clamp(noiseL(vec3(floor(g2)*.15+S+4.,m.z))+.2,0.,1.);
     float d2=length(f2);float aa2=fwidth(d2);
     float ink2=(1.-smoothstep(t2*.4-aa2,t2*.4+aa2,d2))*step(.55,t2);
     if(HASIMG()){
@@ -459,8 +490,8 @@ float screen(vec2 p,float ang,float t,float cells){vec2 g=rot2(p,ang)*cells;vec2
 vec4 look(vec2 p){
   vec3 m=mo(.4);
   float cells=10.+u_complexity*5.;
-  float tA=clamp(fbm(vec3(p*.7+S,0.)+m)*1.2+.45+dot(p,u_dir)*.2,0.,1.)*(.4+u_intensity*.7);
-  float tB=clamp(fbm(vec3(p*.7+S+11.,2.)+m)*1.2+.45-dot(p,u_dir)*.2,0.,1.)*(.4+u_intensity*.7);
+  float tA=clamp(fbmL(vec3(p*.7+S,0.)+m)*1.2+.45+dot(p,u_dir)*.2,0.,1.)*(.4+u_intensity*.7);
+  float tB=clamp(fbmL(vec3(p*.7+S+11.,2.)+m)*1.2+.45-dot(p,u_dir)*.2,0.,1.)*(.4+u_intensity*.7);
   vec4 im=vec4(0);
   if(HASIMG()){im=IMGP(p);tA=clamp(1.-im.g,0.,1.)*(.5+u_intensity*.6);tB=clamp(1.-im.r,0.,1.)*(.5+u_intensity*.6);}
   vec2 mis=vec2(.012,-.008)*(.3+u_distortion*2.);
@@ -485,7 +516,7 @@ vec4 look(vec2 p){
   vec2 cell=floor(gl_FragCoord.xy/unit/px);
   vec2 pc=((cell+.5)*px*unit-.5*u_res)/min(u_res.x,u_res.y)*2.;
   pc=rot2(pc,u_rotation)/u_scale;
-  float t=clamp(fbm(vec3(pc*.9+S,0.)+m)*1.3*(.5+u_intensity)+.5+dot(pc,u_dir)*.3,0.,1.);
+  float t=clamp(fbmL(vec3(pc*.9+S,0.)+m)*1.3*(.5+u_intensity)+.5+dot(pc,u_dir)*.3,0.,1.);
   vec4 im=vec4(1);
   if(HASIMG()){im=IMGP(pc);t=clamp((luma(im.rgb)-.5)*(.6+u_intensity*.8)+.5,0.,1.);}
   float lv=clamp(floor(t*(u_n-1.)+bayer8(cell)*.999),0.,u_n-1.);
@@ -504,7 +535,7 @@ vec4 look(vec2 p){
 vec4 look(vec2 p){
   vec3 m=mo(.4);
   float n=2.+u_complexity*.6;
-  vec2 q=p+u_distortion*.25*vec2(noise(vec3(p*1.2+S,m.z)),noise(vec3(p*1.2+S+4.,m.z)));
+  vec2 q=p+u_distortion*.25*vec2(noiseL(vec3(p*1.2+S,m.z)),noiseL(vec3(p*1.2+S+4.,m.z)));
   q+=mix(u_flow,vec2(.7071),u_orbit)*u_phase*floor(u_motion*3.+.5)/n;
   vec2 g=q*n;vec2 gm=g*5.;
   vec2 fM=abs(fract(g-.5)-.5)/fwidth(g);
@@ -550,7 +581,7 @@ vec4 look(vec2 p){
     return vec4(col,1.);
   }
   if(HASIMG()){vec4 im=IMGP(q*.8);vec4 o=IMGP(p);return vec4(mix(o.rgb,im.rgb,u_imgMix),max(o.a,im.a*u_imgMix));}
-  float f=fbm(vec3(q*1.8+S,0.)+m*.5);
+  float f=fbmL(vec3(q*1.8+S,0.)+m*.5);
   vec3 col=palc(f*1.5+r*.7-u_phase*step(.001,u_motion));
   col*=.75+.35*smoothstep(0.,.3,abs(sin(r*6.+f*4.)));
   return vec4(col,1.);
@@ -582,7 +613,7 @@ vec4 look(vec2 p){
   vec3 m=mo(.4);
   float n=(6.+u_complexity*3.)*.5;
   vec2 id=floor(p*n);vec2 c=(id+.5)/n;
-  float t=clamp(fbm(vec3(c*.8+S,0.)+m)*1.4*(.5+u_intensity)+.5+dot(c,u_dir)*.25,0.,1.);
+  float t=clamp(fbmL(vec3(c*.8+S,0.)+m)*1.4*(.5+u_intensity)+.5+dot(c,u_dir)*.25,0.,1.);
   vec3 col=pal(mix(t,floor(t*4.)/3.,.6));
   vec4 im=vec4(1);
   if(HASIMG()){im=IMGP(c);col=mix(im.rgb,floor(im.rgb*(3.+u_intensity*6.)+.5)/(3.+u_intensity*6.),.5);}
@@ -615,10 +646,10 @@ vec4 look(vec2 p){
   vec2 src=u_mouseOn>.5?MOUSE:vec2(-.3,1.25);
   vec2 v=p-src;float r=length(v);float a=atan(v.x,-v.y);
   float k=4.+u_complexity*2.;
-  float beams=fbm(vec3(a*k+S.x,m.z*.6,S.y))+.5*noise(vec3(a*k*3.,m.z,1.));
+  float beams=fbmL(vec3(a*k+S.x,m.z*.6,S.y))+.5*noiseL(vec3(a*k*3.,m.z,1.));
   beams=smoothstep(0.,.7,beams+.2)*(.5+u_intensity);
   float fall=exp(-r*(1.1-u_intensity*.5));
-  float haze=fbm(vec3(p*1.5+S,1.)+m)*.3+.3;
+  float haze=fbmL(vec3(p*1.5+S,1.)+m)*.3+.3;
   float light=clamp(beams*fall*1.4+fall*.25+haze*fall*.4*u_distortion,0.,1.5);
   vec3 lc=pal(.34+.66*clamp(light*.7,0.,1.));
   if(u_transparent>.5)return vec4(lc,clamp(light,0.,1.));
@@ -705,7 +736,7 @@ vec3 tape(vec2 uv){
     if(uv.y<.24)col=mod(b,2.)==0.?u_c[0]*.7:vec3(.12);
     return col;
   }
-  float f=fbm(vec3(uv*2.+S,0.)+mo(.4));
+  float f=fbmL(vec3(uv*2.+S,0.)+mo(.4));
   return pal(clamp(uv.y*.6+f*.8+.25,0.,1.));
 }
 vec4 look(vec2 p){
@@ -731,7 +762,7 @@ vec4 look(vec2 p){
   vec3 m=mo(.4);
   vec2 c=u_mouseOn>.5?MOUSE:vec2(0);
   vec2 q=p-c;
-  q+=u_distortion*.45*vec2(noise(vec3(p*1.2+S,m.z)),noise(vec3(p*1.2+S+4.,m.z)));
+  q+=u_distortion*.45*vec2(noiseL(vec3(p*1.2+S,m.z)),noiseL(vec3(p*1.2+S+4.,m.z)));
   float r=length(q);
   float a=atan(q.y,q.x)/TAU+.5;
   float twist=r*u_intensity*(.15+u_complexity*.05)*(u_variant>.5?-1.:1.);
@@ -749,7 +780,7 @@ vec3 vor(vec2 p){
 vec4 look(vec2 p){
   vec3 m=mo(.3);
   float k=2.+u_complexity*.8;
-  vec2 q=p*k+u_distortion*.7*vec2(noise(vec3(p*2.+S,m.z)),noise(vec3(p*2.+S+3.,m.z)));
+  vec2 q=p*k+u_distortion*.7*vec2(noiseL(vec3(p*2.+S,m.z)),noiseL(vec3(p*2.+S+3.,m.z)));
   vec3 v=vor(q);
   vec2 tilt=(h22(v.yz+7.)-.5)*2.;
   vec3 n=normalize(vec3(tilt*(.35+u_intensity*.6),1.));
@@ -783,8 +814,8 @@ vec4 look(vec2 p){
   float lead=1.-smoothstep(.02,.05+.05*u_intensity,v.x);
   vec3 col;float a;
   if(HASIMG()){vec4 im=IMGP(p+off);col=mix(IMGP(p).rgb,im.rgb,u_imgMix);a=im.a;}
-  else{col=palc(h21(v.yz+3.)+.12*noise(vec3(p*2.+S,m.z)));a=.6+.35*u_intensity;}
-  col+=.2*u_distortion*noise(vec3(p*7.,m.z))+.14*(1.-smoothstep(0.,.3,v.x));
+  else{col=palc(h21(v.yz+3.)+.12*noiseL(vec3(p*2.+S,m.z)));a=.6+.35*u_intensity;}
+  col+=.2*u_distortion*noiseL(vec3(p*7.,m.z))+.14*(1.-smoothstep(0.,.3,v.x));
   col=mix(col,u_c[0]*.35,lead*(.5+.5*u_intensity));
   return vec4(col,max(a,lead*.9));
 }`,
@@ -792,8 +823,8 @@ vec4 look(vec2 p){
   contour: `
 vec4 look(vec2 p){
   vec3 m=mo(.4);
-  vec2 q=p+u_distortion*.4*vec2(noise(vec3(p+S,m.z)),noise(vec3(p+S+9.,m.z)));
-  float h=clamp(fbm(vec3(q*.7+S,0.)+m)*1.6+.5,0.,1.);
+  vec2 q=p+u_distortion*.4*vec2(noiseL(vec3(p+S,m.z)),noiseL(vec3(p+S+9.,m.z)));
+  float h=clamp(fbmL(vec3(q*.7+S,0.)+m)*1.6+.5,0.,1.);
   float x=h*(4.+u_complexity*2.);
   float f=fract(x);float w=fwidth(x);
   float line=1.-smoothstep(w*.5,w*(1.5+u_intensity*2.5),min(f,1.-f));
@@ -814,8 +845,8 @@ vec4 look(vec2 p){
   float wx=sin(f.y*PI)*(.6+.4*noise(vec3(id.x*.37,g.y*.05,S.x)));
   float wy=sin(f.x*PI)*(.6+.4*noise(vec3(id.y*.37,g.x*.05,S.y)));
   float th=mix(wy,wx,over);
-  float slub=noise(vec3(p*vec2(3.,12.)+S,m.z))*u_distortion;
-  float t=clamp(.5+fbm(vec3(p*.6+S,0.)+m)*.9*u_intensity+slub*.3,0.,1.);
+  float slub=noiseL(vec3(p*vec2(3.,12.)+S,m.z))*u_distortion;
+  float t=clamp(.5+fbmL(vec3(p*.6+S,0.)+m)*.9*u_intensity+slub*.3,0.,1.);
   vec3 col=mix(u_c[0],pal(t),.45+.55*th);
   col*=.55+.55*pow(th,.7);
   return vec4(col,u_transparent>.5?.2+.8*th:1.);
@@ -825,7 +856,7 @@ vec4 look(vec2 p){
 #define HANDLES_IMAGE
 float tone(vec2 p,vec3 m){
   if(HASIMG()){vec4 im=IMGP(p);return clamp((1.-luma(im.rgb))*im.a,0.,1.);}
-  return clamp(fbm(vec3(p*.8+S,0.)+m)*1.2+.5+dot(p,u_dir)*.25,0.,1.);
+  return clamp(fbmL(vec3(p*.8+S,0.)+m)*1.2+.5+dot(p,u_dir)*.25,0.,1.);
 }
 float lines(vec2 q,float n,float w){float x=q.y*n;float d=abs(fract(x)-.5);float aa=fwidth(x);return 1.-smoothstep(w-aa,w+aa,d);}
 vec4 look(vec2 p){
@@ -860,7 +891,7 @@ vec4 look(vec2 p){
   float sgn=(d1<d2?1.:-1.)*(flip>.5?-1.:1.)*(mod(id.x+id.y,2.)*2.-1.);
   vec3 lc=palc(ang*sgn*.5+u_phase*step(.001,u_motion));
   lc*=.8+.2*smoothstep(w,0.,d);
-  vec3 bg=u_c[0]*(.3+.25*u_distortion*noise(vec3(p*3.+S,m.z)));
+  vec3 bg=u_c[0]*(.3+.25*u_distortion*noiseL(vec3(p*3.+S,m.z)));
   if(u_transparent>.5)return vec4(lc,band);
   return vec4(mix(bg,lc,band),1.);
 }`,
@@ -874,7 +905,7 @@ vec4 look(vec2 p){
   float amt=(1.+u_distortion*5.)*exp(-r*r*(1.3-u_intensity*.9));
   q=rot2(q,amt*(1.+.35*sin(A)*u_motion))+c;
   if(HASIMG()){vec4 im=IMGP(q);return vec4(mix(IMGP(p).rgb,im.rgb,u_imgMix),im.a);}
-  float t=dot(q,u_dir)*(.2+u_complexity*.05)+fbm(vec3(q*.8+S,0.)+m)*.5;
+  float t=dot(q,u_dir)*(.2+u_complexity*.05)+fbmL(vec3(q*.8+S,0.)+m)*.5;
   vec3 col=palc(t+.5);
   col*=.92+.08*sin(t*TAU*6.);
   return vec4(col,1.);
@@ -984,12 +1015,12 @@ vec4 look(vec2 p){
     sh+=(s-.45)/sqrt(n);
     hi+=exp(-(1.-f)*10.)*(1.-smoothstep(1.-soft*.5,1.,f));
   }
-  float blot=fbm(vec3(p*.4+S,0.)+m);
+  float blot=fbmL(vec3(p*.4+S,0.)+m);
   float shade=.5+sh*(.35+.4*u_intensity)+blot*.45;
   vec3 col=pal(clamp(shade,0.,1.));
   if(u_variant>.5){
     vec2 q=rot2(p,1.07);
-    float fib=noise(vec3(q*vec2(1.,22.)+S,m.z))*.5+noise(vec3(q*vec2(.7,50.)+S+4.,m.z))*.3;
+    float fib=noiseL(vec3(q*vec2(1.,22.)+S,m.z))*.5+noiseL(vec3(q*vec2(.7,50.)+S+4.,m.z))*.3;
     col+=fib*.04*(.5+u_distortion)+hi*.16;
   }
   return vec4(col,1.);
@@ -1017,7 +1048,7 @@ vec4 look(vec2 p){
   shift: `
 vec4 look(vec2 p){
   vec3 m=mo(.25);
-  vec2 w=u_distortion*.5*vec2(noise(vec3(p*.4+S,m.z)),noise(vec3(p*.4+S+5.,m.z)));
+  vec2 w=u_distortion*.5*vec2(noiseL(vec3(p*.4+S,m.z)),noiseL(vec3(p*.4+S+5.,m.z)));
   vec3 L=mix(u_L[2],u_L[0],smoothstep(-.4,1.4,-p.x*.45-p.y*.8+w.x));
   float spread=.25+.45*(1.-u_intensity);
   vec2 l1=vec2(-1.8,1.1)+.45*u_motion*vec2(cos(A),sin(A))+w;
@@ -1041,7 +1072,7 @@ vec4 look(vec2 p){
   float lw=.012+.02*u_intensity;
   float ln=max(tline(d1,lw),max(tline(d2,lw),tline(d3,lw)));
   float face=h21(vec2(floor(d1),floor(d2)+floor(d3)*7.)+S);
-  float shade=clamp(.5+.32*wv+.25*fbm(vec3(p*.5+S,0.)+m)+(face-.5)*.06,0.,1.);
+  float shade=clamp(.5+.32*wv+.25*fbmL(vec3(p*.5+S,0.)+m)+(face-.5)*.06,0.,1.);
   vec3 col=pal(shade);
   col=mix(col,pal(max(shade-.25,0.))*.9,ln*.45);
   col*=1.-.4*smoothstep(.7,2.,length(p*vec2(.62,1.)));
@@ -1079,7 +1110,7 @@ vec4 look(vec2 p){
   vec3 m=mo(.2);
   float b=.3;
   float across=p.x*cos(b)-p.y*sin(b);
-  vec3 col=fromLab(mix(u_L[0],u_L[1],smoothstep(-1.6,1.2,p.x*.35+p.y*.6+.3*noise(vec3(p*.5+S,m.z)))));
+  vec3 col=fromLab(mix(u_L[0],u_L[1],smoothstep(-1.6,1.2,p.x*.35+p.y*.6+.3*noiseL(vec3(p*.5+S,m.z)))));
   col=mix(col,u_c[3],.6*smoothstep(.4,2.,p.x*.7-p.y*.6));
   col=mix(col,u_c[2],.35*exp(-dot(p-vec2(-.3,.1),p-vec2(-.3,.1))*.8));
   float n=clamp(floor(2.+u_complexity*.4),2.,6.);
