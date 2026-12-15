@@ -2,6 +2,7 @@ import { ACCENT } from "../lib/accents";
 import { useState, type KeyboardEvent } from "react";
 import { Camera, Dices, SearchX, Wand2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { cardShift } from "../lib/cardShift";
 import { CATEGORIES, type Category, type CategoryId, type Term } from "../lib/vocabulary";
 
 type Props = {
@@ -29,7 +30,7 @@ export function VocabularyBoard({
   onCategorySurprise,
   onClearQuery
 }: Props) {
-  const [alignRight, setAlignRight] = useState<Record<string, boolean>>({});
+  const [shift, setShift] = useState<Record<string, number>>({});
   const q = query.trim().toLowerCase();
 
   const matches = (category: Category, t: Term) =>
@@ -46,9 +47,8 @@ export function VocabularyBoard({
   [{ category: active, terms: active.terms }];
 
   const measure = (name: string, el: HTMLElement) => {
-    const rect = el.getBoundingClientRect();
-    const shouldAlignRight = rect.left + TOOLTIP_WIDTH > window.innerWidth - 16;
-    setAlignRight((prev) => prev[name] === shouldAlignRight ? prev : { ...prev, [name]: shouldAlignRight });
+    const x = cardShift(el, TOOLTIP_WIDTH);
+    setShift((prev) => prev[name] === x ? prev : { ...prev, [name]: x });
   };
 
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -206,9 +206,9 @@ export function VocabularyBoard({
                         id={`tip-${category.id}-${i}`}
                         role="tooltip"
                         className={cn(
-                          "pointer-events-none invisible absolute bottom-full z-40 mb-ds-sm w-[min(19rem,calc(100vw-2rem))] translate-y-1 rounded-xl border border-border bg-popover p-ds-sm opacity-0 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.25)] transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
-                          alignRight[term.name] ? "right-0" : "left-0"
-                        )} data-oid="b12f76962c" data-oid-shared="true" data-oid-classname-dynamic="true">
+                          "pointer-events-none invisible absolute bottom-full z-40 mb-ds-sm w-[min(19rem,calc(100vw-2rem))] translate-y-1 rounded-xl border border-border bg-popover p-ds-sm opacity-0 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.25)] transition-[opacity,translate,visibility] duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                        )}
+                        style={{ left: shift[term.name] ?? 0 }} data-oid="b12f76962c" data-oid-shared="true" data-oid-classname-dynamic="true">
                         
                           <div className="h-2 w-full rounded-full" style={term.swatch} aria-hidden="true" />
                           <div className="flex flex-col gap-ds-xs px-ds-sm pb-ds-sm pt-ds-md" data-oid="0d3b4f9f55" data-oid-shared="true">

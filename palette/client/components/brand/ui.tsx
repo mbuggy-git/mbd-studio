@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Check, Copy, RefreshCw, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { cardShift } from "../../lib/cardShift";
 import type { ChipTerm } from "../../lib/brand/artVocab";
 
 export async function copyText(text: string) {
@@ -107,11 +108,10 @@ export function ChipPicker({
   disabled,
   tips = true
 }: {terms: ChipTerm[];selected: string[];onToggle: (name: string) => void;idPrefix: string;groupLabel: string;disabled?: boolean;tips?: boolean;}) {
-  const [alignRight, setAlignRight] = useState<Record<string, boolean>>({});
+  const [shift, setShift] = useState<Record<string, number>>({});
   const measure = (name: string, el: HTMLElement) => {
-    const rect = el.getBoundingClientRect();
-    const right = rect.left + TOOLTIP_WIDTH > window.innerWidth - 16;
-    setAlignRight((prev) => prev[name] === right ? prev : { ...prev, [name]: right });
+    const x = cardShift(el, TOOLTIP_WIDTH);
+    setShift((prev) => prev[name] === x ? prev : { ...prev, [name]: x });
   };
 
   return (
@@ -142,9 +142,9 @@ export function ChipPicker({
                 id={`${idPrefix}-tip-${i}`}
                 role="tooltip"
                 className={cn(
-                  "pointer-events-none invisible absolute bottom-full z-40 mb-ds-sm w-[min(18.75rem,calc(100vw-2rem))] translate-y-1 rounded-xl border border-border bg-popover p-ds-sm opacity-0 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.3)] transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
-                  alignRight[term.name] ? "right-0" : "left-0"
-                )} data-oid="0c1d593e2d" data-oid-shared="true" data-oid-classname-dynamic="true">
+                  "pointer-events-none invisible absolute bottom-full z-40 mb-ds-sm w-[min(18.75rem,calc(100vw-2rem))] translate-y-1 rounded-xl border border-border bg-popover p-ds-sm opacity-0 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.3)] transition-[opacity,translate,visibility] duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                )}
+                style={{ left: shift[term.name] ?? 0 }} data-oid="0c1d593e2d" data-oid-shared="true" data-oid-classname-dynamic="true">
                 
                 <div className="h-2 w-full rounded-full" style={{ background: term.swatch }} aria-hidden="true" />
                 <div className="flex flex-col gap-ds-xs px-ds-sm pb-ds-sm pt-ds-md" data-oid="3928f8fc7e" data-oid-shared="true">

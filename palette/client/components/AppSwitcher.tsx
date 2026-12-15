@@ -39,7 +39,8 @@ function AppPill({ app, current }: { app: App; current?: boolean }) {
   const locked = useLocked(app.paid);
   const tip = `nav-tip-${app.id}`;
   return (
-    <div className="group relative">
+    // Below xl the tooltip hangs from the whole nav, so a pill near the right edge can't push it off screen.
+    <div className="group xl:relative">
       <Link
         to={app.to}
         aria-describedby={tip}
@@ -65,7 +66,7 @@ function AppPill({ app, current }: { app: App; current?: boolean }) {
 /** Menu at the top left of every tool: a pill per tool, the one you're in filled with its dark color. */
 export function AppSwitcher({ current, start }: { current: AppView; start?: ReactNode }) {
   return (
-    <nav aria-label="Switch tool" className="flex flex-wrap items-center gap-ds-sm">
+    <nav aria-label="Switch tool" className="relative flex flex-wrap items-center gap-ds-sm">
       {start}
       {APPS.map((a) => (
         <AppPill key={a.id} app={a} current={a.id === current} />

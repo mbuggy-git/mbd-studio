@@ -56,7 +56,7 @@ export function ConfirmClearButton({ onConfirm, title, message, disabled, tone }
         Clear all
       </button>
       {open && (
-        <div role="alertdialog" aria-label={title} className="absolute left-0 top-full z-50 mt-ds-sm flex w-[300px] flex-col gap-ds-sm rounded-xl border border-[var(--clear-line,#e0d4f1)] bg-[var(--clear-panel,#f4eefb)] p-ds-md shadow-[0_18px_40px_-12px_rgba(20,10,40,0.5)]" data-oid="7d7c72bd1f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+        <div role="alertdialog" aria-label={title} className="absolute left-0 top-full z-50 mt-ds-sm flex w-[300px] max-w-[calc(100vw-4rem)] flex-col gap-ds-sm rounded-xl border border-[var(--clear-line,#e0d4f1)] bg-[var(--clear-panel,#f4eefb)] p-ds-md shadow-[0_18px_40px_-12px_rgba(20,10,40,0.5)]" data-oid="7d7c72bd1f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
           <p className="font-label text-label font-semibold text-[var(--clear-ink,#2a1d38)]" data-oid="66f2d76792" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{title}</p>
           <p className="font-caption text-caption leading-relaxed text-[var(--clear-note,#5f5f7a)]" data-oid="55ba762921" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{message}</p>
           <div className="flex justify-end gap-ds-xs pt-ds-xs" data-oid="a0779c83f3" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">

@@ -84,7 +84,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
             {options.length} of {MAX_OPTIONS} options · click a card to edit it
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-ds-sm">
+        <div className="flex max-w-full flex-wrap items-center gap-ds-sm">
         {options.length > 1 && (
           <button
             type="button"
@@ -95,7 +95,7 @@ export function TypePreview({ options, activeId, onSelect, onRemove, onClear, on
             {othersOpen ? "Collapse others" : "Expand all"}
           </button>
         )}
-        <div role="group" aria-label="Background" data-mode={mode} className="group relative grid w-[300px] grid-cols-3 rounded-full border border-[var(--tp-line)] bg-white p-1 shadow-[inset_0_1px_3px_color-mix(in_srgb,var(--tp-ink)_18%,transparent)]">
+        <div role="group" aria-label="Background" data-mode={mode} className="group relative grid w-[300px] max-w-full grid-cols-3 rounded-full border border-[var(--tp-line)] bg-white p-1 shadow-[inset_0_1px_3px_color-mix(in_srgb,var(--tp-ink)_18%,transparent)]">
           <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 top-1 w-[calc((100%-8px)/3)] rounded-full bg-foreground shadow-[0_2px_6px_color-mix(in_srgb,var(--tp-shadow)_35%,transparent)] transition-transform duration-300 ease-out group-data-[mode=light]:translate-x-full group-data-[mode=dark]:translate-x-[200%]" />
           <button type="button" aria-pressed={mode === "both"} onClick={() => onModeChange("both")} className="relative z-10 rounded-full py-ds-xs text-center font-label text-label font-medium text-[var(--tp-deep)] transition-colors duration-300 aria-pressed:text-background">
             Both

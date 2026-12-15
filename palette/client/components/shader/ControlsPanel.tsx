@@ -52,7 +52,7 @@ export function ControlsPanel({ preset, params, onChange, onReset, onSurprise, o
           Surprise Me
         </button>
       </div>
-      <div className="-mt-ds-sm flex items-center justify-between gap-ds-sm">
+      <div className="-mt-ds-sm flex flex-wrap items-center justify-between gap-ds-sm">
         <button type="button" onClick={onDiscover} className="ds-button h-[34px] min-h-0 rounded-lg border border-[var(--sp-line)] bg-white px-ds-sm text-[13px] text-[var(--sp-dark)] hover:border-[var(--sp-dark)]">
           <Shuffle className="h-3.5 w-3.5" />
           Try a different shader

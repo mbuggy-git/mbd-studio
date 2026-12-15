@@ -9,7 +9,7 @@ export function ShaderNav({ view, onChange, libraryCount }: { view: ShaderView; 
         type="button"
         aria-current={view === "studio" ? "page" : undefined}
         onClick={() => onChange("studio")}
-        className="inline-flex items-center gap-ds-sm rounded-lg px-ds-lg py-ds-sm font-label text-[16px] text-[var(--sp-dark)] transition-colors hover:bg-[var(--sp-paper)] aria-[current=page]:bg-[var(--sp-dark)] aria-[current=page]:text-[var(--sp-paper)]"
+        className="inline-flex items-center gap-ds-sm rounded-lg px-ds-lg max-[359px]:px-ds-sm py-ds-sm font-label text-[16px] text-[var(--sp-dark)] transition-colors hover:bg-[var(--sp-paper)] aria-[current=page]:bg-[var(--sp-dark)] aria-[current=page]:text-[var(--sp-paper)]"
       >
         <Wand2 className="h-4 w-4" />
         Studio
@@ -18,7 +18,7 @@ export function ShaderNav({ view, onChange, libraryCount }: { view: ShaderView; 
         type="button"
         aria-current={view === "library" ? "page" : undefined}
         onClick={() => onChange("library")}
-        className="inline-flex items-center gap-ds-sm rounded-lg px-ds-lg py-ds-sm font-label text-[16px] text-[var(--sp-dark)] transition-colors hover:bg-[var(--sp-paper)] aria-[current=page]:bg-[var(--sp-dark)] aria-[current=page]:text-[var(--sp-paper)]"
+        className="inline-flex items-center gap-ds-sm rounded-lg px-ds-lg max-[359px]:px-ds-sm py-ds-sm font-label text-[16px] text-[var(--sp-dark)] transition-colors hover:bg-[var(--sp-paper)] aria-[current=page]:bg-[var(--sp-dark)] aria-[current=page]:text-[var(--sp-paper)]"
       >
         <LayoutGrid className="h-4 w-4" />
         Library

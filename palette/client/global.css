@@ -141,6 +141,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Hover cards wait invisibly beside their buttons; they mustn't widen the page. */
+  main {
+    overflow-x: clip;
+  }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;

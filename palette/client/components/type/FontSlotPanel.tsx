@@ -238,14 +238,14 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
         <div className="flex flex-col gap-ds-sm">
           <div className="flex flex-wrap items-end justify-between gap-ds-md">
             <h4 className="font-caption text-caption uppercase tracking-[0.2em] text-[var(--tp-deep)]">Recommended families</h4>
-            <div className="ds-field flex items-center gap-ds-sm">
+            <div className="ds-field flex min-w-0 max-w-full items-center gap-ds-sm">
               <label htmlFor={`type-any-${role}`} className="ds-field-label font-caption text-caption text-[var(--tp-deep)]">Or pick any family</label>
               <select
                 id={`type-any-${role}`}
                 value={slot.font ?? ""}
                 disabled={slot.locked}
                 onChange={(e) => patch({ font: e.target.value || null })}
-                className="ds-input rounded-lg bg-white px-ds-sm py-ds-xs font-label text-label text-[var(--tp-ink)]"
+                className="ds-input min-w-0 max-w-full rounded-lg bg-white px-ds-sm py-ds-xs font-label text-label text-[var(--tp-ink)]"
               >
                 <option value="">Automatic top match</option>
                 {FONTS.map((f) => (
@@ -266,7 +266,7 @@ export function FontSlotPanel({ role, option, optionLabel, onChange, copy, onCop
                       {i === 0 && !slot.font ? "Top match · auto" : font.classification}
                       {isActive ? " · in use" : ""}
                     </span>
-                    <span className="truncate text-[28px] leading-tight text-[var(--tp-ink)]" style={{ fontFamily: font.stack }}>
+                    <span className="max-w-full truncate text-[28px] leading-tight text-[var(--tp-ink)]" style={{ fontFamily: font.stack }}>
                       {font.name}
                     </span>
                     <span className="font-caption text-caption text-[var(--tp-deep)]">{font.note}</span>

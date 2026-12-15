@@ -16,7 +16,7 @@ export function IndustryPanel({ brand, set, commit }: SectionProps) {
             onChange={(e) => set((s) => applyIndustry(s, e.target.value))}
             placeholder="e.g. specialty coffee company"
             aria-label="Business, product or industry"
-            className="ds-input min-w-[260px] flex-1 rounded-lg bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] text-body" />
+            className="ds-input min-w-[min(260px,100%)] flex-1 rounded-lg bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] text-body" />
           <button type="button" className={softButton} onClick={() => commit((s) => applyIndustry(s, pickR(Math.random, INDUSTRY_IDEAS.filter((x) => x !== s.industry))))}>
             <Dices className="h-4 w-4" />
             Surprise industry
