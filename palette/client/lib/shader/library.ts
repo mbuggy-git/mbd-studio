@@ -1,7 +1,7 @@
 import { createWorkspace } from "./params";
 import { PRESETS, presetById } from "./presets";
 import { db } from "./db";
-import type { CategoryId, SavedShader, Workspace } from "./types";
+import { EDGE_MODES, type CategoryId, type SavedShader, type Workspace } from "./types";
 
 const LIB_KEY = "shader-palette:library:v1";
 const WS_KEY = "shader-palette:workspace:v1";
@@ -51,6 +51,8 @@ export function normalizeWorkspace(raw: unknown): Workspace {
   const rm = isObj(r.modeSettings) ? r.modeSettings : {};
   const shape = (rm.shape as string) === "square" ? "rounded" : rm.shape;
   const shapes = ["rectangle", "rounded", "circle", "ellipse", "triangle", "polygon", "star", "blob", "ring"];
+  const image = sameShape(base.modeSettings.image as unknown as Record<string, unknown>, rm.image) as unknown as Workspace["modeSettings"]["image"];
+  if (!EDGE_MODES.includes(image.edges)) image.edges = base.modeSettings.image.edges;
   const modes = ["background", "image", "typography", "shape"];
   return {
     ...base,
@@ -63,6 +65,7 @@ export function normalizeWorkspace(raw: unknown): Workspace {
       ...sameShape(base.modeSettings as unknown as Record<string, unknown>, rm),
       text: typeof rm.text === "string" ? rm.text.slice(0, 120) : base.modeSettings.text,
       shape: typeof shape === "string" && shapes.includes(shape) ? (shape as Workspace["modeSettings"]["shape"]) : base.modeSettings.shape,
+      image,
     } as Workspace["modeSettings"],
   };
 }
@@ -91,6 +94,9 @@ export async function loadLibrary(): Promise<SavedShader[]> {
 /** A stored or imported entry as a complete saved shader. */
 function toSaved(raw: Record<string, unknown>): SavedShader {
   const ws = normalizeWorkspace(raw);
+  // Photos saved before Edges existed keep the open edges they were saved with.
+  const rawImage = isObj(raw.modeSettings) && isObj(raw.modeSettings.image) ? raw.modeSettings.image : {};
+  if (ws.mode === "image" && rawImage.edges === undefined) ws.modeSettings.image.edges = "open";
   const now = Date.now();
   const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
   return {

@@ -24,7 +24,7 @@ uniform vec3 u_L[6];
 uniform float u_n;
 uniform sampler2D u_mask;
 uniform sampler2D u_img;
-uniform float u_maskOn,u_imgOn,u_blend,u_imgMix;
+uniform float u_maskOn,u_imgOn,u_blend,u_imgMix,u_edge;
 uniform vec3 u_bg,u_ink;
 uniform vec4 u_imgRect;
 uniform float u_scale,u_intensity,u_distortion,u_complexity,u_grain,u_opacity,u_rotation,u_brightness,u_contrast,u_reflect,u_refract,u_seed,u_variant,u_transparent,u_motion,u_orbit,u_zoom,u_mouseOn,u_octaves,u_warp,u_fresnel;
@@ -106,7 +106,10 @@ float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 bool HASIMG(){return u_imgOn>.5;}
 vec2 P2UV(vec2 p){vec2 fc=rot2(p*u_scale,-u_rotation)*min(u_res.x,u_res.y)*.5+.5*u_res;return fc/u_res;}
 vec4 IMG(vec2 uv){vec2 iu=(uv-u_imgRect.xy)/u_imgRect.zw;
-  // Warps that reach just past the edge reuse the edge pixels; further out is empty.
+  // Past the photo: reflect it (mirror) or carry its edge colors outward (stretch).
+  if(u_edge>1.5)return texture(u_img,clamp(iu,vec2(0),vec2(1)));
+  if(u_edge>.5)return texture(u_img,1.-abs(mod(iu,2.)-1.));
+  // Open: warps that reach just past the edge reuse the edge pixels; further out is empty.
   if(any(lessThan(iu,vec2(-.04)))||any(greaterThan(iu,vec2(1.04))))return vec4(0);
   vec2 cu=clamp(iu,vec2(0),vec2(1));
   float inside=step(0.,iu.x)*step(0.,iu.y)*step(iu.x,1.)*step(iu.y,1.);

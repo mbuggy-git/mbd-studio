@@ -187,6 +187,22 @@ function ShapePanel({ shape, o, onShape, onOpts }: { shape: ShapeKind; o: ShapeS
   );
 }
 
+/** A labeled row of either/or buttons. */
+function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, string?][]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-col gap-ds-xs">
+      <span className="font-label text-label text-[var(--sp-dark)]">{label}</span>
+      <div role="radiogroup" aria-label={label} className="inline-flex gap-[2px] self-start rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
+        {options.map(([v, text, hint]) => (
+          <button key={v} type="button" role="radio" aria-checked={value === v} title={hint} onClick={() => onChange(v)} className="rounded-md px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ImagePanel({ name, error, s, onImage, onImg, blend, onBlend }: { name: string | null; error?: string | null; s: ImageSettings; onImage: (f: File | null) => void; onImg: (s: ImageSettings) => void; blend: AdvancedParams["blendMode"]; onBlend: (b: AdvancedParams["blendMode"]) => void }) {
   const set = <K extends keyof ImageSettings>(k: K, v: ImageSettings[K]) => onImg({ ...s, [k]: v });
   return (
@@ -209,19 +225,28 @@ function ImagePanel({ name, error, s, onImage, onImg, blend, onBlend }: { name: 
       {name && (
         <>
           <div className="flex flex-wrap items-end gap-ds-md">
-            <div role="radiogroup" aria-label="Fit" className="inline-flex gap-[2px] rounded-lg border border-[var(--sp-line)] bg-white p-[2px]">
-              {(
-                [
-                  ["cover", "Fill frame"],
-                  ["contain", "Fit inside"],
-                  ["fill", "Stretch"],
-                ] as const
-              ).map(([v, label]) => (
-                <button key={v} type="button" role="radio" aria-checked={s.fit === v} onClick={() => set("fit", v)} className="rounded-md px-ds-sm py-ds-xs font-label text-label text-[var(--sp-dark)] aria-checked:bg-[var(--sp-dark)] aria-checked:text-[var(--sp-paper)]">
-                  {label}
-                </button>
-              ))}
-            </div>
+            <Choice
+              label="Fit"
+              value={s.fit}
+              onChange={(v) => set("fit", v)}
+              options={[
+                ["cover", "Fill frame"],
+                ["contain", "Fit inside"],
+                ["fill", "Stretch"],
+              ]}
+            />
+            {s.fit !== "contain" && (
+              <Choice
+                label="Edges"
+                value={s.edges}
+                onChange={(v) => set("edges", v)}
+                options={[
+                  ["mirror", "Mirror", "The photo reflects past its edges, so the frame stays full"],
+                  ["stretch", "Smear", "The photo's edge colors pull outward"],
+                  ["open", "Open", "Empty space shows where the effect reaches past the photo"],
+                ]}
+              />
+            )}
             <div className="flex flex-col gap-ds-xs">
               <Label htmlFor="sp-blend-img">Blend</Label>
               <select id="sp-blend-img" value={blend} onChange={(e) => onBlend(e.target.value as AdvancedParams["blendMode"])} className={FIELD}>

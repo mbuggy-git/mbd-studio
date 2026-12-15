@@ -43,7 +43,7 @@ export const defaultModeSettings = (): ModeSettings => ({
   shape: "rounded",
   type: { font: "Space Grotesk", weight: 700, size: 34, align: "center", letterSpacing: -20, lineHeight: 95, x: 50, y: 50, fill: "inside", ink: "#F6EBE5", background: "#1C1411" },
   shapeOpts: { size: 64, x: 50, y: 50, rotation: 0, proportion: 100, radius: 18, sides: 6, inner: 45, softness: 0, background: "#1C1411" },
-  image: { fit: "cover", zoom: 1, x: 0, y: 0, amount: 70 },
+  image: { fit: "cover", zoom: 1, x: 0, y: 0, amount: 70, edges: "mirror" },
 });
 
 export const createWorkspace = (presetId = PRESETS[0].id): Workspace => {

@@ -1,4 +1,4 @@
-import type { ImageSettings, ShaderParams, Workspace } from "../types";
+import { edgeValue, type ImageSettings, type ShaderParams, type Workspace } from "../types";
 import { imageRect, type LoadedImage, type MaskSpec } from "./mask";
 import { hexToRgb } from "./uniforms";
 
@@ -39,6 +39,7 @@ export function surfaceUniforms(sf: Surface | undefined, params: ShaderParams, w
     u_imgOn: img ? 1 : 0,
     u_imgRect: img && sf?.imageSettings ? imageRect(img, w, h, sf.imageSettings) : [0, 0, 1, 1],
     u_blend: BLEND[params.advanced.blendMode] ?? 0,
+    u_edge: sf?.imageSettings ? edgeValue(sf.imageSettings) : 0,
     u_imgMix: (sf?.imageSettings?.amount ?? 70) / 100,
   };
 }

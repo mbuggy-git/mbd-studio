@@ -221,7 +221,14 @@ export type ImageSettings = {
   y: number;
   /** How strongly the shader shows on the image, 0–100. */
   amount: number;
+  /** Past the photo's edges: leave it empty, reflect the photo, or smear its edge colors. */
+  edges: ImageEdges;
 };
+
+export type ImageEdges = "open" | "mirror" | "stretch";
+export const EDGE_MODES: ImageEdges[] = ["open", "mirror", "stretch"];
+/** The shader's u_edge value. "Fit inside" keeps its margins, so it's always open. */
+export const edgeValue = (s: Pick<ImageSettings, "fit" | "edges">) => (s.fit === "contain" ? 0 : Math.max(0, EDGE_MODES.indexOf(s.edges)));
 
 export type ModeSettings = {
   text: string;

@@ -2,7 +2,7 @@ import { findFont } from "../../brand/fonts";
 import { VERTEX, fragmentSource } from "../engine/glsl";
 import { buildUniforms, hexToRgb, loopDuration } from "../engine/uniforms";
 import { presetById } from "../presets";
-import { shownColors, type Workspace } from "../types";
+import { edgeValue, shownColors, type Workspace } from "../types";
 import { RUNTIME } from "./runtime";
 
 export type CodeFormat = "html" | "js" | "react" | "embed" | "glsl" | "json";
@@ -40,6 +40,7 @@ export function runtimeConfig(ws: Workspace, opts: { imageSrc?: string } = {}) {
     u_imgOn: 0,
     u_imgRect: [0, 0, 1, 1],
     u_blend: BLEND[params.advanced.blendMode] ?? 0,
+    u_edge: edgeValue(m.image),
     u_imgMix: round(m.image.amount / 100),
   });
   const t = m.type;
