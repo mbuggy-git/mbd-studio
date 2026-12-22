@@ -24,7 +24,7 @@ const products: Product[] = [
     title: "New AI Workflows",
     subtitle: "A Creative Handbook for Designers",
     description:
-      "A handbook to help you get more creative control over your AI workflows. 63 pages, 6 cheat sheets, plus example prompts.",
+      "A handbook to help you get more creative control over your AI workflows. 65 pages, 6 cheat sheets, plus example prompts.",
   },
   {
     slug: "figma-to-claude",
