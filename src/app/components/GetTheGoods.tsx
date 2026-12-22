@@ -36,7 +36,16 @@ const products: Product[] = [
     description:
       "Learn how to switch from Figma Make to Claude Code and never look back. See how Claude.ai and Claude Code can become your strategist and builder while you stay focused on what you do best: design.",
   },
-
+  {
+    slug: "brand-palette-remix",
+    image: appsBrand,
+    imageAlt: "Brand Palette app showing a brand board",
+    price: "$10 USD",
+    title: "Brand Palette + Creative Remix",
+    subtitle: "Visual Prompt Builders for Designers",
+    description:
+      "Two apps, one payment. Turn a business idea into prompt-ready brand briefs, then combine style, influence and mood into a fresh creative direction.",
+  },
 ];
 
 export function GetTheGoods() {
