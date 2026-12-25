@@ -1,7 +1,7 @@
 import { ACCENT } from "../lib/accents";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Beaker, Check, Copy, FlaskConical, Heart, Sparkles, Trash2, Wand2, Zap } from "lucide-react";
+import { Beaker, Bookmark, Check, Copy, FlaskConical, Heart, Sparkles, Trash2, Wand2, Zap } from "lucide-react";
 import { IngredientCard } from "./IngredientCard";
 import { PaletteHeader } from "./PaletteHeader";
 import {
@@ -15,7 +15,8 @@ import {
 "../lib/remix";
 
 const STORAGE_KEY = "adp-remix-favorites";
-type Favorite = Combo & {id: string;subject: string;};
+/** A saved combination, plus the prompt written from it if that was saved too. */
+type Favorite = Combo & {id: string;subject: string;prompt?: string;};
 
 const fade = {
   initial: { opacity: 0, y: 8 },
@@ -41,12 +42,19 @@ export function CreativeRemix() {
   const [subject, setSubject] = useState("");
   const [prompt, setPrompt] = useState("");
   const [seed, setSeed] = useState(0);
-  const [copied, setCopied] = useState(false);
+  // What the prompt was written from; the cards may have been shuffled since.
+  const [promptSource, setPromptSource] = useState<(Combo & {subject: string;}) | null>(null);
+  // Id of whatever was just copied: "current" or a favorite's id.
+  const [copied, setCopied] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<Favorite[]>(loadFavorites);
   const [mixCount, setMixCount] = useState(0);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+    } catch {
+      /* storage full or blocked — ignore */
+    }
   }, [favorites]);
 
   const concept = buildConcept(combo, subject);
@@ -64,26 +72,39 @@ export function CreativeRemix() {
     const next = seed + 1;
     setSeed(next);
     setPrompt(buildRemixPrompt(combo, subject, next));
+    setPromptSource({ ...combo, subject });
   };
 
-  const copy = async () => {
+  const copy = async (text: string, id: string) => {
     try {
-      await navigator.clipboard.writeText(prompt);
+      await navigator.clipboard.writeText(text);
     } catch {
       const area = document.createElement("textarea");
-      area.value = prompt;
+      area.value = text;
       document.body.appendChild(area);
       area.select();
       document.execCommand("copy");
       area.remove();
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    setCopied(id);
+    window.setTimeout(() => setCopied((c) => c === id ? null : c), 1600);
   };
 
   const save = () => {
     if (isSaved) return;
-    setFavorites((f) => [{ ...combo, subject, id: `${Date.now()}` }, ...f].slice(0, 12));
+    setFavorites((f) => [{ ...combo, subject, id: `${Date.now()}` }, ...f]);
+  };
+
+  const promptSaved = favorites.some((f) => f.prompt === prompt);
+  const savePrompt = () => {
+    if (!prompt.trim() || promptSaved) return;
+    const source = promptSource ?? { ...combo, subject };
+    setFavorites((f) => {
+      // Fill in the matching combo if it was saved without a prompt; otherwise add a new one.
+      const match = f.find((x) => !x.prompt && x.style === source.style && x.influence === source.influence && x.treatment === source.treatment && x.subject === source.subject);
+      if (match) return f.map((x) => x === match ? { ...x, prompt } : x);
+      return [{ ...source, prompt, id: `${Date.now()}` }, ...f];
+    });
   };
 
   return (
@@ -217,21 +238,27 @@ export function CreativeRemix() {
               placeholder="Hit Generate Prompt to turn this combination into a detailed image-generation prompt."
               className="ds-input resize-y bg-[color-mix(in_srgb,var(--primary)_12%,var(--background))] p-ds-md text-body leading-[1.55] text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]" data-oid="8a510977e1" />
             
-            <button type="button" onClick={copy} disabled={!prompt} className="ds-button rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] hover:border-foreground hover:bg-[color-mix(in_srgb,var(--primary)_12%,var(--background))]" data-oid="0a9e1cd7ab" data-oid-text-editable="false" data-oid-text-source="expression:38dbdb057c74|expression:e562b1923d4d">
-              {copied ? <Check className="h-4 w-4 text-success" data-oid="3c3202e7a5" /> : <Copy className="h-4 w-4" data-oid="9903fd93ad" />}
-              {copied ? "Copied" : "Copy Prompt"}
-            </button>
+            <div className="flex flex-wrap gap-ds-sm">
+              <button type="button" onClick={() => copy(prompt, "current")} disabled={!prompt} className="ds-button flex-1 rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] hover:border-foreground hover:bg-[color-mix(in_srgb,var(--primary)_12%,var(--background))]" data-oid="0a9e1cd7ab" data-oid-text-editable="false" data-oid-text-source="expression:38dbdb057c74|expression:e562b1923d4d">
+                {copied === "current" ? <Check className="h-4 w-4 text-success" data-oid="3c3202e7a5" /> : <Copy className="h-4 w-4" data-oid="9903fd93ad" />}
+                {copied === "current" ? "Copied" : "Copy Prompt"}
+              </button>
+              <button type="button" onClick={savePrompt} disabled={!prompt.trim()} aria-pressed={promptSaved} className="ds-button flex-1 rounded-lg border border-border bg-[color-mix(in_srgb,var(--primary)_4%,var(--background))] hover:border-foreground hover:bg-[color-mix(in_srgb,var(--primary)_12%,var(--background))]">
+                <Bookmark className={promptSaved ? "h-4 w-4 fill-current" : "h-4 w-4"} />
+                {promptSaved ? "Prompt saved" : "Save Prompt"}
+              </button>
+            </div>
           </div>
         </div>
 
         <div className="flex flex-col gap-ds-md" data-oid="20d1c907c2" data-oid-text-editable="false" data-oid-text-source="element:h3|expression:fd1a61cd6c97">
           <h3 className="inline-flex items-center gap-ds-sm font-label text-label font-semibold uppercase tracking-[0.16em] text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]" data-oid="c6a62fe54f" data-oid-text-editable="false">
             <Heart className="h-4 w-4 text-destructive" data-oid="b41d96b03a" />
-            Favorite combinations · {favorites.length}
+            Saved combos &amp; prompts · {favorites.length}
           </h3>
           {favorites.length === 0 ?
           <p className="rounded-lg border border-dashed border-border px-ds-md py-ds-lg font-label text-label font-normal text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]" data-oid="38d3914f3b">
-              Saved recipes will collect here. Click one to load it back onto the bench.
+              Saved combos and prompts will collect here, in this browser. Click one to load it back onto the bench.
             </p> :
 
           <ul className="grid grid-cols-1 gap-ds-sm md:grid-cols-2 xl:grid-cols-4" data-oid="5501c67abd">
@@ -242,6 +269,10 @@ export function CreativeRemix() {
                 onClick={() => {
                   setCombo({ style: fav.style, influence: fav.influence, treatment: fav.treatment });
                   setSubject(fav.subject);
+                  if (fav.prompt) {
+                    setPrompt(fav.prompt);
+                    setPromptSource({ style: fav.style, influence: fav.influence, treatment: fav.treatment, subject: fav.subject });
+                  }
                 }}
                 className="flex flex-1 flex-col items-start gap-ds-xs text-left" data-oid="5edafa877c" data-oid-shared="true" data-oid-instance-targetable="true">
                 
@@ -249,7 +280,20 @@ export function CreativeRemix() {
                     <span className="font-caption text-caption text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))]" data-oid="a4524b5886" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="text|expression:0736c0845a4b|text|expression:f18c863d6608">
                       × {fav.influence} · {fav.treatment}
                     </span>
+                    {fav.prompt &&
+                <span className="line-clamp-3 font-caption text-caption text-[color-mix(in_srgb,var(--primary)_28%,var(--foreground))]">{fav.prompt}</span>
+                }
                   </button>
+                  {fav.prompt &&
+              <button
+                type="button"
+                aria-label={copied === fav.id ? "Prompt copied" : "Copy saved prompt"}
+                onClick={() => copy(fav.prompt ?? "", fav.id)}
+                className="rounded-full p-ds-xs text-[color-mix(in_srgb,var(--primary)_30%,var(--muted-foreground))] transition hover:bg-[color-mix(in_srgb,var(--primary)_12%,var(--background))]">
+                
+                      {copied === fav.id ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+                    </button>
+              }
                   <button
                 type="button"
                 aria-label="Remove favorite"
