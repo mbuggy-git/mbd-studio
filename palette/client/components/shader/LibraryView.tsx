@@ -1,18 +1,98 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Download, Heart, ImageIcon, Pencil, Search, SquarePen, Trash2, Upload } from "lucide-react";
 import { downloadText, fileSlug, filterLibrary, libraryFile, parseShaderFile, type LibrarySort } from "../../lib/shader/library";
 import { useThumbnail } from "../../lib/shader/engine/thumbnails";
+import { loadImage, type LoadedImage } from "../../lib/shader/engine/mask";
+import { surfaceFor } from "../../lib/shader/engine/surface";
+import { db } from "../../lib/shader/db";
+import { aspectRatio } from "../../lib/shader/params";
+import { ShaderCanvas } from "./ShaderCanvas";
 import { CATEGORIES, categoryLabel, presetById } from "../../lib/shader/presets";
 import type { CategoryId, SavedShader } from "../../lib/shader/types";
 import type { ShaderPreset } from "../../lib/shader/types";
 
-/** The saved snapshot, or the preset's own thumbnail for older saves. */
-function LibThumb({ item, preset }: { item: SavedShader; preset: ShaderPreset }) {
+/** Cards are 4:3; the shader keeps its own ratio and covers the card, like the snapshot does. */
+const CARD = 4 / 3;
+/** A short wait, so sweeping the pointer across the grid doesn't start every shader it crosses. */
+const HOVER_DELAY = 120;
+
+/** The saved shader itself, playing with its own colors, motion, text, shape or photo. */
+function LivePreview({ item, preset }: { item: SavedShader; preset: ShaderPreset }) {
+  const [image, setImage] = useState<LoadedImage | null>(null);
+  const [ready, setReady] = useState(!item.image);
+  const [shown, setShown] = useState(false);
+
+  const imageId = item.image?.id;
+  useEffect(() => {
+    if (!imageId) return;
+    let live = true;
+    let loaded: LoadedImage | null = null;
+    db.getImage(imageId)
+      .then((rec) => (rec && live ? loadImage(rec.blob, rec.name, rec.id) : null))
+      .then((img) => {
+        if (!img) return; // the photo is gone: the snapshot stays
+        if (!live) return URL.revokeObjectURL(img.url);
+        loaded = img;
+        setImage(img);
+        setReady(true);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+      if (loaded) URL.revokeObjectURL(loaded.url);
+    };
+  }, [imageId]);
+
+  // Fade in over the snapshot once the first frame has been drawn.
+  useEffect(() => {
+    if (!ready) return;
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, [ready]);
+
+  const surface = useMemo(() => surfaceFor(item, image), [item, image]);
+  if (!ready) return null;
+  const ratio = aspectRatio(item.preview);
+  const w = Math.max(100, (ratio / CARD) * 100);
+  const h = Math.max(100, (CARD / ratio) * 100);
+  return (
+    // The same dark backing the snapshot gives see-through shaders.
+    <span data-live-preview="" className={`absolute inset-0 bg-[#16110f] transition-opacity duration-200 ${shown ? "opacity-100" : "opacity-0"}`}>
+      <ShaderCanvas
+        preset={preset}
+        params={item.params}
+        animation={item.animation}
+        animate
+        playing
+        transparent={item.preview.transparent && (preset.transparent || item.mode !== "background")}
+        surface={surface}
+        maxDpr={1.5}
+        className="absolute"
+        style={{ width: `${w}%`, height: `${h}%`, left: `${(100 - w) / 2}%`, top: `${(100 - h) / 2}%` }}
+      />
+    </span>
+  );
+}
+
+/** The saved snapshot, or the preset's own thumbnail for older saves. Plays while `active`. */
+function LibThumb({ item, preset, active }: { item: SavedShader; preset: ShaderPreset; active: boolean }) {
   const fallback = useThumbnail(preset);
   const src = item.thumb ?? fallback;
+  const [playing, setPlaying] = useState(false);
+  // Shaders saved as stills stay still, and so does everything when reduced motion is on.
+  const moves = preset.animated && item.preview.animated;
+  useEffect(() => {
+    if (!active || !moves || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setTimeout(() => setPlaying(true), HOVER_DELAY);
+    return () => {
+      window.clearTimeout(id);
+      setPlaying(false);
+    };
+  }, [active, moves]);
   return (
     <span className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--sp-line)]">
       {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+      {playing && <LivePreview item={item} preset={preset} />}
       {item.image && (
         <span data-tip={item.image.name} className="absolute left-ds-sm top-ds-sm flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white">
           <ImageIcon className="h-3.5 w-3.5" />
@@ -57,6 +137,9 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
   const [sort, setSort] = useState<LibrarySort>("modified");
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  /** The card under the pointer (or keyboard focus): only this one plays. */
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const leave = (id: string) => setActiveId((a) => (a === id ? null : a));
 
   const list = filterLibrary(items, { query, category, favoritesOnly, sort });
 
@@ -161,10 +244,24 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
           {list.map((s, index) => {
             const preset = presetById(s.presetId);
             return (
-              <li key={s.id} data-index={index} className="flex flex-col overflow-hidden rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)]">
-                <button type="button" onClick={() => onOpen(s)} aria-label={`Edit ${s.name}`} className="group relative block">
-                  <LibThumb item={s} preset={preset} />
-                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 font-label text-label text-transparent transition-colors group-hover:bg-black/30 group-hover:text-white">
+              <li
+                key={s.id}
+                data-index={index}
+                onPointerEnter={(e) => e.pointerType !== "touch" && setActiveId(s.id)}
+                onPointerLeave={() => leave(s.id)}
+                className="flex flex-col overflow-hidden rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)]"
+              >
+                <button
+                  type="button"
+                  onClick={() => onOpen(s)}
+                  onFocus={(e) => e.currentTarget.matches(":focus-visible") && setActiveId(s.id)}
+                  onBlur={() => leave(s.id)}
+                  aria-label={`Edit ${s.name}`}
+                  className="group relative block"
+                >
+                  <LibThumb item={s} preset={preset} active={activeId === s.id} />
+                  {/* In the corner, with no tint, so the moving shader stays in full view. */}
+                  <span className="pointer-events-none absolute bottom-ds-sm right-ds-sm rounded-full bg-black/55 px-ds-md py-ds-xs font-label text-label text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     Open in Studio
                   </span>
                 </button>
