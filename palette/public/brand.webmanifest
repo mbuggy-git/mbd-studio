@@ -1,0 +1,37 @@
+{
+  "id": "/palette/brand",
+  "name": "Brand Palette",
+  "short_name": "Brand Palette",
+  "description": "An interactive brand identity playground",
+  "start_url": "/palette/brand",
+  "scope": "/palette/brand",
+  "display": "standalone",
+  "background_color": "#747E59",
+  "theme_color": "#747E59",
+  "icons": [
+    {
+      "src": "/palette/app-icons/brand-any-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/palette/app-icons/brand-any-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/palette/app-icons/brand-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/palette/app-icons/brand-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

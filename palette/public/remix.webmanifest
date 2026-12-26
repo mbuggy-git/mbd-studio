@@ -1,0 +1,37 @@
+{
+  "id": "/palette/remix",
+  "name": "Creative Remix",
+  "short_name": "Creative Remix",
+  "description": "The mixing lab",
+  "start_url": "/palette/remix",
+  "scope": "/palette/remix",
+  "display": "standalone",
+  "background_color": "#614a8a",
+  "theme_color": "#614a8a",
+  "icons": [
+    {
+      "src": "/palette/app-icons/remix-any-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/palette/app-icons/remix-any-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/palette/app-icons/remix-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/palette/app-icons/remix-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
