@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { defaultAnimation, defaultParams } from "../params";
-import type { ShaderPreset } from "../types";
+import { presetById } from "../presets";
+import type { SavedShader, ShaderPreset } from "../types";
+import { drawMask, loadFont, type LoadedImage } from "./mask";
 import { ShaderRenderer } from "./renderer";
+import { surfaceFor, surfaceUniforms } from "./surface";
 import { buildUniforms, phaseAt } from "./uniforms";
 
 /**
@@ -78,7 +81,9 @@ export function useThumbnail(preset: ShaderPreset) {
 // One shared renderer draws every visible card in turn and copies the frame into
 // that card's own 2D canvas, so 40 cards never need 40 graphics contexts.
 
-type LiveCard = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; preset: ShaderPreset; visible: boolean };
+/** Draws one frame of a card at w × h, `seconds` into its motion. */
+type DrawCard = (r: ShaderRenderer, w: number, h: number, seconds: number) => boolean;
+type LiveCard = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; draw: DrawCard; visible: boolean };
 const cards = new Set<LiveCard>();
 const FPS = 24;
 /** Thumbnails play their loop at twice the preset's normal speed. */
@@ -95,18 +100,14 @@ function tick(now: number) {
   const visible = [...cards].filter((c) => c.visible && c.canvas.width > 1);
   if (!visible.length) return;
   if (!liveRenderer) liveRenderer = new ShaderRenderer(document.createElement("canvas"));
-  const anim = defaultAnimation();
   const seconds = ((now - t0) / 1000) * SPEEDUP;
   for (const c of visible) {
     const { width: w, height: h } = c.canvas;
     if (liveRenderer.canvas.width !== w || liveRenderer.canvas.height !== h) liveRenderer.resize(w, h);
-    const ok = liveRenderer.render(
-      c.preset.look,
-      "highp",
-      buildUniforms({ preset: c.preset, params: paramsFor(c.preset), animation: anim, phase: phaseAt(seconds, anim), transparent: false, size: { w, h } }),
-    );
+    const ok = c.draw(liveRenderer, w, h, seconds);
     // Copy in the same task, before the browser clears the WebGL buffer.
     if (ok) {
+      c.ctx.clearRect(0, 0, w, h);
       c.ctx.drawImage(liveRenderer.canvas, 0, 0);
       c.canvas.dataset.live = "1";
     }
@@ -128,17 +129,74 @@ function stopIfIdle() {
   liveRenderer = null;
 }
 
-/** Animate a card's canvas while it's on screen. Returns a function that stops it. */
+/** Animate a preset's card while it's on screen. Returns a function that stops it. */
 export function animateThumbnail(canvas: HTMLCanvasElement, preset: ShaderPreset) {
+  if (!preset.animated) return () => {};
+  const anim = defaultAnimation();
+  return animateCard(canvas, 2, (r, w, h, seconds) => {
+    clearSurface(r);
+    return r.render(
+      preset.look,
+      "highp",
+      buildUniforms({ preset, params: paramsFor(preset), animation: anim, phase: phaseAt(seconds, anim), transparent: false, size: { w, h } }),
+    );
+  });
+}
+
+let nextMask = 1;
+const clearSurface = (r: ShaderRenderer) => {
+  r.keepTexture("u_mask", null, 0);
+  r.keepTexture("u_img", null, 0);
+};
+
+/** Animate a saved shader's card with its own colors, motion, text, shape or photo. */
+export function animateSaved(canvas: HTMLCanvasElement, item: Pick<SavedShader, "presetId" | "params" | "animation" | "preview" | "mode" | "modeSettings">, image: LoadedImage | null) {
+  const preset = presetById(item.presetId);
+  const { params, animation } = item;
+  const surface = surfaceFor(item, image);
+  const transparent = item.preview.transparent && (preset.transparent || item.mode !== "background");
+  const mask = surface.mask ? { canvas: document.createElement("canvas"), version: 0, stale: true } : null;
+  let stopped = false;
+  if (surface.mask?.kind === "type") {
+    // Drawn with the fallback face first, again once the real one is ready.
+    loadFont(surface.mask.type.font, surface.mask.type.weight).then(() => mask && (mask.stale = true));
+  }
+  const stop = animateCard(canvas, 1.5, (r, w, h, seconds) => {
+    if (stopped) return false;
+    clearSurface(r);
+    if (mask) {
+      if (mask.stale || mask.canvas.width !== w || mask.canvas.height !== h) {
+        r.dropTexture("u_mask", mask.version);
+        drawMask(mask.canvas, w, h, surface.mask!);
+        mask.version = nextMask++;
+        mask.stale = false;
+      }
+      r.keepTexture("u_mask", mask.canvas, mask.version);
+    }
+    if (image) r.keepTexture("u_img", image.canvas, image.id);
+    return r.render(preset.look, params.advanced.precision, {
+      ...buildUniforms({ preset, params, animation, phase: phaseAt(seconds, animation), transparent, size: { w, h } }),
+      ...surfaceUniforms(surface, params, w, h),
+    });
+  });
+  return () => {
+    stopped = true;
+    stop();
+    if (mask) liveRenderer?.dropTexture("u_mask", mask.version);
+  };
+}
+
+/** Draw a card's canvas while it's on screen. Returns a function that stops it. */
+function animateCard(canvas: HTMLCanvasElement, maxDpr: number, draw: DrawCard) {
   const ctx = canvas.getContext("2d");
-  if (!ctx || !preset.animated) return () => {};
+  if (!ctx) return () => {};
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return () => {};
-  const card: LiveCard = { canvas, ctx, preset, visible: false };
+  const card: LiveCard = { canvas, ctx, draw, visible: false };
   cards.add(card);
   const io = new IntersectionObserver(([e]) => (card.visible = e.isIntersecting), { rootMargin: "40px" });
   io.observe(canvas);
   const ro = new ResizeObserver(([e]) => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     canvas.width = Math.max(1, Math.round(e.contentRect.width * dpr));
     canvas.height = Math.max(1, Math.round(e.contentRect.height * dpr));
   });

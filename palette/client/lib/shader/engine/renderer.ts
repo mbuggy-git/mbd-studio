@@ -31,6 +31,8 @@ export class ShaderRenderer {
     u_mask: { tex: null, version: -1, source: null },
     u_img: { tex: null, version: -1, source: null },
   };
+  /** Textures kept on the GPU between draws, for a renderer shared by many cards. */
+  private kept = new Map<string, WebGLTexture | null>();
   /** Set when WebGL 2 is unavailable or the context is lost and not yet back. */
   error: string | null = null;
   onRestore: (() => void) | null = null;
@@ -64,6 +66,7 @@ export class ShaderRenderer {
     this.gl = gl;
     this.error = null;
     this.programs.clear();
+    this.kept.clear();
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
     this.buffer = gl.createBuffer();
@@ -103,6 +106,35 @@ export class ShaderRenderer {
     if (t.version === version && t.tex) return;
     t.version = version;
     this.upload(name, source);
+  }
+
+  /**
+   * Like setTexture, but keeps every version on the GPU, so cards that take
+   * turns on one renderer don't upload their pictures again each frame.
+   */
+  keepTexture(name: TextureName, source: TexImageSource | null, version: number) {
+    const t = this.textures[name];
+    const key = `${name}:${version}`;
+    t.source = source;
+    t.version = version;
+    const kept = this.kept.get(key);
+    if (kept) {
+      t.tex = kept;
+      return;
+    }
+    t.tex = null;
+    this.upload(name, source);
+    if (t.tex) this.kept.set(key, t.tex);
+  }
+
+  /** Free a texture kept by keepTexture. */
+  dropTexture(name: TextureName, version: number) {
+    const key = `${name}:${version}`;
+    const tex = this.kept.get(key);
+    if (!tex) return;
+    this.kept.delete(key);
+    if (this.textures[name].tex === tex) this.textures[name] = { tex: null, version: -1, source: null };
+    this.gl?.deleteTexture(tex);
   }
 
   private handleLost = (e: Event) => {
@@ -215,6 +247,8 @@ export class ShaderRenderer {
     this.canvas.removeEventListener("webglcontextrestored", this.handleRestored);
     const gl = this.gl;
     if (gl) {
+      this.kept.forEach((tex) => gl.deleteTexture(tex));
+      this.kept.clear();
       this.programs.forEach((p) => gl.deleteProgram(p.program));
       (Object.keys(this.textures) as TextureName[]).forEach((n) => {
         if (this.textures[n].tex) gl.deleteTexture(this.textures[n].tex);
