@@ -193,6 +193,9 @@ const MAX_SIDE = 4096;
 export type LoadedImage = { id: number; storeId: string; blob: Blob; canvas: HTMLCanvasElement; width: number; height: number; name: string; url: string };
 let nextImageId = 1;
 
+/** What the file pickers offer; matches the check in loadImage. */
+export const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif";
+
 /**
  * Decode an upload (PNG, JPEG, WebP, GIF's first frame, or SVG) into a canvas.
  * SVG is drawn as an image, so any scripts inside it never run.

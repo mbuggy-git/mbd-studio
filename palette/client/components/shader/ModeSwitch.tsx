@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { AlignCenter, AlignLeft, AlignRight, ChevronDown, ImageIcon, Shapes, Square, Type, Upload, X } from "lucide-react";
 import type { AdvancedParams, CreativeMode, ModeSettings, ShapeKind, ShapeSettings, TypeSettings, ImageSettings } from "../../lib/shader/types";
 import { FONTS } from "../../lib/brand/fonts";
-import { SOFTNESS_SUPPORTED } from "../../lib/shader/engine/mask";
+import { IMAGE_ACCEPT, SOFTNESS_SUPPORTED } from "../../lib/shader/engine/mask";
 import { OPEN_KEY, SliderRow } from "./ui";
 
 type Props = {
@@ -211,7 +211,16 @@ function ImagePanel({ name, error, s, onImage, onImg, blend, onBlend }: { name: 
         <label className="ds-button cursor-pointer rounded-lg bg-[var(--sp-dark)] px-ds-md text-[var(--sp-paper)] focus-within:outline-2 focus-within:outline-[var(--sp-dark)] hover:bg-[var(--sp-ink)]">
           <Upload className="h-4 w-4" />
           {name ? "Replace image" : "Upload image"}
-          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif" className="sr-only" onChange={(e) => onImage(e.target.files?.[0] ?? null)} />
+          <input
+            type="file"
+            accept={IMAGE_ACCEPT}
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = ""; // so the same file can be picked again
+              if (file) onImage(file);
+            }}
+          />
         </label>
         <p className="min-w-0 flex-1 truncate font-caption text-caption text-[var(--sp-mid)]" role={error ? "alert" : undefined}>
           {error ?? name ?? "PNG, JPEG, WebP or SVG. Transparent images keep their transparency. Your image stays in this browser."}

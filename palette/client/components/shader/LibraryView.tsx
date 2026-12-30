@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Download, Heart, ImageIcon, Pencil, Search, SquarePen, Trash2, Upload } from "lucide-react";
-import { downloadText, fileSlug, filterLibrary, libraryFile, parseShaderFile, type LibrarySort } from "../../lib/shader/library";
+import { downloadBlob, fileSlug, filterLibrary, libraryFile, parseShaderFile, type LibrarySort } from "../../lib/shader/library";
 import { useThumbnail } from "../../lib/shader/engine/thumbnails";
 import { loadImage, type LoadedImage } from "../../lib/shader/engine/mask";
 import { surfaceFor } from "../../lib/shader/engine/surface";
-import { db } from "../../lib/shader/db";
+import { db, requestPersistence } from "../../lib/shader/db";
 import { aspectRatio } from "../../lib/shader/params";
 import { ShaderCanvas } from "./ShaderCanvas";
 import { CATEGORIES, categoryLabel, presetById } from "../../lib/shader/presets";
@@ -114,6 +114,7 @@ type Props = {
   status: "loading" | "ready" | "unavailable";
 };
 
+const plural = (n: number) => `${n} shader${n === 1 ? "" : "s"}`;
 const fmt = (t: number) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDuplicate, onDelete, onGoStudio, onImport, status }: Props) {
@@ -122,14 +123,30 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
   const importFile = async (file: File | undefined) => {
     if (!file) return;
     try {
-      if (file.size > 20 * 1024 * 1024) throw new Error("That file is over 20 MB.");
-      const added = parseShaderFile(await file.text());
+      if (file.size > 300 * 1024 * 1024) throw new Error("That file is over 300 MB. Download shaders one at a time instead.");
+      const { items: added, images } = await parseShaderFile(await file.text());
+      if (images.length) {
+        requestPersistence();
+        await db.putImages(images).catch(() => {
+          throw new Error("There wasn't room to store the images in that file, so nothing was imported.");
+        });
+      }
       onImport(added);
-      setNote({ text: `Imported ${added.length} shader${added.length === 1 ? "" : "s"}.` });
+      const without = added.filter((s) => s.mode === "image" && !s.image).length;
+      setNote({ text: `Imported ${plural(added.length)}.${without ? ` ${plural(without)} came without an image. Open, upload it again, and save.` : ""}` });
     } catch (e) {
       setNote({ text: e instanceof Error ? e.message : "That file couldn't be imported.", error: true });
     }
     if (fileRef.current) fileRef.current.value = "";
+  };
+  const exportFile = async (filename: string, shaders: SavedShader[]) => {
+    try {
+      const { file, missing } = await libraryFile(shaders);
+      downloadBlob(filename, file);
+      setNote(missing ? { text: `Exported, but ${plural(missing)} had no stored image to include.`, error: true } : null);
+    } catch {
+      setNote({ text: "That export didn't work. Try downloading shaders one at a time.", error: true });
+    }
   };
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryId | "all">("all");
@@ -170,7 +187,7 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
             <button
               type="button"
               disabled={!items.length}
-              onClick={() => downloadText(`shader-palette-library-${new Date().toISOString().slice(0, 10)}.json`, libraryFile(items))}
+              onClick={() => exportFile(`shader-palette-library-${new Date().toISOString().slice(0, 10)}.json`, items)}
               className="ds-button h-[36px] min-h-0 rounded-lg border border-[var(--sp-line)] bg-white px-ds-md text-[14px] text-[var(--sp-dark)] hover:border-[var(--sp-dark)] disabled:opacity-40"
             >
               <Download className="h-4 w-4" />
@@ -313,7 +330,7 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
                       <Copy className="h-4 w-4" />
                       Duplicate
                     </button>
-                    <button type="button" onClick={() => downloadText(`${fileSlug(s.name)}.json`, libraryFile([s]))} aria-label={`Download ${s.name} settings`} title="Download settings (.json)" className="ds-button min-h-[32px] rounded-md px-ds-sm text-[var(--sp-dark)] hover:bg-[var(--sp-line)]">
+                    <button type="button" onClick={() => exportFile(`${fileSlug(s.name)}.json`, [s])} aria-label={`Download ${s.name}`} title={s.image ? "Download settings and image (.json)" : "Download settings (.json)"} className="ds-button min-h-[32px] rounded-md px-ds-sm text-[var(--sp-dark)] hover:bg-[var(--sp-line)]">
                       <Download className="h-4 w-4" />
                       <span className="sr-only">Download</span>
                     </button>

@@ -171,8 +171,17 @@ export default function ShaderPalette() {
     image: workspace.mode === "image" && image ? { id: image.storeId, name: image.name } : undefined,
   });
 
+  /** Every save stores its image too, whatever happened to the copy made at upload. */
+  const keepImage = () => {
+    if (workspace.mode !== "image" || !image) return;
+    db.putImage({ id: image.storeId, name: image.name, blob: image.blob, savedAt: Date.now() }).catch(() =>
+      setImageError("The shader was saved, but this browser had no room to keep its image."),
+    );
+  };
+
   const saveNew = (name = "") => {
     requestPersistence();
+    keepImage();
     const item = createSaved(workspace, name, extras());
     setLibrary((l) => [item, ...l]);
     setEditingId(item.id);
@@ -180,6 +189,7 @@ export default function ShaderPalette() {
 
   const updateEditing = () => {
     if (!editingId) return;
+    keepImage();
     setLibrary((l) => l.map((s) => (s.id === editingId ? { ...s, ...structuredClone(workspace), ...extras(), category: preset.category, updatedAt: Date.now() } : s)));
     setUpdated(true);
     window.setTimeout(() => setUpdated(false), 1800);
@@ -242,7 +252,7 @@ export default function ShaderPalette() {
           <div className="mt-ds-lg grid grid-cols-1 items-start gap-ds-lg [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_440px]">
             <div className="flex min-w-0 flex-col gap-ds-lg max-xl:contents">
               <PresetBrowser category={category} onCategoryChange={setCategory} selectedId={workspace.presetId} onSelect={selectPreset} />
-              <PreviewStage workspace={workspace} preset={preset} image={image} onPreviewChange={(preview) => patch({ preview })} />
+              <PreviewStage workspace={workspace} preset={preset} image={image} imageError={imageError} onImage={onImage} onPreviewChange={(preview) => patch({ preview })} />
               <div className="flex min-w-0 flex-col gap-ds-sm rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)] p-ds-md max-xl:order-2">
                 <ModeSwitch
                   mode={workspace.mode}

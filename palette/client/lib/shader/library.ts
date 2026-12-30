@@ -1,6 +1,6 @@
 import { createWorkspace } from "./params";
 import { PRESETS, presetById } from "./presets";
-import { db } from "./db";
+import { db, type StoredImage } from "./db";
 import { EDGE_MODES, type CategoryId, type SavedShader, type Workspace } from "./types";
 
 const LIB_KEY = "shader-palette:library:v1";
@@ -164,16 +164,43 @@ export const duplicateSaved = (s: SavedShader): SavedShader => {
 
 const FORMAT = "shader-palette";
 
-/** A .json file of one or more shaders. Images aren't included; thumbnails are. */
-export function libraryFile(items: SavedShader[]) {
-  return JSON.stringify({ format: FORMAT, version: 1, exportedAt: new Date().toISOString(), shaders: items.map(({ image: _image, ...rest }) => rest) }, null, 2);
+const toDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+
+/**
+ * A .json file of one or more shaders with their images inside, each image
+ * once however many shaders use it. `missing` counts shaders whose image is no
+ * longer stored. Built as a Blob in pieces, so many large photos can't exceed
+ * the browser's longest string.
+ */
+export async function libraryFile(items: SavedShader[]): Promise<{ file: Blob; missing: number }> {
+  const ids = [...new Set(items.map((i) => i.image?.id).filter((x): x is string => !!x))];
+  const images: string[] = [];
+  const found = new Set<string>();
+  for (const id of ids) {
+    const rec = await db.getImage(id).catch(() => undefined);
+    if (!rec) continue;
+    found.add(id);
+    images.push(`${images.length ? "," : ""}\n${JSON.stringify({ id, name: rec.name, data: await toDataUrl(rec.blob) })}`);
+  }
+  const head = JSON.stringify({ format: FORMAT, version: 2, exportedAt: new Date().toISOString(), shaders: items }, null, 2);
+  return {
+    file: new Blob([head.slice(0, head.lastIndexOf("}")).trimEnd(), ',\n  "images": [', ...images, "\n]\n}\n"], { type: "application/json" }),
+    missing: items.filter((i) => i.image && !found.has(i.image.id)).length,
+  };
 }
 
 /**
  * Read a Shader Palette file, a single shader's settings, or a list of them.
- * Every entry gets a fresh id so importing never overwrites what's there.
+ * Every entry, and every image, gets a fresh id so importing never overwrites
+ * what's there. `images` must be stored before the shaders are added.
  */
-export function parseShaderFile(text: string): SavedShader[] {
+export async function parseShaderFile(text: string): Promise<{ items: SavedShader[]; images: StoredImage[] }> {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -185,11 +212,32 @@ export function parseShaderFile(text: string): SavedShader[] {
   if (!items.length) throw new Error("No Shader Palette settings found in that file.");
   if (items.length > 500) throw new Error("That file has more than 500 shaders. Split it into smaller files.");
   const now = Date.now();
-  return items.map((raw, i) => ({ ...toSaved(raw), id: uid(), updatedAt: now + i, favorite: raw.favorite === true }));
+  const images: StoredImage[] = [];
+  const newIds = new Map<string, string>();
+  for (const rec of isObj(data) && Array.isArray(data.images) ? data.images : []) {
+    if (!isObj(rec) || typeof rec.id !== "string" || typeof rec.data !== "string") continue;
+    // Only embedded images are read, never an address in the file.
+    if (newIds.has(rec.id) || !/^data:image\/(png|jpe?g|webp|gif|svg\+xml|avif);base64,/i.test(rec.data)) continue;
+    const blob = await fetch(rec.data).then((r) => r.blob()).catch(() => null);
+    if (!blob) continue;
+    const id = `img-${now.toString(36)}-${uid()}`;
+    newIds.set(rec.id, id);
+    images.push({ id, name: typeof rec.name === "string" ? rec.name : "image", blob, savedAt: now });
+  }
+  return {
+    images,
+    items: items.map((raw, i) => {
+      const s = toSaved(raw);
+      const imageId = s.image && newIds.get(s.image.id);
+      return { ...s, id: uid(), updatedAt: now + i, favorite: raw.favorite === true, image: imageId ? { id: imageId, name: s.image!.name } : undefined };
+    }),
+  };
 }
 
-export function downloadText(filename: string, text: string, type = "application/json") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+export const downloadText = (filename: string, text: string, type = "application/json") => downloadBlob(filename, new Blob([text], { type }));
+
+export function downloadBlob(filename: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;

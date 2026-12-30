@@ -55,6 +55,7 @@ export const db = {
   deleteShader: (id: string) => run("shaders", "readwrite", (s) => void s.delete(id)),
   getImage: (id: string) => run<StoredImage | undefined>("images", "readonly", (s) => s.get(id) as IDBRequest<StoredImage | undefined>),
   putImage: (img: StoredImage) => run("images", "readwrite", (s) => void s.put(img)),
+  putImages: (imgs: StoredImage[]) => run("images", "readwrite", (s) => void imgs.forEach((i) => s.put(i))),
   deleteImage: (id: string) => run("images", "readwrite", (s) => void s.delete(id)),
   get: <T>(key: string) => run<T | undefined>("kv", "readonly", (s) => s.get(key) as IDBRequest<T | undefined>),
   set: (key: string, value: unknown) => run("kv", "readwrite", (s) => void s.put(value, key)),

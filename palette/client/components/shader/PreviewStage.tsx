@@ -3,7 +3,7 @@ import { Expand, Eye, Info, Keyboard, Minimize, MousePointer2, Pause, Play, Rota
 import { aspectRatio, defaultParams } from "../../lib/shader/params";
 import type { AspectId, PreviewSettings, ShaderPreset, Workspace } from "../../lib/shader/types";
 import { ShaderCanvas, type Surface } from "./ShaderCanvas";
-import type { LoadedImage } from "../../lib/shader/engine/mask";
+import { IMAGE_ACCEPT, type LoadedImage } from "../../lib/shader/engine/mask";
 import { surfaceFor } from "../../lib/shader/engine/surface";
 import { loopDuration as loopLength } from "../../lib/shader/engine/uniforms";
 import { Collapsible, useStacked } from "./ui";
@@ -12,6 +12,8 @@ type Props = {
   workspace: Workspace;
   preset: ShaderPreset;
   image: LoadedImage | null;
+  imageError: string | null;
+  onImage: (file: File) => void;
   onPreviewChange: (p: PreviewSettings) => void;
 };
 
@@ -39,7 +41,7 @@ const isTyping = (t: EventTarget | null) => {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
 };
 
-export function PreviewStage({ workspace, preset, image, onPreviewChange }: Props) {
+export function PreviewStage({ workspace, preset, image, imageError, onImage, onPreviewChange }: Props) {
   const { animation, preview, mode, modeSettings } = workspace;
   const shellRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -226,11 +228,23 @@ export function PreviewStage({ workspace, preset, image, onPreviewChange }: Prop
           )}
 
           {mode === "image" && !image && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-ds-sm bg-[var(--sp-night)] text-center">
-              <Upload className="h-8 w-8 text-[var(--sp-line)]" />
+            <label className="group absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-ds-sm bg-[var(--sp-night)] px-ds-md text-center focus-within:outline-2 focus-within:-outline-offset-8 focus-within:outline-[var(--sp-line)]">
+              <input
+                type="file"
+                accept={IMAGE_ACCEPT}
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = ""; // so the same file can be picked again
+                  if (file) onImage(file);
+                }}
+              />
+              <Upload className="h-8 w-8 text-[var(--sp-line)] transition-transform group-hover:-translate-y-1 motion-reduce:transition-none" />
               <p className="font-display text-[24px] font-semibold text-[var(--sp-paper)]">Upload an image to begin</p>
-              <p className="max-w-xs font-caption text-caption text-[var(--sp-soft)]">Use the Upload image button above the preview. The shader works on your picture.</p>
-            </div>
+              <p className="max-w-xs font-caption text-caption text-[var(--sp-soft)]" role={imageError ? "alert" : undefined}>
+                {imageError ?? "Click anywhere here to choose a picture. The shader works on your image."}
+              </p>
+            </label>
           )}
 
           {/* Guides */}
