@@ -254,6 +254,8 @@ export type SavedShader = Workspace & {
   favorite: boolean;
   createdAt: number;
   updatedAt: number;
+  /** Place in "My order", set by dragging. Without one, the newest come first. */
+  order?: number;
   /** Small JPEG of the preview when it was saved. */
   thumb?: string;
   /** The uploaded image, stored separately in IndexedDB. */

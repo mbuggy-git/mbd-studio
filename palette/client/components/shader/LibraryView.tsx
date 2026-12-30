@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Copy, Download, Heart, ImageIcon, Pencil, Search, SquarePen, Trash2, Upload } from "lucide-react";
-import { downloadBlob, fileSlug, filterLibrary, libraryFile, parseShaderFile, type LibrarySort } from "../../lib/shader/library";
+import { Copy, Download, GripVertical, Heart, ImageIcon, Pencil, Search, SquarePen, Trash2, Upload } from "lucide-react";
+import { downloadBlob, fileSlug, filterLibrary, libraryFile, loadSort, parseShaderFile, saveSort, type LibrarySort } from "../../lib/shader/library";
 import { animateSaved, useThumbnail } from "../../lib/shader/engine/thumbnails";
 import { loadImage, type LoadedImage } from "../../lib/shader/engine/mask";
 import { db, requestPersistence } from "../../lib/shader/db";
 import { aspectRatio } from "../../lib/shader/params";
 import { CATEGORIES, categoryLabel, presetById } from "../../lib/shader/presets";
+import { moveTo, useCardDrag } from "./useCardDrag";
 import type { CategoryId, SavedShader } from "../../lib/shader/types";
 import type { ShaderPreset } from "../../lib/shader/types";
 
-/** Cards are 4:3; the shader keeps its own ratio and covers the card, like the snapshot does. */
-const CARD = 4 / 3;
+/** Cards are 2:1, like the Studio presets; the shader keeps its own ratio and covers the card, like the snapshot does. */
+const CARD = 2;
 /** Longest side of a photo on a card. The full-size original stays in storage. */
 const CARD_PHOTO = 1200;
 
@@ -72,8 +73,8 @@ function LibThumb({ item, preset }: { item: SavedShader; preset: ShaderPreset })
   const w = Math.max(100, (ratio / CARD) * 100);
   const h = Math.max(100, (CARD / ratio) * 100);
   return (
-    <span className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--sp-line)]">
-      {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+    <span className="relative block aspect-[2/1] w-full overflow-hidden bg-[var(--sp-line)]">
+      {src && <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />}
       {ready && (
         // The same dark backing the snapshot gives see-through shaders. Hidden until its first frame.
         <canvas
@@ -99,6 +100,8 @@ type Props = {
   onRename: (id: string, name: string) => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
+  /** The whole Library in its new order. */
+  onReorder: (ids: string[]) => void;
   onGoStudio: () => void;
   onImport: (items: SavedShader[]) => void;
   status: "loading" | "ready" | "unavailable";
@@ -107,7 +110,7 @@ type Props = {
 const plural = (n: number) => `${n} shader${n === 1 ? "" : "s"}`;
 const fmt = (t: number) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDuplicate, onDelete, onGoStudio, onImport, status }: Props) {
+export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDuplicate, onDelete, onReorder, onGoStudio, onImport, status }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const importFile = async (file: File | undefined) => {
@@ -141,12 +144,29 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryId | "all">("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [sort, setSort] = useState<LibrarySort>("modified");
+  const [sort, setSort] = useState<LibrarySort>(loadSort);
+  useEffect(() => saveSort(sort), [sort]);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
 
   const list = filterLibrary(items, { query, category, favoritesOnly, sort });
 
+  // Dragging starts from the order on screen and switches to "My order".
+  const gridRef = useRef<HTMLUListElement>(null);
+  const [moved, setMoved] = useState("");
+  const listIds = list.map((s) => s.id);
+  const drag = useCardDrag(gridRef, listIds, (id, shown) => {
+    // Filters may hide some cards, so place it in the full Library by the card it took over from.
+    const all = filterLibrary(items, { query: "", category: "all", favoritesOnly: false, sort }).map((s) => s.id);
+    onReorder(moveTo(all, id, listIds[shown.indexOf(id)]));
+    setSort("custom");
+    setMoved(`${items.find((s) => s.id === id)?.name} moved to ${shown.indexOf(id) + 1} of ${shown.length}`);
+  });
+
+  const rename = (s: SavedShader) => {
+    setEditing(s.id);
+    setDraft(s.name);
+  };
   const commit = (id: string) => {
     if (draft.trim()) onRename(id, draft.trim());
     setEditing(null);
@@ -215,6 +235,7 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
             Sort
           </label>
           <select id="sp-lib-sort" value={sort} onChange={(e) => setSort(e.target.value as LibrarySort)} className="ds-input rounded-lg border-[var(--sp-line)] bg-white text-[var(--sp-dark)]">
+            <option value="custom">My order</option>
             <option value="modified">Recently modified</option>
             <option value="created">Date created</option>
             <option value="name">Name A–Z</option>
@@ -231,6 +252,9 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
         </div>
       </div>
 
+      <p role="status" className="sr-only">
+        {moved}
+      </p>
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-ds-md rounded-xl border border-dashed border-[var(--sp-line)] bg-[var(--sp-paper)]/60 px-ds-xl py-ds-3xl text-center">
           <h3 className="font-display text-[32px] font-semibold leading-none text-[var(--sp-dark)]">{status === "loading" ? "Opening your Library…" : "Your Library is empty"}</h3>
@@ -244,14 +268,19 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
           <p className="text-body text-[var(--sp-dark)]">Nothing matches those filters.</p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-ds-lg sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <ul ref={gridRef} data-dragging={!!drag.draggingId} className="relative data-[dragging=true]:cursor-grabbing data-[dragging=true]:select-none [&[data-dragging=true]_*]:cursor-grabbing grid grid-cols-1 gap-ds-lg sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {list.map((s, index) => {
             const preset = presetById(s.presetId);
             return (
               <li
                 key={s.id}
                 data-index={index}
-                className="flex flex-col overflow-hidden rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)]"
+                data-card={s.id}
+                data-lifted={drag.draggingId === s.id}
+                style={{ order: drag.orderOf(s.id) }}
+                onPointerDown={(e) => drag.onPointerDown(e, s.id)}
+                onDragStart={(e) => e.preventDefault()}
+                className="flex cursor-grab flex-col overflow-hidden rounded-xl border border-[var(--sp-line)] bg-[var(--sp-paper)] transition-shadow data-[lifted=true]:relative data-[lifted=true]:z-10 data-[lifted=true]:shadow-[0_24px_48px_-16px_rgba(60,30,20,0.6)]"
               >
                 <button
                   type="button"
@@ -270,6 +299,8 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
                     {editing === s.id ? (
                       <input
                         autoFocus
+                        onFocus={(e) => e.currentTarget.select()}
+                        maxLength={80}
                         value={draft}
                         aria-label="Shader name"
                         onChange={(e) => setDraft(e.target.value)}
@@ -278,13 +309,21 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
                           if (e.key === "Enter") commit(s.id);
                           if (e.key === "Escape") setEditing(null);
                         }}
-                        className="ds-input min-h-0 flex-1 rounded-md border-[var(--sp-soft)] bg-white px-ds-sm py-ds-xs text-[var(--sp-dark)]"
+                        className="ds-input min-h-0 min-w-0 flex-1 rounded-md border-[var(--sp-soft)] bg-white px-ds-sm py-ds-xs text-[var(--sp-dark)]"
                       />
                     ) : (
-                      <h3 className="font-display text-[20px] font-semibold leading-tight text-[var(--sp-dark)]">{s.name}</h3>
+                      <h3 className="min-w-0 flex-1 font-display text-[20px] font-semibold leading-tight text-[var(--sp-dark)]">
+                        <button type="button" onClick={() => rename(s)} title="Rename" aria-label={`Rename ${s.name}`} className="group/title -mx-ds-xs cursor-text rounded-md px-ds-xs text-left [overflow-wrap:anywhere] hover:bg-[var(--sp-line)]">
+                          {s.name}
+                          <Pencil aria-hidden="true" className="ml-ds-sm inline h-4 w-4 align-[-1px] text-[var(--sp-soft)] group-hover/title:text-[var(--sp-dark)]" />
+                        </button>
+                      </h3>
                     )}
                     <button type="button" aria-pressed={s.favorite} aria-label={s.favorite ? "Remove from favorites" : "Add to favorites"} onClick={() => onToggleFavorite(s.id)} className="rounded-full p-ds-xs text-[var(--sp-soft)] hover:text-[var(--sp-dark)] aria-pressed:text-[var(--sp-dark)]">
                       <Heart className="h-5 w-5" fill={s.favorite ? "currentColor" : "none"} />
+                    </button>
+                    <button type="button" data-drag-handle onKeyDown={(e) => drag.onHandleKey(e, s.id)} aria-label={`Move ${s.name}. Use the arrow keys, or drag.`} title="Drag to reorder" className="-ml-ds-xs cursor-grab touch-none rounded-full p-ds-xs text-[var(--sp-soft)] hover:text-[var(--sp-dark)]">
+                      <GripVertical className="h-5 w-5" />
                     </button>
                   </div>
                   <p className="font-caption text-caption text-[var(--sp-mid)]">
@@ -297,17 +336,6 @@ export function LibraryView({ items, onOpen, onToggleFavorite, onRename, onDupli
                     <button type="button" onClick={() => onOpen(s)} className="ds-button min-h-[32px] rounded-md px-ds-sm text-[var(--sp-dark)] hover:bg-[var(--sp-line)]">
                       <SquarePen className="h-4 w-4" />
                       Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditing(s.id);
-                        setDraft(s.name);
-                      }}
-                      className="ds-button min-h-[32px] rounded-md px-ds-sm text-[var(--sp-dark)] hover:bg-[var(--sp-line)]"
-                    >
-                      <Pencil className="h-4 w-4" />
-                      Rename
                     </button>
                     <button type="button" onClick={() => onDuplicate(s.id)} className="ds-button min-h-[32px] rounded-md px-ds-sm text-[var(--sp-dark)] hover:bg-[var(--sp-line)]">
                       <Copy className="h-4 w-4" />

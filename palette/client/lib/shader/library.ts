@@ -107,6 +107,7 @@ function toSaved(raw: Record<string, unknown>): SavedShader {
     favorite: raw.favorite === true,
     createdAt: num(raw.createdAt, now),
     updatedAt: num(raw.updatedAt, now),
+    order: typeof raw.order === "number" && Number.isFinite(raw.order) ? raw.order : undefined,
     thumb: typeof raw.thumb === "string" && raw.thumb.startsWith("data:image/") ? raw.thumb : undefined,
     image: isObj(raw.image) && typeof raw.image.id === "string" ? { id: raw.image.id, name: String(raw.image.name ?? "image") } : undefined,
   };
@@ -155,9 +156,19 @@ export const createSaved = (ws: Workspace, name?: string, extra?: Pick<SavedShad
   };
 };
 
+/** Dragged cards count up from 0; anything newer sorts above them, latest first. */
+const orderKey = (s: SavedShader) => s.order ?? -s.createdAt;
+const byOrder = (a: SavedShader, b: SavedShader) => orderKey(a) - orderKey(b) || b.createdAt - a.createdAt;
+
+/** Number the Library to match `ids`. Leaves "edited" dates and unchanged entries alone. */
+export const reorderLibrary = (items: SavedShader[], ids: string[]) => {
+  const place = new Map(ids.map((id, i) => [id, i]));
+  return items.map((s) => (place.has(s.id) && place.get(s.id) !== s.order ? { ...s, order: place.get(s.id) } : s));
+};
+
 export const duplicateSaved = (s: SavedShader): SavedShader => {
   const now = Date.now();
-  return { ...structuredClone(s), id: uid(), name: `${s.name} copy`, favorite: false, createdAt: now, updatedAt: now };
+  return { ...structuredClone(s), id: uid(), name: `${s.name} copy`, favorite: false, createdAt: now, updatedAt: now, order: orderKey(s) };
 };
 
 // ——— Files ———
@@ -224,12 +235,15 @@ export async function parseShaderFile(text: string): Promise<{ items: SavedShade
     newIds.set(rec.id, id);
     images.push({ id, name: typeof rec.name === "string" ? rec.name : "image", blob, savedAt: now });
   }
+  const saved = items.map(toSaved);
+  // Imports arrive on top, together, in the order they had in the file.
+  const rank = new Map([...saved].sort(byOrder).map((s, i) => [s, i]));
   return {
     images,
-    items: items.map((raw, i) => {
-      const s = toSaved(raw);
+    items: saved.map((s, i) => {
+      const raw = items[i];
       const imageId = s.image && newIds.get(s.image.id);
-      return { ...s, id: uid(), updatedAt: now + i, favorite: raw.favorite === true, image: imageId ? { id: imageId, name: s.image!.name } : undefined };
+      return { ...s, id: uid(), updatedAt: now + i, order: rank.get(s)! - now, favorite: raw.favorite === true, image: imageId ? { id: imageId, name: s.image!.name } : undefined };
     }),
   };
 }
@@ -269,7 +283,24 @@ export function captureThumb(width = 480): string | undefined {
   }
 }
 
-export type LibrarySort = "modified" | "created" | "name";
+export type LibrarySort = "custom" | "modified" | "created" | "name";
+
+const SORT_KEY = "shader-palette:library-sort";
+export const loadSort = (): LibrarySort => {
+  try {
+    const v = localStorage.getItem(SORT_KEY);
+    return v === "custom" || v === "created" || v === "name" ? v : "modified";
+  } catch {
+    return "modified";
+  }
+};
+export const saveSort = (sort: LibrarySort) => {
+  try {
+    localStorage.setItem(SORT_KEY, sort);
+  } catch {
+    /* ignore */
+  }
+};
 
 export const filterLibrary = (
   items: SavedShader[],
@@ -281,6 +312,6 @@ export const filterLibrary = (
     .filter((s) => (opts.favoritesOnly ? s.favorite : true))
     .filter((s) => (q ? `${s.name} ${presetById(s.presetId).name} ${s.category}`.toLowerCase().includes(q) : true))
     .sort((a, b) =>
-      opts.sort === "created" ? b.createdAt - a.createdAt : opts.sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt - a.updatedAt,
+      opts.sort === "custom" ? byOrder(a, b) : opts.sort === "created" ? b.createdAt - a.createdAt : opts.sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt - a.updatedAt,
     );
 };

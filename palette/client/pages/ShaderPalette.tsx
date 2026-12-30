@@ -10,7 +10,7 @@ import { AnimationPanel } from "../components/shader/AnimationPanel";
 import { ExportPanel } from "../components/shader/ExportPanel";
 import { LibraryView } from "../components/shader/LibraryView";
 import "../components/shader/shader.css";
-import { captureThumb, createSaved, duplicateSaved, loadLibrary, loadWorkspace, saveWorkspace, workspaceOf } from "../lib/shader/library";
+import { captureThumb, createSaved, duplicateSaved, loadLibrary, loadWorkspace, reorderLibrary, saveWorkspace, workspaceOf } from "../lib/shader/library";
 import { db, requestPersistence } from "../lib/shader/db";
 import { createWorkspace, defaultParams } from "../lib/shader/params";
 import { discoverPreset, surpriseParams } from "../lib/shader/surprise";
@@ -314,6 +314,7 @@ export default function ShaderPalette() {
                 setLibrary((l) => l.filter((s) => s.id !== id));
                 if (editingId === id) setEditingId(null);
               }}
+              onReorder={(ids) => setLibrary((l) => reorderLibrary(l, ids))}
               onGoStudio={() => setView("studio")}
               onImport={(added) => setLibrary((l) => [...added, ...l])}
               status={libraryState}
