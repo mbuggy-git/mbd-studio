@@ -27,7 +27,7 @@ Buyer on product page (e.g. /get-the-goods/figma-to-claude)
 |---|---|---|
 | Product pages + catalog | `src/app/pages/AiWorkflowsPage.tsx`, `FigmaToClaudePage.tsx`, `GetTheGoodsPage.tsx`, `CheckoutPage.tsx`, shared parts in `src/app/shop/`, routes in `src/app/App.tsx` | Deployed by pushing to `main` (Vercel) |
 | Checkout functions | `supabase/functions/mbd-checkout-session/index.ts` (embedded, the default) and `mbd-create-checkout/index.ts` (Stripe-hosted fallback) | Slug → price-ID allowlist lives in **both** |
-| Webhook function | `supabase/functions/mbd-stripe-webhook/index.ts` | Slug → PDF/email-copy map lives here |
+| Webhook function | `supabase/functions/mbd-stripe-webhook/index.ts` | Slug → PDF map lives here; the email itself is `email.ts` beside it, with its images in `public/email/` |
 | Product PDFs | Supabase Storage, private bucket `mbd-products` (also mirrored locally in `products/`, which is gitignored — never commit them) | Buyers get 7-day signed URLs |
 | Purchase log | Supabase table `mbd_purchases` (migration `supabase/migrations/20260530070421_create_mbd_purchases.sql`) | RLS enabled; only the webhook (service role) writes. Includes `marketing_opt_in` from Stripe's consent checkbox |
 | Prices/products | Stripe Dashboard | One Product + Price per PDF |
@@ -128,7 +128,8 @@ npx supabase secrets set MBD_STRIPE_PRICE_ID_<PRODUCT>=price_xxx
 - `supabase/functions/mbd-checkout-session/index.ts` and `mbd-create-checkout/index.ts` — add to `PRICE_ENV_BY_SLUG`:
   `"<slug>": "MBD_STRIPE_PRICE_ID_<PRODUCT>"`.
 - `supabase/functions/mbd-stripe-webhook/index.ts` — add to `PRODUCTS`:
-  `pdfPath` (filename from step 1), `title`, `emailSubject`, `ctaLabel`.
+  `pdfPath` (filename from step 1) and `emailSubject`. Then add its email copy to
+  `COPY` in `email.ts` beside it, with the cover image in `public/email/` (publish the site first).
 
 Deploy both (the `--no-verify-jwt` flag matters — Stripe calls the webhook
 unauthenticated, and the checkout function is called with only the anon key):

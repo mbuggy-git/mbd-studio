@@ -1,37 +1,30 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { purchaseEmail } from "./email.ts";
 
 // Product slug → delivery details.
-// Adding a product: drop a new entry here and upload the matching PDF
-// to the mbd-products Storage bucket.
+// Adding a product: drop a new entry here, add its email copy in email.ts, and
+// upload the matching PDF to the mbd-products Storage bucket.
 const PRODUCTS: Record<string, {
   pdfPath?: string;
-  title: string;
   emailSubject: string;
-  ctaLabel: string;
   // Kit-style products: the buyer also gets a personal, non-expiring access
   // link (https://mbd.studio/kit/<token>) that opens the apps.
   accessLink?: boolean;
 }> = {
   "ai-workflows": {
     pdfPath: "MBD-studio-AI-Workflow-Handbook.pdf",
-    title: "New AI Workflows: A Creative Handbook for Designers",
     emailSubject: "Your New AI Workflows handbook is ready",
-    ctaLabel: "Download your handbook →",
   },
   "figma-to-claude": {
     pdfPath: "MBD-studio-Claude-and-Me.pdf",
-    title: "Claude & Me: How to Switch From Figma Make to Claude Code",
     emailSubject: "Your Claude & Me guide is ready",
-    ctaLabel: "Download your guide →",
   },
   // Brand Palette + Creative Remix (hosted at mbd.studio/palette). No file:
   // the buyer gets a personal, non-expiring access link instead.
   "kit": {
-    title: "Brand Palette & Creative Remix Applications",
     emailSubject: "Your Brand Palette & Creative Remix link",
-    ctaLabel: "Open the apps →",
     accessLink: true,
   },
 };
@@ -216,45 +209,11 @@ serve(async (req) => {
       }
 
       // Send the email via Resend
-      const emailHtml = `
-        <!DOCTYPE html>
-        <html>
-          <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; color: #1a1a1a;">
-            <h1 style="color: #1a1a1a;">Thanks for your purchase!</h1>
-            ${accessUrl ? `
-            <p><strong>${product.title}</strong> are ready. This is your personal link — keep this email, the link doesn't expire:</p>
-            <p style="margin: 32px 0;">
-              <a href="${accessUrl}" style="background: #6d28d9; color: white; padding: 14px 28px; text-decoration: none; border-radius: 999px; font-weight: bold; display: inline-block;">
-                ${product.ctaLabel}
-              </a>
-            </p>
-            <p style="color: #666; font-size: 14px;">Opening an app once on a device remembers you there. If you lose this email, enter your purchase email at ${SITE_URL}/kit and the link will be re-sent.</p>
-            ` : `
-            <p>Your copy of <strong>${product.title}</strong> is ready to download.</p>
-            <p style="margin: 32px 0;">
-              <a href="${downloadUrl}" style="background: #6d28d9; color: white; padding: 14px 28px; text-decoration: none; border-radius: 999px; font-weight: bold; display: inline-block;">
-                ${product.ctaLabel}
-              </a>
-            </p>
-            <p style="color: #666; font-size: 14px;">This download link is valid for 7 days. If it expires or you have any trouble accessing it, just reply to this email and I'll send you a fresh link.</p>
-            <div style="margin: 40px 0 0; padding: 20px 24px; border: 1px solid #e5e5e5; border-radius: 12px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; margin: 0 0 14px;"><tr>
-                <td style="width: 50%; padding-right: 6px;"><img src="${SITE_URL}/apps/brand-palette.jpg" alt="Brand Palette" width="270" style="display: block; width: 100%; height: auto; border-radius: 8px;"></td>
-                <td style="width: 50%; padding-left: 6px;"><img src="${SITE_URL}/apps/creative-remix.jpg" alt="Creative Remix" width="270" style="display: block; width: 100%; height: auto; border-radius: 8px;"></td>
-              </tr></table>
-              <p style="margin: 0 0 6px; font-weight: bold;">Also from MBD Studio: Brand Palette &amp; Creative Remix Applications — $10</p>
-              <p style="margin: 0 0 12px; color: #444; font-size: 14px;">Two prompting apps for designers. Brand Palette builds a brand from concept to prompt-ready briefs; Creative Remix combines style, influence and mood into concepts you wouldn't have reached on your own. Browser-based, no account, no AI credits.</p>
-              <a href="${SITE_URL}/get-the-goods/brand-palette-remix" style="color: #6d28d9; font-weight: bold;">See the apps →</a>
-            </div>
-            `}
-            <hr style="border: none; border-top: 1px solid #eee; margin: 40px 0;">
-            <p style="color: #666; font-size: 14px;">
-              Thank you for supporting MBD Studio.<br>
-              — Michelle
-            </p>
-          </body>
-        </html>
-      `;
+      const emailHtml = purchaseEmail({
+        slug: PRODUCTS[productSlug] ? productSlug : DEFAULT_SLUG,
+        url: (accessUrl ?? downloadUrl)!,
+        site: SITE_URL,
+      });
 
       const emailResponse = await fetch("https://api.resend.com/emails", {
         method: "POST",

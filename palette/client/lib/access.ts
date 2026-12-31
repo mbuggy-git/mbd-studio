@@ -125,11 +125,3 @@ export async function startCheckout(): Promise<string | null> {
   const data = await res.json();
   return typeof data?.url === "string" ? data.url : null;
 }
-
-export async function resendLink(email: string): Promise<void> {
-  await fetch(`${API}/mbd-kit-access`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ email }),
-  }).catch(() => {});
-}

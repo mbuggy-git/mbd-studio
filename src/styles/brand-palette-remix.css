@@ -89,6 +89,32 @@
 }
 .bpr-display { font-family: var(--bpr-display); font-weight: 700; letter-spacing: -0.025em; }
 
+/* ── Trial ended box (?trial=ended) ───────────────────────────────── */
+.bpr-ended {
+  position: relative;
+  z-index: 10;
+  max-width: calc(1600px - 2 * var(--bpr-gutter));
+  width: calc(100% - 2 * var(--bpr-gutter));
+  margin: 32px auto 0;
+  padding: 28px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  border-radius: 24px;
+  background: var(--bpr-card);
+  color: var(--bpr-card-fg);
+}
+.bpr-ended > div { flex: 1 1 320px; }
+.bpr-ended h2 { font-size: 26px; line-height: 1.2; }
+.bpr-page .bpr-ended p { margin-top: 8px; font-size: 17px; line-height: 1.5; }
+.bpr-ended .bpr-buy-btn { flex: 0 1 auto; width: auto; margin-top: 0; }
+@media (max-width: 767px) {
+  .bpr-ended { padding: 24px; }
+  .bpr-ended .bpr-buy-btn { flex: 1 1 100%; }
+}
+
 /* ── Hero ─────────────────────────────────────────────────────────── */
 .bpr-hero { padding: 64px 0 80px; }
 .bpr-eyebrow { font-size: 12px; color: var(--bpr-accent); }

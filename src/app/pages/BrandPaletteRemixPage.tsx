@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowDownRight, ArrowRight, Check, Equal, Plus, Shuffle } from "lucide-react";
 import handbookCover from "../../assets/ai-workflows/handbook-cover-3d.webp";
 import { Navigation } from "../components/Navigation";
@@ -41,6 +41,36 @@ function BuyButton() {
     <button type="button" onClick={() => navigate(`/checkout?product=${PRODUCT_SLUG}`)} className="bpr-buy-btn">
       Get both apps <ArrowRight />
     </button>
+  );
+}
+
+/* ── Trial ended ──────────────────────────────────────────────────── */
+
+// The apps send people here with ?trial=ended when their 3 days are up. Brands
+// they saved are still in this browser (same key as palette/client/lib/brand/storage.ts).
+function countSavedBrands() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("brand-palette:library:v1") ?? "[]");
+    return Array.isArray(saved) ? saved.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function TrialEnded() {
+  const [saved] = useState(countSavedBrands);
+  return (
+    <section className="bpr-ended">
+      <div>
+        <h2 className="bpr-display">Your 3-day free trial has ended</h2>
+        <p>
+          {saved > 0
+            ? `Your ${saved === 1 ? "saved brand is" : `${saved} saved brands are`} still in this browser. Get the apps and ${saved === 1 ? "it comes" : "they come"} with you, on any device.`
+            : "Get the apps to keep building. One payment, yours to keep."}
+        </p>
+      </div>
+      <BuyButton />
+    </section>
   );
 }
 
@@ -324,7 +354,7 @@ function CreativeRemixSection() {
 
 /* ── Purchase rail ────────────────────────────────────────────────── */
 
-function PurchaseRail() {
+function PurchaseRail({ trialEnded }: { trialEnded: boolean }) {
   return (
     <aside className="bpr-rail">
       <div className="bpr-buy">
@@ -348,9 +378,11 @@ function PurchaseRail() {
         </ul>
 
         <BuyButton />
-        <a href="/palette/brand" className="bpr-try-btn">
-          Try both free for 3 days
-        </a>
+        {!trialEnded && (
+          <a href="/palette/brand" className="bpr-try-btn">
+            Try both free for 3 days
+          </a>
+        )}
         <p className="bpr-owned">
           Already bought them? <Link to="/kit">Open your apps</Link>
         </p>
@@ -434,6 +466,8 @@ function HandbookPromo() {
 export function BrandPaletteRemixPage() {
   usePageFonts();
   useStartAtTop();
+  const [params] = useSearchParams();
+  const trialEnded = params.get("trial") === "ended";
 
   return (
     <div className="bpr">
@@ -443,10 +477,11 @@ export function BrandPaletteRemixPage() {
       </div>
 
       <div className="bpr-page">
+        {trialEnded && <TrialEnded />}
         <main className="bpr-grid">
           <Hero />
           <div className="bpr-rail-cell">
-            <PurchaseRail />
+            <PurchaseRail trialEnded={trialEnded} />
           </div>
           <BrandPaletteSection />
           <CreativeRemixSection />
