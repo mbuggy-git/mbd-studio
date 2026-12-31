@@ -37,7 +37,7 @@ const SUPABASE_URL =
 const SUPABASE_ANON_KEY =
   import.meta.env.VITE_SUPABASE_ANON_KEY || publicAnonKey;
 
-const PRICE = "$9.95";
+const PRICE = "$15";
 
 // Oswald + DM Sans load for this page only: the rest of the site renders in
 // the system font, and a global stylesheet link would restyle every page.

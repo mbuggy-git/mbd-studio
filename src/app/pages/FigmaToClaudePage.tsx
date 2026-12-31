@@ -100,7 +100,7 @@ export function FigmaToClaudePage() {
           {/* 3. First CTA */}
           <div className="text-center mb-20 lg:mb-28">
             <p className="text-white text-lg font-bold mb-4">
-              Download now for $9.95 USD
+              Download now for $15 USD
             </p>
             <GuideButton />
           </div>
@@ -157,7 +157,7 @@ export function FigmaToClaudePage() {
               </p>
               <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
                 <GuideButton />
-                <span className="text-white text-xl font-bold">$9.95 USD</span>
+                <span className="text-white text-xl font-bold">$15 USD</span>
               </div>
             </div>
           </div>

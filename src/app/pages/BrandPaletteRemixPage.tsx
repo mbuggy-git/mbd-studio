@@ -441,7 +441,7 @@ function HandbookPromo() {
                 <span>cheat sheets</span>
               </li>
               <li>
-                <b>$9.95</b>
+                <b>$15</b>
                 <span>USD</span>
               </li>
             </ul>

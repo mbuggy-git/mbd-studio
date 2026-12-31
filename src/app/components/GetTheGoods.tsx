@@ -20,7 +20,7 @@ const products: Product[] = [
     slug: "ai-workflows",
     image: aiHandbookCover,
     imageAlt: "New AI Workflows — A Creative Handbook for Designers",
-    price: "$9.95 USD",
+    price: "$15 USD",
     title: "New AI Workflows",
     subtitle: "A Creative Handbook for Designers",
     description:
@@ -30,7 +30,7 @@ const products: Product[] = [
     slug: "figma-to-claude",
     image: claudeBookCover,
     imageAlt: "Claude & Me — How to Switch From Figma Make to Claude Code",
-    price: "$9.95 USD",
+    price: "$15 USD",
     title: "Claude & Me",
     subtitle: "How to Switch From Figma Make to Claude Code",
     description:

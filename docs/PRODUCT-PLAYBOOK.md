@@ -72,7 +72,7 @@ match, or every delivery will fail signature verification. The function
 verifies the signature on every request and answers 200 to event types it
 doesn't handle so Stripe doesn't retry them.
 
-**Changing a price** (done once, June 2026: $19 → $9.95 — that's the precedent):
+**Changing a price** (June 2026: $19 → $9.95; December 2026: ebooks $9.95 → $15):
 
 1. Stripe prices are immutable — create a *new* price on the product in the
    Stripe Dashboard.
@@ -82,6 +82,10 @@ doesn't handle so Stripe doesn't retry them.
    `GetTheGoods.tsx` and every mention on the product page. Site copy is
    hardcoded; only the Stripe checkout page shows the real price, so a mismatch
    here is easy to miss.
+4. Make the new price the product's *default* in Stripe — the ebooks cross-sell
+   each other at checkout using the default price.
+5. Add the old price ID to `RETIRED_PRICE_SLUGS` in the webhook and deploy it, so
+   checkouts already open at the old price still deliver.
 
 **Refunds** are pure Stripe Dashboard actions — the webhook ignores refund
 events, so the `mbd_purchases` row stays (fine: it's a log, not an

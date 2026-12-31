@@ -57,6 +57,13 @@ const PRICE_ENV_BY_SLUG: Record<string, string> = {
   "kit": "MBD_STRIPE_PRICE_ID_KIT",
 };
 
+// Earlier ebook prices ($9.95, until the move to $15). A checkout opened before
+// a price change can still be paid at the old price, so keep matching these.
+const RETIRED_PRICE_SLUGS: Record<string, string> = {
+  "price_1TiVCFCFowx8NW0UnHT0Qcwi": "ai-workflows",
+  "price_1TkzHKCFowx8NW0Ue3aaKx65": "figma-to-claude",
+};
+
 serve(async (req) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
@@ -124,7 +131,7 @@ serve(async (req) => {
 
     // Work out every product in the order from its line items. Falls back to
     // the metadata slug alone if the line items can't be read or none match.
-    const slugByPriceId: Record<string, string> = {};
+    const slugByPriceId: Record<string, string> = { ...RETIRED_PRICE_SLUGS };
     for (const [slug, envName] of Object.entries(PRICE_ENV_BY_SLUG)) {
       const priceId = Deno.env.get(envName);
       if (priceId) slugByPriceId[priceId] = slug;
