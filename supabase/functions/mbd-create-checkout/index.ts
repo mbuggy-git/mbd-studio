@@ -51,7 +51,8 @@ serve(async (req) => {
     }
 
     const stripe = new Stripe(stripeSecretKey, {
-      apiVersion: "2024-11-20.acacia",
+      // Managed Payments needs 2025-03-31.basil or later.
+      apiVersion: "2025-03-31.basil" as any,
       httpClient: Stripe.createFetchHttpClient(),
     });
 
@@ -60,7 +61,11 @@ serve(async (req) => {
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      payment_method_types: ["card"],
+      // Stripe is the merchant of record: it adds, files and pays sales tax and
+      // VAT. It also picks the payment methods, so payment_method_types and
+      // automatic_tax aren't allowed here. Every product needs an eligible tax
+      // category in the Stripe Dashboard.
+      managed_payments: { enabled: true },
       line_items: [
         {
           price: priceId,
@@ -77,7 +82,7 @@ serve(async (req) => {
       metadata: {
         product_slug: slug,
       },
-    });
+    } as any);
 
     return new Response(
       JSON.stringify({ url: session.url, sessionId: session.id }),

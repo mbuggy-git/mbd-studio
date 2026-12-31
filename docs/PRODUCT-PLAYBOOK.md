@@ -82,8 +82,9 @@ doesn't handle so Stripe doesn't retry them.
    `GetTheGoods.tsx` and every mention on the product page. Site copy is
    hardcoded; only the Stripe checkout page shows the real price, so a mismatch
    here is easy to miss.
-4. Make the new price the product's *default* in Stripe — the ebooks cross-sell
-   each other at checkout using the default price.
+4. Make the new price the product's *default* in Stripe. The ebooks cross-sell
+   each other at a fixed price, so also remove and re-add each cross-sell at the
+   new price (archive the old price first).
 5. Add the old price ID to `RETIRED_PRICE_SLUGS` in the webhook and deploy it, so
    checkouts already open at the old price still deliver.
 
@@ -181,3 +182,10 @@ covers every product because the slug travels in the session metadata.
   After editing a function, always deploy *and* commit so they stay in sync.
   (`npx supabase functions download <name>` fetches the deployed source if
   they ever drift.)
+
+## Sales tax
+
+Checkout uses Stripe Managed Payments: Stripe adds, files and pays sales tax and
+VAT. Every product sold through `mbd-create-checkout` needs an eligible tax
+category in Stripe (ebooks: Digital Books, downloaded, permanent rights; apps:
+SaaS, personal use). Set it before a new product goes on sale.
