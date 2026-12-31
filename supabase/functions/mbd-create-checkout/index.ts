@@ -73,7 +73,8 @@ serve(async (req) => {
         },
       ],
       success_url: `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}&product=${slug}`,
-      cancel_url: `${origin}/get-the-goods/${slug}`,
+      // The kit's sales page doesn't share its slug.
+      cancel_url: `${origin}/get-the-goods/${slug === "kit" ? "brand-palette-remix" : slug}`,
       // Collect customer email so we can send the download link
       customer_email: undefined, // Stripe will prompt for it
       consent_collection: {
