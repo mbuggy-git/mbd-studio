@@ -21,14 +21,14 @@ export const PRODUCTS = {
   },
   "figma-to-claude": {
     name: "Claude & Me",
-    subtitle: "How to Switch From Figma Make to Claude Code",
+    subtitle: "Claude Code for Designers",
     price: 15,
     path: "/get-the-goods/figma-to-claude",
     cover: claudeCover,
     wide: claudeSpread,
     wideAlt: "Claude & Me open to the glossary and dev server cheat sheets",
     description:
-      "Learn how to switch from Figma Make to Claude Code and never look back. See how Claude.ai and Claude Code can become your strategist and builder while you stay focused on what you do best: design.",
+      "Set up Claude Code, connect your Figma designs, and put a real app online without becoming a developer. You direct. Claude writes the code.",
   },
   kit: {
     name: "Brand Palette + Creative Remix",
