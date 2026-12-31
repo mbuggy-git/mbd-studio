@@ -189,8 +189,8 @@
 /* Checkout: Stripe draws everything inside .gs-checkout-frame. */
 .gs-checkout { padding-top: 40px; min-height: 70vh; }
 .gs-checkout .gs-back { margin-top: 0; }
-/* Stripe's two-column layout leaves almost no gap beside its white card, and we
-   can't change that. Under 992px wide it stacks into one roomy column instead. */
-.gs-checkout-frame { max-width: 520px; margin: 32px auto 0; }
+/* Wide enough for Stripe's two columns; it stacks them when narrower than 992px.
+   Stripe sets the gap between the columns, and we can't change it. */
+.gs-checkout-frame { max-width: 1040px; margin: 32px auto 0; }
 .gs-checkout-note { max-width: 560px; margin: 72px auto 0; text-align: center; font-size: 18px; line-height: 1.6; color: var(--bpr-muted-fg); }
 .gs-checkout-note .gs-pink-btn { margin-top: 24px; border: 0; cursor: pointer; font-family: inherit; }
