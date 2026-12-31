@@ -73,7 +73,9 @@ serve(async (req) => {
       // Payments ignores button_color and border_style: Link's green button stays.
       branding_settings: {
         display_name: "MBD Studio",
-        background_color: "#160d26",
+        // Black on purpose: shop.css screen-blends the form onto the page, which
+        // makes black see-through so the page's glow continues behind it.
+        background_color: "#000000",
         font_family: "inter",
       },
       // Stripe is the merchant of record: it adds, files and pays sales tax and

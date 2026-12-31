@@ -29,6 +29,14 @@
   font-family: var(--bpr-body);
   font-weight: 400;
 }
+.bpr-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(165, 138, 245, 0.22), transparent 45%),
+    radial-gradient(ellipse at 90% 20%, rgba(242, 90, 208, 0.16), transparent 40%);
+}
 
 /* The site nav keeps the look it has on every other page. */
 .bpr-nav {

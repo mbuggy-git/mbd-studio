@@ -31,6 +31,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useStartAtTop();
   return (
     <div className="bpr gs">
+      <div className="bpr-glow" />
       <div className="bpr-nav">
         <Navigation variant="gradient" currentPage="get-the-goods" showLogo />
       </div>

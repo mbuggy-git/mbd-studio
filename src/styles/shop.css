@@ -189,6 +189,12 @@
 /* Checkout: Stripe draws everything inside .gs-checkout-frame. */
 .gs-checkout { padding-top: 40px; min-height: 70vh; }
 .gs-checkout .gs-back { margin-top: 0; }
+/* Keep the product pages' glow going behind Stripe's form. The form must have a solid
+   background, so mbd-checkout-session sets it to black and "screen" makes black
+   see-through; change one and you must change the other. The glow is sized like it is
+   on the much taller product pages, so it looks the same on both. */
+.bpr:has(.gs-checkout) .bpr-glow { background-size: 100% 6000px; background-repeat: no-repeat; }
+.gs-main:has(.gs-checkout) { mix-blend-mode: screen; }
 /* Wide enough for Stripe's two columns; it stacks them when narrower than 992px.
    Stripe sets the gap between the columns, and we can't change it. */
 .gs-checkout-frame { max-width: 1040px; margin: 32px auto 0; }
