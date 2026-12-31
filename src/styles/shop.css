@@ -183,14 +183,14 @@
 .gs img.gs-thanks-apps { box-shadow: 0 30px 90px -10px rgba(242,90,208,.4); }
 
 .gs-back { margin-top: 40px; font-size: 16px; }
-/* Stripe's embed can only have one flat background color, so this page has no glow. */
-.bpr:has(.gs-checkout) .bpr-glow { display: none; }
 .bpr-page .gs-proof-prompt { padding: 14px 18px; }
 @media (max-width: 639px) { .gs-feature .bpr-stats { gap: 16px; justify-content: space-between; } .gs-feature .bpr-stats li { flex: 1; } }
 
 /* Checkout: Stripe draws everything inside .gs-checkout-frame. */
 .gs-checkout { padding-top: 40px; min-height: 70vh; }
 .gs-checkout .gs-back { margin-top: 0; }
-.gs-checkout-frame { max-width: 1040px; margin: 32px auto 0; }
+/* Stripe's two-column layout leaves almost no gap beside its white card, and we
+   can't change that. Under 992px wide it stacks into one roomy column instead. */
+.gs-checkout-frame { max-width: 520px; margin: 32px auto 0; }
 .gs-checkout-note { max-width: 560px; margin: 72px auto 0; text-align: center; font-size: 18px; line-height: 1.6; color: var(--bpr-muted-fg); }
 .gs-checkout-note .gs-pink-btn { margin-top: 24px; border: 0; cursor: pointer; font-family: inherit; }

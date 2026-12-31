@@ -115,7 +115,7 @@ export function CheckoutPage() {
   if (!slug) return <Navigate to="/get-the-goods" replace />;
   const product = PRODUCTS[slug];
   return (
-    <Shell>
+    <Shell flat>
       <div className="gs-checkout">
         <h1 className="sr-only">Checkout: {product.name}</h1>
         <Link to={product.path} className="gs-back"><ArrowLeft /> <span>Back to {product.name}</span></Link>
