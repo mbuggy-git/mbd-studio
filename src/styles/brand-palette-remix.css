@@ -45,6 +45,16 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
+/* Logo, lined up with the page's left edge. */
+.nav-logo { position: absolute; z-index: 40; top: 10px; left: max(var(--bpr-gutter, 24px), calc((100% - 1440px) / 2 + 48px)); }
+.nav-logo img { display: block; width: auto; height: 46px; max-width: none; }
+.nav-logo:focus-visible { outline: 2px solid #f25ad0; outline-offset: 4px; }
+@media (min-width: 768px) and (max-width: 1099px) {
+  .bpr-nav nav ul { justify-content: flex-end; gap: clamp(9px, 1.7vw, 24px); font-size: 13px; }
+  .bpr-nav nav > div { margin-inline: 0; padding-inline: 20px; }
+  .bpr-nav nav ul li { white-space: nowrap; }
+}
+
 .bpr-page p,
 .bpr-page h1,
 .bpr-page h2,

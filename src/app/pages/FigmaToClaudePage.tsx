@@ -1,170 +1,103 @@
-import { useState } from "react";
-import { toast } from "sonner";
-import claudeBookHero from "../../assets/claude-book-hero.png";
-import claudeBookSpread from "../../assets/claude-book-spread.png";
-import claudeBookCover from "../../assets/claude-book-cover.png";
-import { Navigation } from "../components/Navigation";
-import { Footer } from "../components/Footer";
-import { projectId, publicAnonKey } from "../utils/supabase/info";
-
-const SUPABASE_URL =
-  import.meta.env.VITE_SUPABASE_URL || `https://${projectId}.supabase.co`;
-const SUPABASE_ANON_KEY =
-  import.meta.env.VITE_SUPABASE_ANON_KEY || publicAnonKey;
-
-const PRODUCT_SLUG = "figma-to-claude";
-
-const includes = [
-  "Why I Left Figma Make",
-  "Claude.ai + Claude Code Workflow",
-  "Figma Make Migration Guide",
-  "Setup & Tool Checklist",
-  "Planning Mode Workflows",
-  "GitHub & Vercel Quick Start",
-  "Publishing Your App Live",
-  "Cheat Sheets & Resources",
-];
-
-function GuideButton() {
-  const [loading, setLoading] = useState(false);
-
-  async function handleCheckout() {
-    if (loading) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/mbd-create-checkout`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          apikey: SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({ slug: PRODUCT_SLUG }),
-      });
-
-      if (!res.ok) {
-        throw new Error(`Checkout request failed (${res.status})`);
-      }
-
-      const data = await res.json();
-      if (!data?.url) {
-        throw new Error("No checkout URL returned");
-      }
-
-      window.location.href = data.url;
-    } catch (err) {
-      console.error("Checkout error:", err);
-      toast.error("Something went wrong starting checkout. Please try again.");
-      setLoading(false);
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={handleCheckout}
-      disabled={loading}
-      className="inline-flex items-center justify-center rounded-full bg-[#5816dd] text-white px-8 py-4 text-lg font-bold shadow-[0px_10px_15px_0px_rgba(0,0,0,0.25),0px_4px_6px_0px_rgba(0,0,0,0.15)] transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:brightness-100"
-    >
-      {loading ? "Loading…" : "Get the Guide →"}
-    </button>
-  );
-}
+import cCover from "../../assets/shop/claude-cover-page.jpg";
+import cWhy from "../../assets/shop/claude-why-i-left.jpg";
+import cBrain from "../../assets/shop/claude-two-brain.jpg";
+import cBefore from "../../assets/shop/claude-before-you-start.jpg";
+import cSwitch from "../../assets/shop/claude-making-the-switch.jpg";
+import cFigma from "../../assets/shop/claude-figma-workflow.jpg";
+import cTubelab from "../../assets/shop/claude-building-tubelab.jpg";
+import cCta from "../../assets/shop/claude-tubelab-cta.jpg";
+import { BookHero, BuyBox, Chapters, Closing, PageStrip, Quote, Shell, TwoCards } from "../shop/shared";
 
 export function FigmaToClaudePage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="flex-1 bg-gradient-to-br from-[#5928CB] to-[#F65CE1]">
-        <Navigation variant="gradient" currentPage="get-the-goods" />
+    <Shell>
+      <BookHero
+        slug="figma-to-claude"
+        eyebrow="PDF ebook · How to switch from Figma Make to Claude Code"
+        title={<><span className="bpr-violet">Claude</span> <span className="bpr-pink">&amp; Me</span></>}
+        tagline="Now you're a designer who ships."
+        copy="A practical guide to switching from Figma Make and still staying a designer. I didn't learn to code. I learned to direct the thing that writes the code."
+        cta="Get the guide"
+        pages={[
+          { src: cWhy, alt: "Why I Left Figma Make page" },
+          { src: cBrain, alt: "The Two-Brain Workflow page" },
+          { src: cCover, alt: "Claude & Me cover" },
+          { src: cBefore, alt: "Before You Start page" },
+          { src: cSwitch, alt: "Making the Switch page" },
+        ]}
+      />
 
-        <div className="max-w-[1100px] mx-auto px-6 py-10 lg:py-14">
-          {/* 1. Title block */}
-          <div className="text-center mb-8 lg:mb-10">
-            <h1 className="text-white text-[40px] sm:text-[52px] lg:text-[64px] font-bold leading-[1.05]">
-              Switch to Claude Code
-            </h1>
-            <p className="mt-3 text-white/95 text-xl sm:text-2xl font-medium">
-              Practical guide to switching from Figma Make and still stay a designer.
+      <div className="gs-tour">
+        <BuyBox
+          slug="figma-to-claude"
+          label="Guide · PDF"
+          stats={[["Pages", "52"], ["Chapters", "9"], ["FAQ answers", "17"], ["Cheat sheets", "2"]]}
+          checks={["Figma Make migration guide", "Setup and tool checklist", "GitHub and Vercel quick start"]}
+          cta="Get the guide"
+        />
+        <div className="gs-tour-main">
+          <section>
+            <h2 className="bpr-display gs-h2">Figma Make is a great place to start. <span className="bpr-pink">Then iteration gets expensive.</span></h2>
+            <p className="gs-lede">
+              As apps become more complex, iterations get slower, costs increase, and a growing project gets
+              harder to maintain. <em>Claude &amp; Me</em> documents the move I made from Figma Make to Claude
+              Code, showing how designers can go from prototype to production without becoming traditional
+              developers.
             </p>
-          </div>
+          </section>
 
-          {/* 2. Hero image */}
-          <div className="mb-5 lg:mb-6">
-            <img
-              src={claudeBookHero}
-              alt="Claude & Me — How to Switch From Figma Make to Claude Code"
-              className="block w-full h-auto"
-            />
-          </div>
-
-          {/* 3. First CTA */}
-          <div className="text-center mb-20 lg:mb-28">
-            <p className="text-white text-lg font-bold mb-4">
-              Download now for $15 USD
-            </p>
-            <GuideButton />
-          </div>
-
-          {/* 4. Split block — inside-spread image (left) / paragraphs (right) */}
-          <div className="grid grid-cols-1 md:grid-cols-[45fr_55fr] gap-8 md:gap-10 lg:gap-14 items-center mb-20 lg:mb-28">
+          <section className="gs-ruled gs-split">
             <div>
-              <img
-                src={claudeBookSpread}
-                alt="Inside spread of Claude & Me"
-                className="block w-full h-auto"
-              />
-            </div>
-            <div className="space-y-5 text-white/95 text-[20px] [font-weight:400]! leading-relaxed text-left">
-              <p className="font-bold">
-                Figma Make is a great place to start. But eventually, iteration gets expensive.
-              </p>
-              <p>
-                As apps become more complex, iterations get slower, costs increase, and maintaining a growing project becomes harder. <em>Claude &amp; Me</em> documents the transition I made from Figma Make to Claude Code, showing how designers can move from prototype to production without becoming traditional developers.
+              <h2 className="bpr-display gs-h2">Design it in Figma. <span className="bpr-pink">Let Code build it.</span></h2>
+              <p className="gs-lede">
+                Leaving Figma Make doesn't mean leaving Figma. Connect it to Claude Code once, paste a frame
+                link, and your design becomes working code.
               </p>
             </div>
-          </div>
+            <img src={cFigma} alt="The Figma to Claude Code workflow diagram" className="gs-page" />
+          </section>
 
-          {/* 5. Includes split — Includes card (left) / paragraphs + CTA (right) */}
-          <div className="grid grid-cols-1 md:grid-cols-[45fr_55fr] gap-8 md:gap-10 lg:gap-14 items-start mb-20 lg:mb-28">
-            <div className="bg-white/10 rounded-2xl p-6 sm:p-8">
-              <h2 className="text-white text-3xl font-bold mb-6">Includes</h2>
-              <div className="grid grid-cols-[1fr_auto] gap-4 sm:gap-6 items-center">
-                <ul className="space-y-2 text-white text-[16px] [font-weight:400]! text-left">
-                  {includes.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="mt-2 inline-block size-1.5 rounded-full bg-white/80 shrink-0"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <img
-                  src={claudeBookCover}
-                  alt="Claude & Me book cover"
-                  className="w-28 sm:w-32 h-auto"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-5 text-white/95 text-[20px] [font-weight:400]! leading-relaxed text-left">
-              <p className="font-bold">
-                The challenge isn&rsquo;t building a prototype&mdash;it&rsquo;s having a code partner you trust.
-              </p>
-              <p>
-                Learn the workflows, tools, and mindset that helped transform web app creation from a frustrating experiment into a practical, repeatable process. Through real examples from my app TubeLab, you&rsquo;ll see how Claude.ai and Claude Code can become your strategist and builder&mdash;while you remain the designer, not the developer.
-              </p>
-              <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-                <GuideButton />
-                <span className="text-white text-xl font-bold">$15 USD</span>
-              </div>
-            </div>
-          </div>
-
+          <section className="gs-ruled">
+            <p className="bpr-mono gs-kicker">The two-brain workflow</p>
+            <h2 className="bpr-display gs-h2">Two brains, two jobs, one designer steering.</h2>
+            <TwoCards
+              cards={[
+                { title: "Claude.ai, the strategist", copy: "When a change is too complex to put into technical words, describe it in plain English and it writes the prompt for you.", steps: ["Plans, writes prompts", "Chat in the browser", "Translates your intent"] },
+                { title: "Claude Code, the builder", copy: "It writes the code and changes your app. It reads your files and shows you its plan before it acts.", steps: ["Writes and edits code", "Reads all your files", "Executes with precision"] },
+              ]}
+            />
+          </section>
         </div>
       </div>
-      <Footer />
-    </div>
+
+      <Chapters
+        title="Nine chapters. No developer required."
+        cols={3}
+        items={[
+          { title: "You Don't Have to Become a Developer", page: 3, note: "The AI writes the code. You bring the taste, the judgment and the knowing-what-you-actually-want." },
+          { title: "Why I Left Figma Make", page: 6, note: "Credits that ran out mid-edit, rebuilds that bloated the app, and the moment it was time to graduate." },
+          { title: "The Two-Brain Workflow", page: 9, note: "Claude.ai is the strategist. Claude Code is the builder." },
+          { title: "The AI With a Plan", page: 13, note: "Plan mode, and catching a confident wrong guess before it becomes code." },
+          { title: "Before You Start", page: 17, note: "The short list: a Claude plan, GitHub, Vercel, and Supabase only if you need it." },
+          { title: "Making the Switch", page: 20, note: "Get your code out of Figma Make, run it on your own machine, and put it live." },
+          { title: "The Daily Loop", page: 27, note: "Make a change, preview it, push it live, with a way back at every step." },
+          { title: "Connecting with Figma", page: 32, note: "Design a frame, paste its link, and let Code read the real thing and build it." },
+          { title: "Building TubeLab", page: 37, note: "The real app behind the book: an API, a database and an overnight job." },
+        ]}
+      />
+      <Quote source="From chapter 03">Claude.ai plans. Claude Code builds. You decide.</Quote>
+      <PageStrip
+        title="Built on one real app: TubeLab"
+        copy="Everything in the guide comes from building a YouTube analytics dashboard, as a designer."
+        cols={4}
+        pages={[
+          { src: cTubelab, label: "Building TubeLab" },
+          { src: cSwitch, label: "Get your code out" },
+          { src: cBefore, label: "What you'll need" },
+          { src: cCta, label: "A designer who shipped" },
+        ]}
+      />
+      <Closing slug="figma-to-claude" cta="Get the guide">No credits draining mid-edit. <span className="bpr-pink">Just you, still designing.</span></Closing>
+    </Shell>
   );
 }

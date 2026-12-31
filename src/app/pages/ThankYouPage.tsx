@@ -1,143 +1,61 @@
-import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
-import { Navigation } from "../components/Navigation";
-import { Footer } from "../components/Footer";
-import { projectId, publicAnonKey } from "../utils/supabase/info";
-import appsBrand from "../../assets/apps-brand.jpg";
-import appsRemix from "../../assets/apps-remix.jpg";
-
-const SUPABASE_URL =
-  import.meta.env.VITE_SUPABASE_URL || `https://${projectId}.supabase.co`;
-const SUPABASE_ANON_KEY =
-  import.meta.env.VITE_SUPABASE_ANON_KEY || publicAnonKey;
-
-const APPS_SLUG = "kit"; // Brand Palette & Creative Remix Applications
-
-const button =
-  "inline-flex items-center justify-center rounded-full bg-[#5816dd] text-white px-8 py-4 text-lg font-bold shadow-[0px_10px_15px_0px_rgba(0,0,0,0.25),0px_4px_6px_0px_rgba(0,0,0,0.15)] transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed";
-
-/** The one place the apps are pitched to book buyers: right after their purchase. */
-function AppsBox() {
-  const [loading, setLoading] = useState(false);
-
-  async function buy() {
-    if (loading) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/mbd-create-checkout`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          apikey: SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({ slug: APPS_SLUG }),
-      });
-      const data = res.ok ? await res.json() : null;
-      if (!data?.url) throw new Error("No checkout URL");
-      window.location.href = data.url;
-    } catch (err) {
-      console.error("Checkout error:", err);
-      toast.error("Something went wrong starting checkout. Please try again.");
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="mt-16 bg-white/10 rounded-2xl p-6 sm:p-8 text-left">
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <img src={appsBrand} alt="Brand Palette" className="block w-full aspect-[16/10] object-cover object-top rounded-xl" loading="lazy" />
-        <img src={appsRemix} alt="Creative Remix" className="block w-full aspect-[16/10] object-cover object-top rounded-xl" loading="lazy" />
-      </div>
-      <p className="text-white/80 text-sm font-bold uppercase tracking-wider">Also from MBD Studio</p>
-      <h2 className="mt-2 text-white text-2xl sm:text-3xl font-bold">
-        Brand Palette &amp; Creative Remix Applications
-      </h2>
-      <p className="mt-3 text-white/95 text-[18px] [font-weight:400]! leading-relaxed">
-        Two prompting apps for designers. Brand Palette builds a brand from concept to
-        prompt-ready briefs; Creative Remix combines style, influence and mood into concepts you
-        wouldn't have reached on your own. Browser-based, no account, no AI credits.
-      </p>
-      <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-        <button type="button" onClick={buy} disabled={loading} className={button}>
-          {loading ? "Loading…" : "Get both apps →"}
-        </button>
-        <span className="text-white text-xl font-bold">$10 USD</span>
-        <Link to="/get-the-goods/brand-palette-remix" className="text-white/90 underline underline-offset-4 hover:text-white">
-          See them first
-        </Link>
-      </div>
-    </div>
-  );
-}
+import { ArrowRight, Mail } from "lucide-react";
+import handbookCover from "../../assets/shop/handbook-cover.jpg";
+import claudeCover from "../../assets/shop/claude-cover-page.jpg";
+import appsDuo from "../../assets/shop/apps-duo.webp";
+import { BuyButton, Shell } from "../shop/shared";
+import { PRODUCTS, slugFrom } from "../shop/products";
 
 export function ThankYouPage() {
   const [params] = useSearchParams();
-  const boughtApps = params.get("product") === APPS_SLUG;
-
+  const slug = slugFrom(params.get("product")) ?? "ai-workflows";
+  const apps = slug === "kit";
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="flex-1 bg-gradient-to-br from-[#5928CB] to-[#F65CE1]">
-        <Navigation variant="gradient" />
-
-        <div className="max-w-[760px] mx-auto px-6 py-20 lg:py-28 text-center">
-          <h1 className="text-white text-[40px] sm:text-[52px] lg:text-[64px] font-bold leading-[1.05]">
-            Thank you for your purchase!
-          </h1>
-          <p className="mt-4 text-white/95 text-xl sm:text-2xl font-medium">
-            {boughtApps
-              ? "Your personal link to the apps is on its way to your inbox."
-              : "Your handbook is on its way to your inbox."}
+    <Shell>
+      <section className="gs-thanks">
+        <div>
+          <p className="bpr-mono bpr-eyebrow">Order confirmed</p>
+          <h1 className="bpr-display gs-hero-title">Thank you. <span className="bpr-pink">Go make something.</span></h1>
+          <p className="gs-hero-copy">
+            {apps
+              ? "Your personal link to the apps is on its way to the address you used at checkout. It doesn't expire, and opening an app once on a device remembers you there."
+              : "Your order is on its way to the address you used at checkout. Download links are valid for 7 days, so save your copy."}
           </p>
-
-          <div className="mt-10 space-y-5 text-white/95 text-[20px] [font-weight:400]! leading-relaxed">
-            {boughtApps ? (
-              <p>
-                Check your email — we've just sent your link to the address you used at checkout.
-                It doesn't expire; opening an app once on a device remembers you there.
-              </p>
-            ) : (
-              <p>
-                Check your email — we've just sent your download link to the address you used at
-                checkout. The link is valid for 7 days.
-              </p>
-            )}
+          <div className="gs-help">
+            <Mail />
             <p>
-              Didn't get the email?{" "}
-              {boughtApps ? (
-                <>
-                  Check your spam folder, or{" "}
-                  <Link to="/kit" className="font-bold underline underline-offset-4 hover:text-white">
-                    have it re-sent
-                  </Link>
-                  .
-                </>
-              ) : (
-                <>
-                  Check your spam folder, or{" "}
-                  <a href="mailto:michelle@mbd.studio" className="font-bold underline underline-offset-4 hover:text-white">
-                    contact us
-                  </a>{" "}
-                  and we'll resend it.
-                </>
-              )}
+              Didn't get the email? Check your spam folder, or{" "}
+              {apps ? <Link to="/kit">have it re-sent</Link> : <><a href="mailto:michelle@mbd.studio">contact us</a> and we'll resend it</>}.
             </p>
           </div>
-
-          {!boughtApps && <AppsBox />}
-
-          <div className="mt-12">
-            <Link
-              to="/"
-              className="inline-flex items-center justify-center rounded-full bg-[#5816dd] text-white px-8 py-4 text-lg font-bold shadow-[0px_10px_15px_0px_rgba(0,0,0,0.25),0px_4px_6px_0px_rgba(0,0,0,0.15)] transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5"
-            >
-              ← Back to mbd.studio
-            </Link>
-          </div>
+          <Link to="/get-the-goods" className="gs-ghost">Browse more goods <ArrowRight /></Link>
         </div>
-      </div>
-      <Footer />
-    </div>
+        {apps ? (
+          <img className="gs-thanks-apps" src={appsDuo} alt="Brand Palette and Creative Remix" />
+        ) : (
+          <img className="gs-thanks-cover" src={slug === "figma-to-claude" ? claudeCover : handbookCover} alt={`${PRODUCTS[slug].name} cover`} />
+        )}
+      </section>
+
+      {/* The one place the apps are pitched to book buyers: right after their purchase. */}
+      {!apps && (
+        <section className="bpr-buy gs-apps">
+          <img className="gs-apps-img" src={appsDuo} alt="Brand Palette and Creative Remix" />
+          <div>
+            <p className="bpr-mono">Also from MBD Studio</p>
+            <h2 className="bpr-display">Brand Palette + Creative Remix</h2>
+            <p>
+              Two prompting apps for designers. Build a brand from concept to prompt-ready briefs, then combine
+              style, influence and mood into concepts you wouldn't have reached on your own. No account, no AI credits.
+            </p>
+            <div className="gs-price-line">
+              <span className="bpr-display">$10</span>
+              <BuyButton slug="kit" inline>Get both apps</BuyButton>
+              <Link to="/get-the-goods/brand-palette-remix" className="gs-text-link">See them first</Link>
+            </div>
+          </div>
+        </section>
+      )}
+    </Shell>
   );
 }

@@ -445,3 +445,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/mbd-kit-brands/deno.json"
 entrypoint = "./functions/mbd-kit-brands/index.ts"
+
+[functions.mbd-checkout-session]
+enabled = true
+verify_jwt = false
+import_map = "./functions/mbd-checkout-session/deno.json"
+entrypoint = "./functions/mbd-checkout-session/index.ts"

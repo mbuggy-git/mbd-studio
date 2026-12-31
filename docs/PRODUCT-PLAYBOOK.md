@@ -8,7 +8,9 @@ products (AI Workflows, Claude & Me).
 
 ```
 Buyer on product page (e.g. /get-the-goods/figma-to-claude)
-  → "Get the Guide" button POSTs { slug } to the mbd-create-checkout Edge Function
+  → buy button opens /checkout?product=<slug>, which POSTs { slug } to the
+    mbd-checkout-session Edge Function and embeds Stripe's form on our page.
+    (If the form can't load, it falls back to mbd-create-checkout: Stripe's own page.)
   → function looks up the product's Stripe price ID (from a Supabase secret)
     and creates a Stripe Checkout session (metadata.product_slug = slug)
   → buyer pays on Stripe's hosted checkout page
@@ -23,8 +25,8 @@ Buyer on product page (e.g. /get-the-goods/figma-to-claude)
 
 | Piece | Where | Notes |
 |---|---|---|
-| Product pages + catalog | `src/app/pages/AiWorkflowsPage.tsx`, `FigmaToClaudePage.tsx`, `src/app/components/GetTheGoods.tsx`, routes in `src/app/App.tsx` | Deployed by pushing to `main` (Vercel) |
-| Checkout function | `supabase/functions/mbd-create-checkout/index.ts` | Slug → price-ID allowlist lives here |
+| Product pages + catalog | `src/app/pages/AiWorkflowsPage.tsx`, `FigmaToClaudePage.tsx`, `GetTheGoodsPage.tsx`, `CheckoutPage.tsx`, shared parts in `src/app/shop/`, routes in `src/app/App.tsx` | Deployed by pushing to `main` (Vercel) |
+| Checkout functions | `supabase/functions/mbd-checkout-session/index.ts` (embedded, the default) and `mbd-create-checkout/index.ts` (Stripe-hosted fallback) | Slug → price-ID allowlist lives in **both** |
 | Webhook function | `supabase/functions/mbd-stripe-webhook/index.ts` | Slug → PDF/email-copy map lives here |
 | Product PDFs | Supabase Storage, private bucket `mbd-products` (also mirrored locally in `products/`, which is gitignored — never commit them) | Buyers get 7-day signed URLs |
 | Purchase log | Supabase table `mbd_purchases` (migration `supabase/migrations/20260530070421_create_mbd_purchases.sql`) | RLS enabled; only the webhook (service role) writes. Includes `marketing_opt_in` from Stripe's consent checkbox |
@@ -79,7 +81,7 @@ doesn't handle so Stripe doesn't retry them.
 2. Repoint the secret: `npx supabase secrets set MBD_STRIPE_PRICE_ID_<PRODUCT>=price_new`.
    Functions pick up secret changes automatically; no redeploy needed.
 3. Update the *displayed* price by hand — the catalog card in
-   `GetTheGoods.tsx` and every mention on the product page. Site copy is
+   `src/app/shop/products.ts` (the shop, ebook pages and buy buttons read it). Site copy is
    hardcoded; only the Stripe checkout page shows the real price, so a mismatch
    here is easy to miss.
 4. Make the new price the product's *default* in Stripe. The ebooks cross-sell
@@ -123,7 +125,7 @@ npx supabase secrets set MBD_STRIPE_PRICE_ID_<PRODUCT>=price_xxx
 
 **4. Register the product in both Edge Functions**
 
-- `supabase/functions/mbd-create-checkout/index.ts` — add to `PRICE_ENV_BY_SLUG`:
+- `supabase/functions/mbd-checkout-session/index.ts` and `mbd-create-checkout/index.ts` — add to `PRICE_ENV_BY_SLUG`:
   `"<slug>": "MBD_STRIPE_PRICE_ID_<PRODUCT>"`.
 - `supabase/functions/mbd-stripe-webhook/index.ts` — add to `PRODUCTS`:
   `pdfPath` (filename from step 1), `title`, `emailSubject`, `ctaLabel`.
@@ -132,6 +134,7 @@ Deploy both (the `--no-verify-jwt` flag matters — Stripe calls the webhook
 unauthenticated, and the checkout function is called with only the anon key):
 
 ```bash
+npx supabase functions deploy mbd-checkout-session --no-verify-jwt
 npx supabase functions deploy mbd-create-checkout --no-verify-jwt
 npx supabase functions deploy mbd-stripe-webhook --no-verify-jwt
 ```
@@ -144,8 +147,8 @@ covers every product because the slug travels in the session metadata.
 
 - Copy `src/app/pages/FigmaToClaudePage.tsx` (the newer of the two product
   pages) as the starting point; set `PRODUCT_SLUG` to the new slug. The buy
-  button must POST `{ slug: PRODUCT_SLUG }` to `mbd-create-checkout`.
-- Add a card to the `products` array in `src/app/components/GetTheGoods.tsx`
+  buttons use `<BuyButton slug="…">` from `src/app/shop/shared.tsx`.
+- Add the product to `src/app/shop/products.ts` and a card to `GetTheGoodsPage.tsx`
   (cover image goes in `src/assets/`).
 - Add the route in `src/app/App.tsx`:
   `/get-the-goods/<slug>` → the new page.

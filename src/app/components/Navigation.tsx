@@ -1,13 +1,16 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import logo from "../../assets/MBD-studio-logo-wht.svg";
 
 interface NavigationProps {
   variant?: 'default' | 'gradient';
   currentPage?: 'home' | 'training' | 'contact' | 'get-the-goods' | 'vidpod' | 'tubelab' | 'helpers';
+  /** White logo left of the menu. Styled in brand-palette-remix.css. */
+  showLogo?: boolean;
 }
 
-export function Navigation({ variant = 'default', currentPage }: NavigationProps) {
+export function Navigation({ variant = 'default', currentPage, showLogo }: NavigationProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const location = useLocation();
@@ -69,6 +72,9 @@ export function Navigation({ variant = 'default', currentPage }: NavigationProps
 
   return (
     <nav className={navClasses}>
+      {showLogo && (
+        <Link to="/" className="nav-logo"><img src={logo} alt="MBD Studio home" /></Link>
+      )}
       <div className="max-w-7xl mx-auto px-6 lg:mx-[75px] lg:max-w-none relative">
         {/* Desktop Navigation */}
         <ul className="hidden md:flex justify-center items-center gap-8">

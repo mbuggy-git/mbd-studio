@@ -1,16 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowDownRight, ArrowRight, Check, Equal, Plus, Shuffle } from "lucide-react";
-import { toast } from "sonner";
 import handbookCover from "../../assets/ai-workflows/handbook-cover-3d.webp";
 import { Navigation } from "../components/Navigation";
-import { projectId, publicAnonKey } from "../utils/supabase/info";
+import { useStartAtTop } from "../shop/shared";
 import "../../styles/brand-palette-remix.css";
-
-const SUPABASE_URL =
-  import.meta.env.VITE_SUPABASE_URL || `https://${projectId}.supabase.co`;
-const SUPABASE_ANON_KEY =
-  import.meta.env.VITE_SUPABASE_ANON_KEY || publicAnonKey;
 
 const PRODUCT_SLUG = "kit"; // Brand Palette & Creative Remix Applications
 
@@ -42,36 +36,10 @@ const includes: [string, string][] = [
 ];
 
 function BuyButton() {
-  const [loading, setLoading] = useState(false);
-
-  async function handleCheckout() {
-    if (loading) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/mbd-create-checkout`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          apikey: SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({ slug: PRODUCT_SLUG }),
-      });
-      if (!res.ok) throw new Error(`Checkout request failed (${res.status})`);
-      const data = await res.json();
-      if (!data?.url) throw new Error("No checkout URL returned");
-      window.location.href = data.url;
-    } catch (err) {
-      console.error("Checkout error:", err);
-      toast.error("Something went wrong starting checkout. Please try again.");
-      setLoading(false);
-    }
-  }
-
+  const navigate = useNavigate();
   return (
-    <button type="button" onClick={handleCheckout} disabled={loading} className="bpr-buy-btn">
-      {loading ? "Loading…" : "Get both apps"}
-      {!loading && <ArrowRight />}
+    <button type="button" onClick={() => navigate(`/checkout?product=${PRODUCT_SLUG}`)} className="bpr-buy-btn">
+      Get both apps <ArrowRight />
     </button>
   );
 }
@@ -465,12 +433,13 @@ function HandbookPromo() {
 
 export function BrandPaletteRemixPage() {
   usePageFonts();
+  useStartAtTop();
 
   return (
     <div className="bpr">
       <div className="bpr-glow" />
       <div className="bpr-nav">
-        <Navigation variant="gradient" currentPage="get-the-goods" />
+        <Navigation variant="gradient" currentPage="get-the-goods" showLogo />
       </div>
 
       <div className="bpr-page">

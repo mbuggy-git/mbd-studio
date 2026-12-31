@@ -1,0 +1,196 @@
+/* Shop, ebook, checkout and thank-you pages. Sits on top of
+   brand-palette-remix.css and uses its colors, type and buttons.
+   Sizes are px because the site root is 14px. */
+.gs-main { position: relative; z-index: 10; max-width: 1440px; margin: 0 auto; padding: 0 var(--bpr-gutter) 96px; }
+.gs ol, .gs dl, .gs dd, .gs figure { margin: 0; padding: 0; list-style: none; }
+.gs img { display: block; max-width: 100%; }
+.gs p, .gs li, .gs dt, .gs dd { font-weight: 400; }
+.gs .bpr-display { font-weight: 700; }
+.gs svg { width: 18px; height: 18px; flex: none; }
+
+.gs-h2 { font-size: clamp(34px, 4.6vw, 60px); line-height: 1.02; text-wrap: balance; }
+.gs-lede { margin-top: 24px !important; max-width: 720px; font-size: 19px; line-height: 1.65; color: var(--bpr-muted-fg); }
+.gs-kicker { color: var(--bpr-accent); margin-bottom: 16px !important; }
+.gs-sub { margin-top: 10px !important; font-size: 20px; line-height: 1.4; font-weight: 500 !important; color: var(--bpr-primary); }
+.gs-block { margin-top: 112px; }
+
+/* Buttons */
+.gs .gs-btn-inline { width: auto; display: inline-flex; margin-top: 36px; padding: 16px 32px; }
+.bpr-page .gs-pink-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; background: var(--bpr-primary); color: var(--bpr-primary-fg); padding: 14px 28px; font-size: 17px; font-weight: 700; line-height: 1.5; transition: filter .2s, transform .2s; }
+.bpr-page .gs-pink-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.bpr-page .gs-ghost { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--bpr-fg); border-radius: 999px; padding: 12px 24px; font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--bpr-fg); transition: background .2s, color .2s; }
+.bpr-page a.gs-ghost:hover, .bpr-page .gs-good:hover .gs-ghost { background: var(--bpr-fg); color: var(--bpr-bg); }
+.gs a:focus-visible, .gs button:focus-visible { outline: 2px solid var(--bpr-primary); outline-offset: 3px; }
+
+/* Ebook hero */
+.gs-hero { padding: 72px 0 0; text-align: center; }
+.gs-hero-title { margin-top: 24px !important; font-size: clamp(46px, 9vw, 128px); line-height: .94; }
+.gs-tagline { margin-top: 24px !important; font-size: clamp(24px, 3vw, 38px); line-height: 1.15; }
+.gs-hero-copy { margin: 20px 0 0 !important; max-width: 640px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.65; color: var(--bpr-muted-fg); }
+.gs-hero .gs-hero-copy { margin-inline: auto !important; }
+.gs-fan { margin: 64px auto 0; max-width: 980px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 72px; }
+.gs-fan img { width: 25%; border-radius: 10px; box-shadow: 0 24px 48px -12px rgba(0,0,0,.6); }
+.gs-fan .gs-fan-1 { transform: translateY(48px) rotate(-12deg); margin-right: -12%; }
+.gs-fan .gs-fan-2 { transform: translateY(16px) rotate(-6deg); margin-right: -10%; z-index: 1; }
+.gs-fan .gs-fan-3 { width: 31%; z-index: 3; box-shadow: 0 32px 90px -10px rgba(242,90,208,.45); }
+.gs-fan .gs-fan-4 { transform: translateY(16px) rotate(6deg); margin-left: -10%; z-index: 1; }
+.gs-fan .gs-fan-5 { transform: translateY(48px) rotate(12deg); margin-left: -12%; }
+
+/* Buy box and story */
+.gs-tour { margin-top: 72px; display: grid; gap: 72px; }
+.gs-buy-img { width: 100%; border-radius: 16px; }
+.gs-buy-label { margin-top: 24px !important; }
+.gs-stats { margin-top: 20px !important; border-top: 1px solid #cbbde6; }
+.gs-stats div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #cbbde6; font-size: 15px; line-height: 1.5; }
+.gs-stats dd { font-family: var(--bpr-mono); }
+.gs-tour-main { min-width: 0; }
+.gs-ruled { margin-top: 80px; padding-top: 80px; border-top: 1px solid var(--bpr-border); }
+.gs-split { display: grid; gap: 40px; align-items: center; }
+.gs-page { width: 100%; max-width: 280px; margin: 0 auto; border-radius: 10px; box-shadow: 0 24px 48px -12px rgba(0,0,0,.6); }
+
+.gs-proof { margin-top: 40px; border-radius: 28px; overflow: hidden; background: var(--bpr-card); color: var(--bpr-card-fg); }
+.gs-proof-bar { padding: 16px 28px; border-bottom: 1px solid #cbbde6; color: var(--bpr-card-muted); }
+.gs-proof-body { padding: 28px; }
+.gs-proof-prompt { font-family: var(--bpr-mono); font-size: 16px; line-height: 1.6; background: #f3eefb; border-radius: 12px; padding: 14px 18px; }
+.gs-proof-imgs { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.gs-proof-imgs div { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 999px; }
+.gs-proof-imgs img { position: absolute; max-width: none; height: auto; }
+.gs-proof-note { margin-top: 24px !important; font-size: 18px; line-height: 1.5; font-weight: 700 !important; }
+
+.gs-two { margin-top: 40px; display: grid; gap: 24px; }
+.gs-way { display: flex; flex-direction: column; border-radius: 28px; padding: 32px; background: var(--bpr-muted); border: 1px solid var(--bpr-border); }
+.gs-way h3 { font-size: 28px; line-height: 1.15; }
+.gs-way > p { margin-top: 14px !important; font-size: 17px; line-height: 1.6; color: var(--bpr-muted-fg); }
+.gs-way ul { margin-top: auto !important; padding-top: 28px !important; display: flex; flex-wrap: wrap; gap: 10px 8px; }
+.gs-two .gs-way li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.4; font-weight: 700; }
+.gs-way li { border-radius: 999px; padding: 6px 14px; background: var(--bpr-border); }
+.gs-way li svg { width: 14px; height: 14px; color: var(--bpr-primary); }
+.gs-way-bright { background: linear-gradient(135deg, var(--bpr-accent), var(--bpr-primary)); border-color: transparent; color: var(--bpr-primary-fg); }
+.gs-way-bright > p { color: var(--bpr-primary-fg); }
+.gs-way-bright li { background: var(--bpr-bg); color: var(--bpr-fg); }
+
+/* Chapters */
+.gs-chapters { margin-top: 48px !important; display: grid; gap: 1px; overflow: hidden; border: 1px solid var(--bpr-border); border-radius: 28px; background: var(--bpr-border); }
+.gs-chapters li { background: var(--bpr-bg); padding: 28px; }
+.gs-chapters li > div { display: flex; justify-content: space-between; align-items: center; }
+.gs-chapters li > div .bpr-display { font-size: 34px; line-height: 1; color: var(--bpr-primary); }
+.gs-chapters li > div span:last-child { font-family: var(--bpr-mono); font-size: 13px; color: var(--bpr-muted-fg); }
+.gs-chapters h3 { margin-top: 18px; font-size: 20px; line-height: 1.25; }
+.gs-chapters p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--bpr-muted-fg); }
+
+.gs-quote { margin-top: 112px; border-radius: 28px; padding: clamp(48px, 7vw, 88px) 28px; text-align: center; color: var(--bpr-primary-fg); background: linear-gradient(100deg, var(--bpr-accent), var(--bpr-primary)); }
+.gs-quote .bpr-display { max-width: 900px; margin: 0 auto; font-size: clamp(30px, 4.6vw, 60px); line-height: 1.08; text-wrap: balance; }
+.gs-quote .bpr-mono { margin-top: 24px; }
+
+.gs-strip { margin-top: 48px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.gs-strip img { width: 100%; border-radius: 10px; box-shadow: 0 24px 48px -20px rgba(0,0,0,.7); transition: transform .3s; }
+.gs-strip figure:hover img { transform: translateY(-6px); }
+.gs-strip figcaption { margin-top: 14px; font-size: 15px; line-height: 1.4; color: var(--bpr-muted-fg); }
+
+.gs-closing { margin-top: 112px; padding-top: 56px; border-top: 1px solid var(--bpr-border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.gs-closing .bpr-display { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.1; }
+.gs-closing .gs-btn-inline { margin-top: 0; }
+
+/* Shop */
+.gs-shop-hero { padding: 72px 0 88px; display: grid; gap: 48px; align-items: end; }
+.gs-shop-title { margin-top: 24px !important; font-size: clamp(64px, 12vw, 168px); line-height: .88; letter-spacing: -.05em !important; }
+.gs-shelf { border-radius: 28px; background: var(--bpr-card); color: var(--bpr-card-fg); padding: 28px; box-shadow: 0 30px 80px -20px rgba(242,90,208,.35); }
+.gs-shelf .bpr-mono { color: var(--bpr-card-muted); }
+.gs-shelf ul { margin-top: 12px; }
+.gs-shelf li + li { border-top: 1px solid #cbbde6; }
+.gs-shelf li a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; font-family: var(--bpr-display); font-size: 18px; line-height: 1.35; font-weight: 700; }
+.gs-shelf li a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.gs-shelf li b { font-family: var(--bpr-mono); font-size: 15px; }
+.gs-feature { display: grid; gap: 40px; align-items: center; border-radius: 28px; border: 1px solid var(--bpr-border); background: linear-gradient(135deg, #2c1a4a 0%, #1c1030 60%); padding: clamp(20px, 4vw, 56px); }
+.gs-feature-img img { width: 100%; border-radius: 20px; transition: transform .3s; }
+.gs-feature-img:hover img { transform: translateY(-4px); }
+.gs-price-line { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.gs-price-line > .bpr-display { font-size: 48px; line-height: 1; color: var(--bpr-primary); }
+.gs-price-line .gs-btn-inline { margin-top: 0; }
+.gs-good { display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; border: 1px solid var(--bpr-border); background: var(--bpr-muted); }
+.gs-good > img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
+.gs-good > div { flex: 1; display: flex; flex-direction: column; padding: clamp(24px, 3vw, 36px); }
+.gs-good h3 { font-size: 32px; line-height: 1.1; }
+.gs-good-copy { margin-top: 16px !important; font-size: 17px; line-height: 1.6; color: var(--bpr-muted-fg); }
+.gs-good .gs-price-line { margin-top: auto; padding-top: 28px; justify-content: space-between; }
+.gs-free { margin-top: 24px; display: grid; gap: 20px; align-items: center; }
+.gs-free .gs-free-copy { margin: 0 !important; }
+.bpr-page .gs-free .bpr-free-btn { margin-top: 0; justify-self: start; }
+
+/* Thank you */
+.gs-thanks { padding: 88px 0 96px; display: grid; gap: 56px; align-items: center; }
+.gs-thanks .gs-hero-title { font-size: clamp(46px, 7.4vw, 108px); }
+.gs-thanks-cover { width: 100%; max-width: 340px; margin: 0 auto; border-radius: 14px; transform: rotate(3deg); box-shadow: 0 30px 90px -10px rgba(242,90,208,.45); }
+.gs-help { margin: 32px 0; max-width: 600px; display: flex; gap: 16px; border: 1px solid var(--bpr-border); border-radius: 20px; background: var(--bpr-muted); padding: 20px 24px; }
+.gs-help svg { width: 22px; height: 22px; margin-top: 2px; color: var(--bpr-accent); }
+.gs-help p { font-size: 17px; line-height: 1.6; color: var(--bpr-muted-fg); }
+.bpr-page .gs-help a, .bpr-page .gs-text-link { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.bpr-page .gs-help a { color: var(--bpr-fg); }
+.gs-apps { display: grid; gap: 32px; align-items: center; padding: clamp(24px, 4vw, 48px); }
+.gs-apps h2 { margin-top: 12px; font-size: clamp(28px, 3vw, 40px); line-height: 1.08; }
+.gs-apps div > p:not(.bpr-mono) { margin-top: 14px; font-size: 17px; line-height: 1.6; }
+.gs-apps .bpr-mono { color: var(--bpr-card-muted); }
+.gs-apps .gs-price-line > .bpr-display { color: var(--bpr-card-fg); }
+
+/* Checkout */
+.gs-back { display: inline-flex; align-items: center; gap: 8px; color: var(--bpr-muted-fg); }
+
+@media (min-width: 640px) {
+  .gs-cols-3, .gs-cols-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 768px) {
+  .gs-split { grid-template-columns: 1fr 280px; }
+  .gs-two { grid-template-columns: 1fr 1fr; }
+  .gs-strip-4 { grid-template-columns: repeat(4, 1fr); }
+  .gs-strip-6 { grid-template-columns: repeat(3, 1fr); }
+  .gs-free { grid-template-columns: auto 1fr auto; gap: 40px; }
+  .gs-apps { grid-template-columns: 1fr 1.3fr; }
+}
+@media (min-width: 1024px) {
+  .gs-tour { grid-template-columns: 380px minmax(0, 1fr); gap: clamp(40px, 5vw, 72px); }
+  .gs-rail .bpr-buy { position: sticky; top: 24px; }
+  .gs-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .gs-cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .gs-strip-6 { grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .gs-shop-hero { grid-template-columns: 1fr 380px; }
+  .gs-feature { grid-template-columns: 1.25fr 1fr; gap: 56px; }
+  .gs-thanks { grid-template-columns: 1.4fr 1fr; }
+}
+@media (max-width: 639px) {
+  .gs-hero, .gs-shop-hero, .gs-thanks { padding-top: 48px; }
+  .gs-block, .gs-quote, .gs-closing { margin-top: 80px; }
+  .gs-ruled { margin-top: 56px; padding-top: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .gs * { transition: none !important; } }
+/* .bpr-page ul resets margins, so these need the extra class to win. */
+.gs .bpr-stats { margin-top: 28px; }
+.bpr-page .gs-buy-label, .bpr-page .gs-shelf ul { margin-top: 12px; }
+.bpr-page .gs-rail .bpr-includes { margin-top: 20px; }
+.gs .bpr-owned { margin-top: 16px; }
+.gs-thanks .gs-hero-title .bpr-pink { display: block; text-wrap: balance; }
+
+/* Dark buy card, from the builder design */
+.bpr-page .gs-rail .bpr-buy { background: var(--bpr-muted); color: var(--bpr-fg); border: 1px solid var(--bpr-border); }
+.gs-rail .bpr-buy > .bpr-mono { color: var(--bpr-accent); }
+.gs-rail .bpr-price { color: var(--bpr-primary); }
+.gs-rail .bpr-price-row span:last-child, .gs-rail .bpr-owned, .gs-rail .gs-stats dd { color: var(--bpr-muted-fg); }
+.gs-rail .gs-stats, .gs-rail .gs-stats div { border-color: var(--bpr-border); }
+.gs-rail .bpr-includes svg { color: var(--bpr-primary); }
+.gs-rail .bpr-buy-btn:focus-visible { outline-color: var(--bpr-fg); }
+
+/* One combined picture of both apps */
+.gs img.gs-thanks-apps, .gs img.gs-apps-img { width: 100%; height: auto; border-radius: 20px; }
+.gs img.gs-thanks-apps { box-shadow: 0 30px 90px -10px rgba(242,90,208,.4); }
+
+.gs-back { margin-top: 40px; font-size: 16px; }
+/* Stripe's embed can only have one flat background color, so this page has no glow. */
+.bpr:has(.gs-checkout) .bpr-glow { display: none; }
+.bpr-page .gs-proof-prompt { padding: 14px 18px; }
+@media (max-width: 639px) { .gs-feature .bpr-stats { gap: 16px; justify-content: space-between; } .gs-feature .bpr-stats li { flex: 1; } }
+
+/* Checkout: Stripe draws everything inside .gs-checkout-frame. */
+.gs-checkout { padding-top: 40px; min-height: 70vh; }
+.gs-checkout .gs-back { margin-top: 0; }
+.gs-checkout-frame { max-width: 1040px; margin: 32px auto 0; }
+.gs-checkout-note { max-width: 560px; margin: 72px auto 0; text-align: center; font-size: 18px; line-height: 1.6; color: var(--bpr-muted-fg); }
+.gs-checkout-note .gs-pink-btn { margin-top: 24px; border: 0; cursor: pointer; font-family: inherit; }

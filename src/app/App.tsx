@@ -5,6 +5,7 @@ import { ContactPage } from "./pages/ContactPage";
 import { GetTheGoodsPage } from "./pages/GetTheGoodsPage";
 import { AiWorkflowsPage } from "./pages/AiWorkflowsPage";
 import { FigmaToClaudePage } from "./pages/FigmaToClaudePage";
+import { CheckoutPage } from "./pages/CheckoutPage";
 import { ThankYouPage } from "./pages/ThankYouPage";
 import { VidPodStudioPage } from "./pages/VidPodStudioPage";
 import { TubeLabPage } from "./pages/TubeLabPage";
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/get-the-goods" element={<GetTheGoodsPage />} />
         <Route path="/get-the-goods/ai-workflows" element={<AiWorkflowsPage />} />
         <Route path="/get-the-goods/figma-to-claude" element={<FigmaToClaudePage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/thank-you" element={<ThankYouPage />} />
         <Route path="/vidpod" element={<VidPodStudioPage />} />
         <Route path="/app" element={<TubeLabPage />} />
