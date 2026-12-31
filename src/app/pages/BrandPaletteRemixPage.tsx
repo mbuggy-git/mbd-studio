@@ -437,7 +437,6 @@ export function BrandPaletteRemixPage() {
 
   return (
     <div className="bpr">
-      <div className="bpr-glow" />
       <div className="bpr-nav">
         <Navigation variant="gradient" currentPage="get-the-goods" showLogo />
       </div>

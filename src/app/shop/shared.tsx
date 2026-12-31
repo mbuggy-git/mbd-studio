@@ -26,13 +26,11 @@ export function useStartAtTop() {
   useEffect(() => { if (type !== "POP") window.scrollTo(0, 0); }, []);
 }
 
-/** `flat` drops the background glow, for checkout: Stripe's form sits on one flat color. */
-export function Shell({ children, flat = false }: { children: ReactNode; flat?: boolean }) {
+export function Shell({ children }: { children: ReactNode }) {
   usePageFonts();
   useStartAtTop();
   return (
     <div className="bpr gs">
-      {!flat && <div className="bpr-glow" />}
       <div className="bpr-nav">
         <Navigation variant="gradient" currentPage="get-the-goods" showLogo />
       </div>
